@@ -37,7 +37,12 @@ This message means "can be used only in a terminal opened by the Cozzle app". Yo
 
 ### Claude limits are missing in the status bar
 
-You need to be signed in to Claude Code, and `curl` must be installed. When the usage API fails, Cozzle leaves the field empty and does not ask again for 5 minutes. The model and context come from the session log, so they still appear.
+Cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The field stays empty when:
+
+- You started Claude Code with `command claude` or with your own `--settings`, so Cozzle did not set its status line command.
+- No Claude Code status line with limits was saved in the last hour.
+
+The model and context can also come from the session log, so they still appear. See [AI agents](AI-Agents#usage-and-context-display).
 
 ### Avatar does not update
 
@@ -109,3 +114,4 @@ Pull requests from outside the team are closed automatically.[^close-prs] Send b
 
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^close-prs]: [.github/workflows/close-external-prs.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml)
+[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
