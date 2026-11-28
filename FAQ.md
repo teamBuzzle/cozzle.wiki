@@ -1,23 +1,40 @@
-# 자주 묻는 질문·문제 해결
+---
+type: Guide
+title: "FAQ and troubleshooting"
+description: "Fixes for common Cozzle problems, listed by symptom, and the known limitations."
+tags: [troubleshooting, faq]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: extensions
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
+    title: "src/extensions.rs"
+  - id: close-prs
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml
+    title: ".github/workflows/close-external-prs.yml"
+---
 
-여기에 없는 문제는 [이슈](https://github.com/teamBuzzle/cozzle/issues/new/choose)로 알려 주세요. 문의는 어느 나라 말로 써도 됩니다. [제보와 이슈](Feedback-and-Issues)
+English | [한국어](FAQ-ko)
 
-## 문제 해결
+# FAQ and troubleshooting
 
-### 터미널에서 `cozzle: command not found`
+Use this page to look up a problem by its symptom when Cozzle does not work as expected. Each entry gives the cause and the fix. If your problem is not here, tell us in an [issue](https://github.com/teamBuzzle/cozzle/issues/new/choose). You can write in any language. See [Feedback and issues](Feedback-and-Issues).
 
-`cozzle` 명령은 앱 실행 파일과 같은 폴더에 `cozzle-cli`가 있을 때만 준비됩니다.
+## Troubleshooting
+
+### `cozzle: command not found` in a terminal
+
+The `cozzle` command is set up only when `cozzle-cli` is in the same folder as the app binary.
 
 ```sh
-cargo build --release          # cozzle-cli도 함께 만듭니다
+cargo build --release          # also builds cozzle-cli
 ls target/release/cozzle-cli
 ```
 
-[Releases](https://github.com/teamBuzzle/cozzle/releases)에서 받은 `Cozzle.app`에는 `cozzle-cli`가 들어 있습니다. 직접 `cargo bundle`로 만든 앱이라면 `Cozzle.app/Contents/MacOS/`에 `cozzle-cli`를 넣으세요. 그 뒤 **새로 연** 터미널 탭부터 됩니다.
+The `Cozzle.app` from [Releases](https://github.com/teamBuzzle/cozzle/releases) contains `cozzle-cli`. If you built the app yourself with `cargo bundle`, copy `cozzle-cli` into `Cozzle.app/Contents/MacOS/`. The command then works in terminal tabs that you **open afterwards**.
 
-### macOS에서 "확인되지 않은 개발자" 경고로 앱이 안 열린다
+### macOS blocks the app as from an unidentified developer
 
-릴리스 앱은 아직 공증(notarization)을 받지 않았습니다. 처음 한 번만 Finder에서 Cozzle을 **우클릭 → 열기**로 여세요. 또는 아래 명령을 실행합니다.
+The release app is not notarized yet. The first time, open Cozzle from Finder with **right-click → Open**. You can also run:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Cozzle.app
@@ -25,65 +42,85 @@ xattr -dr com.apple.quarantine /Applications/Cozzle.app
 
 ### "Cozzle 앱에서 연 터미널 안에서만 쓸 수 있습니다"
 
-Cozzle 밖 터미널이거나, 환경 변수 `COZZLE_ADDR`·`COZZLE_TOKEN`이 사라진 셸입니다(`sudo -i`, `env -i`, 원격 접속 등). Cozzle 터미널 탭에서 다시 실행하세요.
+This message means "can be used only in a terminal opened by the Cozzle app". You are in a terminal outside Cozzle, or in a shell that lost the `COZZLE_ADDR` and `COZZLE_TOKEN` environment variables (`sudo -i`, `env -i`, a remote session and so on). Run the command again in a Cozzle terminal tab.
 
-### `claude`를 켰는데 에이전트가 `cozzle` 명령을 모른다
+### The agent does not know the `cozzle` command
 
-- 셸이 zsh·bash·sh가 아니면(fish, nu 등) 안내를 붙이는 셸 함수가 정의되지 않습니다. 셸을 바꾸거나 `cozzle guide` 내용을 직접 알려 주세요.
-- `command claude`로 실행하면 안내 없이 원래 명령이 돕니다.
-- 하위 명령(`claude mcp …`, `codex login` 등)에는 안내를 붙이지 않습니다.
+- If the shell is not zsh, bash or sh (fish, nu and so on), the shell functions that add the guide are not defined. Switch shells, or give the agent the output of `cozzle guide` yourself.
+- `command claude` runs the original command without the guide.
+- Subcommands (`claude mcp …`, `codex login` and so on) never get the guide.
 
-### 하단에 Claude 한도(5시간·주간)가 안 나온다
+### Claude limits are missing in the status bar
 
-Claude Code에 로그인되어 있어야 하고, `curl`이 있어야 합니다. 사용량 API가 실패하면 5분 동안 비워 두고 다시 묻지 않습니다. 모델과 컨텍스트는 세션 기록에서 읽으므로 따로 나옵니다.
+You need to be signed in to Claude Code, and `curl` must be installed. When the usage API fails, Cozzle leaves the field empty and does not ask again for 5 minutes. The model and context come from the session log, so they still appear.
 
-### 프로필 이미지가 안 바뀐다
+### Avatar does not update
 
-이미지가 없다는 응답도 기억해 두기 때문에, 나중에 사진을 올린 사람은 그대로 이니셜로 보입니다. 캐시를 지우고 Git 그래프 탭을 새로 여세요.
+Cozzle also remembers "no image" answers, so a person who added a photo later still shows initials. Delete the cache and open the Git graph tab again:
 
 ```sh
 rm ~/.cache/cozzle/avatars/*.none
 ```
 
-### 저장하지 않은 편집 탭이 안 닫힌다
+### Browser extensions cannot be installed
 
-한 번은 막고 알림을 띄웁니다. 저장하려면 `⌘S`, 버리려면 한 번 더 닫으세요.
+If Settings → Extensions shows "이 운영체제 버전에서는 확장을 쓸 수 없습니다" (extensions are not available on this OS version), your operating system cannot run extensions. Extensions need macOS 15.4 or later. User scripts (`.user.js`) work on every operating system.[^extensions]
 
-### Git 그래프에서 체크아웃이 실패한다
+### Sign out of all sites in the browser
 
-커밋하지 않은 변경이 체크아웃과 겹치면 git이 거절합니다. 검색 칸 오른쪽에 git 메시지가 그대로 나옵니다. 변경을 커밋하거나 터미널에서 `git stash`로 치운 뒤 다시 하세요.
+Go to Settings → Browser, click **Clear cookies and site data** (쿠키·사이트 데이터 지우기), and confirm with **Clear all** (모두 지우기). This deletes the cookies and stored data of every site.
 
-## 알려진 한계
+### A terminal tab does not close on the first try
 
-**운영체제**
-- Windows에서는 [작업 중 잠자기 막기](AI-Agents#작업-중-잠자기-막기)가 아직 동작하지 않습니다.
-- 브라우저 JS 대화상자(`alert`·`confirm`·`prompt`)는 macOS만 Cozzle이 직접 띄우고, 다른 운영체제는 웹뷰 엔진 기본 동작을 따릅니다.
+A terminal tab with a running program closes only on the second try. To turn this off, go to Settings → Terminal → **Confirm close while running** (실행 중이면 닫기 확인).
 
-**화면과 탭**
-- 탭은 같은 워크스페이스 안에서만 끌어 옮길 수 있습니다.
-- 편집 탭은 복제되지 않습니다.
-- 파일 트리는 한 번에 2,000줄까지 펼칩니다.
-- 브라우저는 `http`·`https`만 엽니다. 새 창 링크는 같은 탭에서 열립니다.
+### An editor tab with unsaved changes does not close
+
+Cozzle stops the first attempt and shows a notification. Press `⌘S` to save, or close the tab again to discard the changes.
+
+### Checkout fails in the Git graph
+
+Git refuses a checkout that conflicts with uncommitted changes. Its message appears to the right of the search box. Commit the changes, or set them aside with `git stash` in a terminal, and try again.
+
+## Known limitations
+
+**Operating systems**
+- On Windows, [Prevent sleep while working](AI-Agents#prevent-sleep-while-working) does not work yet.
+- Only on macOS does Cozzle show browser JS dialogs (`alert`, `confirm`, `prompt`) itself. Other systems use the web view engine's default behavior.
+- Browser extensions need macOS 15.4 or later.
+- The info panel (About Cozzle) and the menu bar exist only on macOS.
+- Windows and Linux builds are not tested regularly yet.
+
+**Screen and tabs**
+- Tabs can be dragged only within their workspace.
+- The split view shows at most two tabs of the workspace you are viewing.
+- Editor tabs cannot be duplicated.
+- The file tree shows at most 2,000 rows at a time.
+- The browser opens only `http` and `https`. New-window links open in the same tab (a setting can send them to the default browser).
 
 **Git**
-- Git 그래프는 최근 커밋 1,000개까지 보이고, 줄기 8개를 넘으면 그림을 자릅니다.
-- 커밋은 항상 모든 변경을 올립니다(`git add --all`). 일부만 커밋하려면 터미널을 쓰세요.
-- 프로필 이미지는 작성자 한 명씩 차례로 받습니다. 작성자가 아주 많은 저장소에서는 다 나오기까지 시간이 걸립니다.
+- The Git graph shows the latest 1,000 commits and cuts the graph above 8 lanes.
+- A commit always stages all changes (`git add --all`). To commit only some changes, use a terminal.
+- Avatars are downloaded one author at a time. In a repository with many authors, it takes a while until all appear.
 
-**편집기**
-- 2MB 넘는 파일, UTF-8이 아닌 파일은 열지 않습니다.
-- 밖에서 바뀐 파일을 열린 탭에 자동으로 다시 읽어 오지 않습니다.
+**Editor**
+- Files over 2 MB and files that are not UTF-8 do not open.
+- An open tab does not reload a file that changed outside Cozzle.
 
-**에이전트**
-- Claude의 남은 컨텍스트는 어림값입니다. 창 크기를 200K로 보고, 모델 이름에 `[1m]`이 있거나 200K를 넘으면 1M으로 봅니다.
-- 검색 결과는 500줄, 알림은 100건, 세션 목록은 50개까지입니다.
+**Agents**
+- Claude's remaining context is an estimate. The window is taken as 200K, or 1M when the model name contains `[1m]` or the count is over 200K.
+- Search shows up to 500 lines, notifications up to 100, and the session list up to 50.
+- Only Claude Code subagents appear. Codex logs do not record subagents separately.
 
-## 그 밖의 질문
+## Other questions
 
-### 데이터를 어디로 보내나요?
+### Where data goes
 
-계정·서버·텔레메트리가 없습니다. 밖으로 나가는 요청은 [보안과 개인정보](Security-and-Privacy#밖으로-나가는-네트워크-요청)에 모두 적었습니다.
+Cozzle has no account, server or telemetry. Every outbound request is listed in [Security and privacy](Security-and-Privacy#outbound-network-requests).
 
-### 외부 기여(PR)를 받나요?
+### Outside pull requests are not accepted
 
-받지 않습니다. 팀 밖에서 연 PR은 자동으로 닫힙니다. 버그·아이디어·문의는 [이슈](Feedback-and-Issues)로 알려 주세요.
+Pull requests from outside the team are closed automatically.[^close-prs] Send bugs, ideas and questions as [issues](Feedback-and-Issues).
+
+[^extensions]: src/extensions.rs
+[^close-prs]: .github/workflows/close-external-prs.yml

@@ -1,76 +1,143 @@
-# 보안과 개인정보
+---
+type: Policy
+title: "Security and privacy"
+description: "What Cozzle sends over the network, what it keeps on disk, how the CLI channel is protected, and the license terms."
+tags: [security, privacy, license]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: readme
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
+    title: "README.md"
+  - id: avatar
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs
+    title: "src/avatar.rs"
+  - id: usage
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs
+    title: "src/usage.rs"
+  - id: ipc
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs
+    title: "src/ipc.rs"
+  - id: js-dialogs
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs
+    title: "src/js_dialogs.rs"
+  - id: extensions
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
+    title: "src/extensions.rs"
+  - id: agent-config
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
+    title: "src/agent_config.rs"
+  - id: browser-data
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs
+    title: "src/browser_data.rs"
+  - id: license
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/LICENSE
+    title: "LICENSE"
+---
 
-Cozzle은 로컬에서 돕니다. 계정, 서버, 텔레메트리(사용 통계 수집)가 없습니다. 아래 목록은 코드(`main` 기준)에서 확인한 것입니다.
+English | [한국어](Security-and-Privacy-ko)
 
-## 밖으로 나가는 네트워크 요청
+# Security and privacy
 
-Cozzle이 스스로 보내는 요청은 두 가지뿐입니다. 둘 다 `curl`로 보냅니다.
+This page is for people who review Cozzle before their team or company uses it. It lists what Cozzle sends out, what it keeps on disk, and how far other programs can control Cozzle.
 
-| 언제 | 어디로 | 무엇을 보내나 |
+Cozzle runs locally. It has no account, no server and no telemetry (usage data collection).[^readme] Everything below was checked in the code on `main`.
+
+## Outbound network requests
+
+Cozzle makes only two kinds of requests on its own. Both use `curl`.[^avatar][^usage]
+
+| When | Where | What is sent |
 |---|---|---|
-| Git 그래프 탭에서 커밋 작성자 이미지를 처음 받을 때 | `www.gravatar.com` | 작성자 이메일의 MD5 해시 |
-| 〃 (작성자가 GitHub noreply 주소일 때) | `avatars.githubusercontent.com`, `github.com` | 주소에 이미 들어 있는 GitHub 사용자 번호나 로그인 |
-| Cozzle 터미널에서 Claude Code가 돌 때, 5분에 한 번 이하 | `api.anthropic.com/api/oauth/usage` | Claude Code가 저장해 둔 로그인 토큰. 5시간·주간 남은 한도를 묻습니다 |
+| The Git graph tab downloads a commit author's image for the first time | `www.gravatar.com` | The MD5 hash of the author's email |
+| 〃 (when the author has a GitHub noreply address) | `avatars.githubusercontent.com`, `github.com` | The GitHub user ID or login that is already in the address |
+| Claude Code runs in a Cozzle terminal, at most once every 5 minutes | `api.anthropic.com/api/oauth/usage` | The sign-in token that Claude Code saved. Cozzle asks for the remaining 5-hour and weekly limits |
 
-그 밖의 네트워크 사용은 사용자나 에이전트가 시킨 일입니다.
+All other network use comes from something you or an agent asked for:
 
-- 브라우저 탭이 여는 페이지. 주소 칸에 주소가 아닌 글을 적으면 Google 검색으로 엽니다.
-- 소스 제어의 **올리기**(`git push`), 터미널에서 실행한 명령, Claude Code·Codex 자신의 통신.
+- Pages that browser tabs open. When you type text that is not an address in the address bar, Cozzle searches for it with the search engine chosen in Settings (Google by default).
+- Requests from browser extensions and user scripts that you installed.
+- **Push** in Source Control (`git push`), commands you run in terminals, and the traffic of Claude Code and Codex themselves.
 
-## Claude 로그인 토큰
+## Claude sign-in token
 
-사용량 표시를 위해 Claude Code가 저장한 OAuth 토큰을 **읽기만** 합니다. Cozzle은 토큰을 따로 저장하지 않습니다.
+To show usage, Cozzle **only reads** the OAuth token that Claude Code saved. Cozzle does not store the token.
 
-| 운영체제 | 읽는 곳 |
+| Operating system | Where Cozzle reads it |
 |---|---|
-| macOS | 키체인 항목 `Claude Code-credentials` (`security find-generic-password`) |
-| 그 밖 | `~/.claude/.credentials.json` |
+| macOS | The Keychain item `Claude Code-credentials` (`security find-generic-password`) |
+| Others | `~/.claude/.credentials.json` |
 
-- 키체인은 이 항목 하나를 읽는 데만 씁니다. 키체인에 무엇을 쓰지 않습니다.
-- 토큰은 `curl`의 표준 입력으로만 넘겨 프로세스 목록(`ps`)에 보이지 않게 합니다.
-- Cozzle 터미널에서 Claude Code를 돌리지 않으면 토큰을 읽지 않습니다.
+- Cozzle uses the Keychain only to read this one item. It never writes to the Keychain.
+- The token goes to `curl` through standard input only, so it does not appear in the process list (`ps`).
+- If Claude Code does not run in a Cozzle terminal, Cozzle does not read the token.
 
-## Cozzle CLI 통로
+## The Cozzle CLI channel
 
-- 앱은 `127.0.0.1`(이 컴퓨터 안)의 빈 포트만 엽니다. 다른 컴퓨터에서는 닿지 않습니다.
-- 요청마다 48자리 무작위 토큰이 맞아야 합니다. 토큰은 운영체제 난수로 만들고, 파일에 쓰지 않으며, Cozzle이 연 터미널의 환경 변수로만 넘깁니다.
-- 요청 한 줄은 4MB까지만 받습니다.
-- `cozzle` 명령 링크는 홈 아래 사용자 전용 폴더(`~/.cache/cozzle/bin-<번호>`, 권한 700)에 둡니다. 다른 사용자가 미리 만들어 둘 수 있는 공용 임시 폴더는 쓰지 않습니다.
+- The app listens only on a free port on `127.0.0.1` (this computer). Other computers cannot reach it.
+- Each request must carry the 48-character random token. The token comes from the operating system's random source, is never written to a file, and is passed only to terminals that Cozzle opens, through environment variables.
+- A request line is limited to 4 MB.[^ipc]
+- The `cozzle` command link lives in a per-user folder under your home (`~/.cache/cozzle/bin-<id>`, mode 700). Cozzle does not use a shared temp folder that another user could create in advance.
 
-> **알아 둘 것**: Cozzle 터미널 안에서 도는 프로그램은 모두 이 토큰을 물려받습니다. 그 터미널에서 실행한 스크립트는 `cozzle browser cookies`(HttpOnly 쿠키 포함)나 `cozzle browser eval`로 브라우저 탭을 다룰 수 있습니다. 믿지 못하는 코드는 Cozzle 밖 터미널에서 돌리세요.
+> **Note**: every program that runs in a Cozzle terminal inherits this token. A script run in that terminal can drive browser tabs with `cozzle browser cookies` (including HttpOnly cookies) or `cozzle browser eval`. Run code you do not trust in a terminal outside Cozzle.
 
-## 브라우저 탭의 페이지
+## Pages in browser tabs
 
-- 페이지마다 무작위 비밀값을 하나 정해, 이 값이 맞는 소식만 받습니다. 페이지의 다른 스크립트가 Cozzle 단축키를 흉내 내지 못합니다.
-- 페이지가 보낸 파비콘은 크기(64KB, 256×256)와 PNG 형식을 확인한 뒤에만 씁니다.
-- `http`·`https`·`about:blank` 외의 주소로는 이동하지 않습니다.
+- Cozzle gives each page a random secret and accepts only messages that carry it. Other scripts on the page cannot fake Cozzle shortcuts.
+- Cozzle uses a favicon from the page only after it checks the size (64 KB, 256×256) and the PNG format.
+- Cozzle does not navigate to addresses other than `http`, `https` and `about:blank`.
+- JavaScript dialogs from a tab you are not viewing are not shown and get the default answer. A dialog title shows the origin of the site that opened it.[^js-dialogs]
 
-## Git 그래프
+## Browser extensions and user scripts
 
-체크아웃·브랜치 만들기만 있고, reset·강제 푸시·브랜치 지우기처럼 되돌릴 수 없는 동작은 두지 않았습니다. `-`로 시작하는 이름은 git 옵션으로 읽히지 않게 막습니다.
+- Only what you choose in Settings → Extensions is installed. Agents have no command to install or turn on anything. They can only list items with `cozzle browser extensions`.[^extensions]
+- Because you chose the extension, Cozzle grants all the permissions and addresses it requests. Extensions apply to every browser tab, so install only extensions you trust.
+- A user script runs only on pages that match its `@match`.
 
-## 디스크에 남는 것
+## Agent configuration list
 
-비밀값(토큰·비밀번호)은 Cozzle이 평문으로 저장하지 않습니다.
+The Agent section and `cozzle agent config` show only names, descriptions and counts of the Claude Code and Codex configuration. Secret values, such as `env` values in settings and the `env` and `headers` of MCP servers, are read but never shown.[^agent-config]
 
-| 파일 | 내용 |
+## Git graph
+
+The graph offers only checkout and branch creation. It has no actions that cannot be undone, such as reset, force push or branch deletion. Names that start with `-` are refused so that Git cannot read them as options.
+
+## What stays on disk
+
+Cozzle never stores Claude or Codex tokens, passwords or keys. Like any browser, browser tabs keep site cookies and data so that you stay signed in.[^browser-data]
+
+| File | Contents |
 |---|---|
-| `~/.config/cozzle/settings.json` | 글자 크기, 두 스위치 값 |
-| `~/.config/cozzle/session.json` | 워크스페이스 경로, 탭 이름·작업 폴더, 브라우저 주소, 편집 파일 경로, 에이전트 세션 번호 |
-| `~/.cache/cozzle/avatars/` | 프로필 이미지. 파일 이름은 이메일의 MD5 해시 |
+| `~/.config/cozzle/settings.json` | Terminal and browser settings, agent switches |
+| `~/.config/cozzle/session.json` | Workspace paths, tab names and working folders, browser addresses, editor file paths, agent session IDs, split view and sidebar state |
+| Operating system web view store | Site cookies, localStorage, IndexedDB. On macOS, `~/Library/WebKit/<app name>` and `~/Library/HTTPStorages/<app name>`. On Windows and Linux, a Cozzle folder under the user data folder |
+| `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS). Readable only by you (mode 600) |
+| `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json` | Installed extensions and user scripts, and the list of turned-off items |
+| `~/.cache/cozzle/avatars/` | Avatar images. File names are the MD5 hash of the email |
 
-브라우저 주소는 그대로 저장되므로, 주소 자체에 토큰이 들어 있는 페이지(`?token=…`)를 열어 두었다면 그 주소도 `session.json`에 남습니다.
+To remove all browser cookies and site data at once, use Settings → Browser → **Clear cookies and site data** (쿠키·사이트 데이터 지우기). This also deletes the session cookie file.
 
-## 보안 문제 제보
+Browser addresses are saved as they are. If you left open a page whose address contains a token (`?token=…`), that address is also in `session.json`.
 
-공개 이슈로 올리지 말고 [비공개 보안 권고](https://github.com/teamBuzzle/cozzle/security/advisories/new)로 알려 주세요. [제보와 이슈](Feedback-and-Issues#보안-문제)
+## Reporting a security problem
 
-## 라이선스
+Do not open a public issue. Report it through a [private security advisory](https://github.com/teamBuzzle/cozzle/security/advisories/new). See [Feedback and issues](Feedback-and-Issues#security-problems).
 
-Cozzle은 [MIT 라이선스](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)로 공개합니다.
+## License
 
-- 사내용·상업용으로 쓰고, 고치고, 다시 배포해도 비용·가입·사용자 수 제한이 없습니다.
-- 카피레프트가 없어서 Cozzle을 쓰거나 고쳐도 회사 코드를 공개할 의무가 없습니다.
-- 지킬 조건은 Cozzle 사본에 저작권·라이선스 고지를 남기는 것 하나입니다.
-- 보증 없이 있는 그대로 제공합니다.
-- Rust 의존성도 MIT, Apache-2.0, BSD, ISC, Zlib 같은 허용형입니다. 몇 개는 MPL-2.0(그 파일을 고쳤을 때만 적용)이고, GPL 전용 의존성은 없습니다. `cargo metadata`로 확인할 수 있습니다.
+Cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE).[^license]
+
+- You can use it internally or commercially, change it and redistribute it with no fees, sign-ups or seat limits.
+- There is no copyleft. Using or changing Cozzle never requires you to publish your company's code.
+- The only condition is to keep the copyright and license notice in copies of Cozzle.
+- It is provided as is, without warranty.
+- Rust dependencies are under permissive licenses such as MIT, Apache-2.0, BSD, ISC and Zlib. A few use MPL-2.0, which applies only when you change those files. No dependency is GPL-only. Check with `cargo metadata`.
+
+[^readme]: README.md
+[^avatar]: src/avatar.rs
+[^usage]: src/usage.rs
+[^ipc]: src/ipc.rs
+[^js-dialogs]: src/js_dialogs.rs
+[^extensions]: src/extensions.rs
+[^agent-config]: src/agent_config.rs
+[^browser-data]: src/browser_data.rs
+[^license]: LICENSE

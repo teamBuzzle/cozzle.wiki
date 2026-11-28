@@ -1,72 +1,134 @@
-# 브라우저
+---
+type: Guide
+title: "Browser"
+description: "How to use browser tabs: the address bar, viewport sizes, staying signed in, dialogs, extensions and developer tools."
+tags: [browser]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: settings
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs
+    title: "src/settings.rs"
+  - id: browser-data
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs
+    title: "src/browser_data.rs"
+  - id: js-dialogs
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs
+    title: "src/js_dialogs.rs"
+  - id: extensions
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
+    title: "src/extensions.rs"
+  - id: agent-guide
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
+    title: "src/agent_guide.md"
+---
 
-브라우저 탭은 운영체제 웹뷰 한 장입니다(macOS WKWebView, Windows WebView2, Linux WebKitGTK). 탭 하나가 페이지 하나이고, 여러 페이지는 Cozzle 탭으로 나눠 엽니다. 사용자와 에이전트가 같은 화면을 봅니다.
+English | [한국어](Browser-ko)
 
-## 주소 칸
+# Browser
 
-`⌘L`로 주소 칸에 갑니다. 적은 글은 이렇게 바뀝니다.
+A browser tab is one operating system web view: WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. One tab holds one page, and you and the agent see the same screen. To open several pages, use several Cozzle tabs.
 
-| 적은 것 | 여는 주소 |
+## Address bar
+
+Press `⌘L` or click the address bar to move there. The first click selects the whole address. Cozzle turns what you type into an address like this:
+
+| You type | Cozzle opens |
 |---|---|
-| `http://…`, `https://…` | 그대로 |
-| `localhost:3000`, `127.0.0.1:8080/a` | `http://` 를 붙입니다 |
-| `buzzle.tools` 처럼 점이 든 낱말 | `https://` 를 붙입니다 |
-| 그 밖(띄어쓰기가 있는 글 등) | Google 검색 |
+| `http://…`, `https://…` | As typed |
+| `localhost:3000`, `127.0.0.1:8080/a` | Adds `http://` |
+| A word with a dot, such as `buzzle.tools` | Adds `https://` |
+| Anything else (text with spaces and so on) | A search with the search engine. Google by default[^settings] |
 
-Enter를 누르면 페이지로 포커스가 옮겨 갑니다.
+Press Enter to move focus to the page.
 
-- `http`·`https`·`about:blank` 외의 주소(`file:`, 앱 링크 등)로는 이동하지 않습니다.
-- 새 창으로 여는 링크는 같은 탭에서 열립니다.
+- Cozzle does not navigate to addresses other than `http`, `https` and `about:blank` (no `file:` or app links).
+- Links that open a new window open in the same tab by default. A setting can open them in the default browser of the operating system instead.
 
-## 버튼과 키
+## Buttons and keys
 
-| 동작 | 버튼 | 키 |
+| Action | Button | Key |
 |---|---|---|
-| 뒤로 · 앞으로 | ← · → | `⌘[` · `⌘]` |
-| 새로 고침 | ⟳ | `⌘R` |
-| 화면 크기 바꾸기 | 주소 칸 오른쪽 | `⇧⌘M`(다음 크기로) |
+| Back, forward | ←, → | `⌘[`, `⌘]` |
+| Reload | ⟳ | `⌘R` |
+| Change viewport size | Right of the address bar | `⇧⌘M` (next size) |
 
-페이지가 키보드를 쥐고 있어도 Cozzle 단축키는 동작합니다.
+Cozzle shortcuts work even when the page has keyboard focus.
 
-## 화면 크기 모드
+## Viewport sizes
 
-화면 크기 버튼을 누르면 주소 줄 자리에 크기 목록이 펼쳐집니다.
+Click the viewport button to show the list of sizes in place of the address row.
 
-| 모드 | CSS 크기 |
+| Mode | CSS size |
 |---|---|
-| 맞춤 | 탭을 꽉 채움 |
-| 모바일 | 390×844 |
-| 태블릿 | 820×1180 |
+| Fit (맞춤) | Fills the tab |
+| Mobile (모바일) | 390×844 |
+| Tablet (태블릿) | 820×1180 |
 | PC | 1440×900 |
 | TV | 1920×1080 |
 
-탭보다 큰 크기는 비율을 지키며 줄여 가운데 보입니다. 키우지는 않습니다. 에이전트는 `cozzle browser device mobile`처럼 바꿉니다.
+A size larger than the tab is scaled down to fit, keeping its ratio, and centered. It is never scaled up. Choose the default size for new tabs in Settings. Agents change it with commands such as `cozzle browser device mobile`.
 
-## 개발자 도구
+## Staying signed in
 
-- 웹 검사기: `cozzle browser devtools`로 엽니다.
-- 에이전트는 `cozzle browser console`(console 출력과 JS 오류, 최근 500건), `network`(fetch·XHR, 최근 300건), `storage`, `cookies`, `perf`, `eval`로 페이지를 살핍니다. [Cozzle CLI](Cozzle-CLI#개발자-도구)
+All browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of Cozzle. Sign in once and you stay signed in.[^browser-data]
 
-## 페이지 위에 그리기
+- On macOS, the web view's default store is already kept on disk. The web view drops session cookies (cookies without an expiry time) when the app quits, so Cozzle writes them to `~/.config/cozzle/browser-session-cookies.plist` (readable only by you, mode 600) and restores them before the first tab of the next run.
+- On Windows and Linux, Cozzle gives the web view a Cozzle folder under the user data folder.
+- To remove everything, go to [Settings](Settings#browser) → Browser, click **Clear cookies and site data** (쿠키·사이트 데이터 지우기), and confirm with **Clear all** (모두 지우기). This signs you out of every site.
 
-에이전트가 "여기가 문제"를 화면에 직접 표시하는 기능입니다. 그림은 클릭을 막지 않고 스크롤을 따라갑니다.
+Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
+
+## JavaScript dialogs
+
+On macOS, a page's `alert`, `confirm` and `prompt` appear as a sheet on the window. The title shows the full origin of the site, such as `https://example.com:8443`.[^js-dialogs]
+
+- When the same origin opens a second dialog, the dialog shows **Don't show dialogs from this page again** (이 페이지의 대화상자 더 보지 않기). If you select it, dialogs from that origin get the default answer for the rest of the run.
+- Dialogs from a tab you are not viewing are not shown. They get the default answer: `alert` is ignored, `confirm` returns `false` and `prompt` returns `null`.
+- On Windows and Linux, the web view engine shows its own dialogs.
+
+## Extensions and user scripts
+
+Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions** (확장). Only what you choose yourself is installed. Agents have no command to install anything.[^extensions]
+
+| Kind | Install | Where it applies |
+|---|---|---|
+| Extension | **Install extension** (확장 설치) → choose an extension folder, `.zip` or `.crx` | Every browser tab. macOS 15.4 or later only |
+| User script | **Install script** (스크립트 설치) → choose a `.user.js` file | Pages that match an `@match` line in the `// ==UserScript==` header. Cozzle injects it after the document loads (DOMContentLoaded). All operating systems |
+
+- An extension with a toolbar action shows its popup with the **Open** (열기) button.
+- Installing an extension with the same name replaces the old one.
+- Changes to on and off apply when you reload the page.
+- Cozzle keeps installed files in `~/.config/cozzle/extensions/` and `~/.config/cozzle/userscripts/`, and the list of turned-off items in `~/.config/cozzle/extensions.json`.
+
+Agents can only list them, with `cozzle browser extensions`. If a page looks different than expected, check the extensions you turned on first.
+
+## Developer tools
+
+- Web inspector: open it with `cozzle browser devtools`.
+- Agents inspect the page with `cozzle browser console` (console output and JS errors, latest 500), `network` (fetch and XHR, latest 300), `storage`, `cookies`, `perf` and `eval`. See [Cozzle CLI](Cozzle-CLI#developer-tools).
+
+## Draw on the page
+
+Agents use drawing to point at a problem on screen. Drawings do not block clicks and follow scrolling.
 
 ```sh
-cozzle browser snapshot                       # 요소 목록과 ref(e1, e2 …)
-cozzle browser draw box e12 --label "여백이 겹침"
+cozzle browser snapshot                       # elements with refs (e1, e2 ...)
+cozzle browser draw box e12 --label "Margins overlap"
 cozzle browser draw highlight ".price" --color '#FF2D55'
-cozzle browser draw arrow 100 100 300 220 --label "여기"
+cozzle browser draw arrow 100 100 300 220 --label "Here"
 cozzle browser draw clear
 ```
 
-모양: `box`, `highlight`, `rect`, `ellipse`, `arrow`, `line`, `text`, `clear`. 좌표는 문서 기준 CSS 픽셀입니다. 자세한 형식은 [Cozzle CLI](Cozzle-CLI#페이지-위에-그리기)에 있습니다.
+Shapes: `box`, `highlight`, `rect`, `ellipse`, `arrow`, `line`, `text` and `clear`. Coordinates are CSS pixels relative to the document. The full syntax is in [Cozzle CLI](Cozzle-CLI#draw-on-the-page).
 
-## JavaScript 대화상자
+## Good to know
 
-페이지의 `alert`·`confirm`·`prompt`는 macOS에서 시스템 대화상자로 뜹니다. Windows·Linux에서는 웹뷰 엔진이 기본 대화상자를 띄웁니다.
+- While you view another tab, the browser web view is hidden. The page stays open.
+- After a restart, browser tabs restore their `http` and `https` addresses.
+- If Cozzle cannot create the web view, the tab turns into a terminal tab and a notification gives the reason.
 
-## 알아 둘 것
-
-- 다른 탭을 보는 동안 브라우저 웹뷰는 숨겨집니다. 페이지는 닫히지 않습니다.
-- 다시 켜면 브라우저 탭이 보던 `http`·`https` 주소가 복원됩니다.
-- 웹뷰를 만들지 못하면 그 탭은 터미널 탭으로 바뀌고 알림에 이유가 남습니다.
+[^settings]: src/settings.rs
+[^browser-data]: src/browser_data.rs
+[^js-dialogs]: src/js_dialogs.rs
+[^extensions]: src/extensions.rs
+[^agent-guide]: src/agent_guide.md

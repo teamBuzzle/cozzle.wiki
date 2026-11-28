@@ -1,47 +1,64 @@
-# 릴리스와 버전
+---
+type: Policy
+title: "Releases and versioning"
+description: "For team members: when releases are made, how versions are chosen, and the commit message format."
+tags: [releases, team]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: release
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml
+    title: ".github/workflows/release.yml"
+  - id: cliff
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml
+    title: "cliff.toml"
+---
 
-팀원용 페이지입니다. 릴리스는 사람이 내지 않습니다. `main`에 쌓인 **커밋 메시지**가 버전, CHANGELOG, 릴리스 노트를 정합니다.
+English | [한국어](Releases-and-Versioning-ko)
 
-받는 쪽 안내는 [시작하기 → 설치](Getting-Started#설치-releases에서-받기)에 있습니다.
+# Releases and versioning
 
-## 언제 나오나
+This page is for Cozzle team members. It covers when releases come out, how the version is chosen and how to write commit messages. Nobody makes a release by hand. The **commit messages** on `main` decide the version, the CHANGELOG and the release notes.
 
-[`.github/workflows/release.yml`](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)이 **하루 한 번, 한국 시각 오전 9시**에 돕니다.
+Instructions for people who download the app are in [Getting started → Download from Releases](Getting-Started#download-from-releases-macos).
 
-- 지난 릴리스 뒤에 `feat`·`fix`·`perf`·`refactor` 커밋이 하나라도 있으면 새 릴리스를 냅니다.
-- 그런 커밋이 없으면(`docs`, `chore`, `ci`만 있으면) 내지 않습니다.
-- 급하면 Actions → Release → **Run workflow**로 바로 돌립니다. `force`를 켜면 릴리스할 커밋이 없어도 냅니다.
-- 지난번에 태그만 붙고 빌드·게시가 실패했다면, 다음 실행 때 그 버전을 다시 냅니다.
+## When releases come out
 
-## 버전 규칙
+[`.github/workflows/release.yml`](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml) runs **once a day, at 9:00 Korea time**.[^release]
 
-버전은 `v0.x.y` 모양이고, 첫 버전은 `v0.1.0`입니다. 다음 버전은 [git-cliff](https://git-cliff.org/)가 커밋 종류로 정합니다.
+- If there is at least one `feat`, `fix`, `perf` or `refactor` commit since the last release, it makes a new release.
+- If there are none (only `docs`, `chore` or `ci`), it does not.
+- For an urgent release, run it now with Actions → Release → **Run workflow**. Turn on `force` to release even without such commits.
+- If the last run added a tag but the build or publish failed, the next run releases that version again.
 
-| 지난 릴리스 뒤 커밋 | 올라가는 자리 | 예 |
+## Version rules
+
+Versions look like `v0.x.y`, and the first version is `v0.1.0`. [git-cliff](https://git-cliff.org/) picks the next version from the commit types.[^cliff]
+
+| Commits since the last release | Part that goes up | Example |
 |---|---|---|
-| `feat`가 하나라도 있음 | 가운데(x) | `v0.3.2` → `v0.4.0` |
-| `fix`·`perf`·`refactor`만 있음 | 마지막(y) | `v0.3.2` → `v0.3.3` |
+| At least one `feat` | Middle (x) | `v0.3.2` → `v0.4.0` |
+| Only `fix`, `perf` or `refactor` | Last (y) | `v0.3.2` → `v0.3.3` |
 
-깨지는 변경(`feat!:` 등)도 1.0으로 올리지 않고 가운데 자리만 올립니다.
+Breaking changes (`feat!:` and so on) also raise only the middle part, not 1.0.
 
-## 릴리스 한 번에 일어나는 일
+## What one release does
 
-1. `Cargo.toml`·`Cargo.lock`의 버전을 바꾸고 `CHANGELOG.md`를 다시 만듭니다.
-2. `chore(release): vX.Y.Z` 커밋과 `vX.Y.Z` 태그를 `main`에 올립니다(github-actions 봇).
-3. macOS에서 Apple 실리콘·Intel용으로 빌드하고 하나로 합쳐 유니버설 `Cozzle.app`을 만듭니다. `cozzle`과 `cozzle-cli`가 함께 들어갑니다.
-4. 임시(ad-hoc) 서명만 합니다. 공증은 아직 하지 않아서, 처음 열 때 우클릭 → 열기가 필요합니다.
-5. GitHub Releases에 `Cozzle-vX.Y.Z-macos-universal.dmg`, `.zip`, `SHA256SUMS.txt`를 올리고, 이번 버전의 CHANGELOG를 릴리스 노트로 씁니다.
+1. Updates the version in `Cargo.toml` and `Cargo.lock` and regenerates `CHANGELOG.md`.
+2. Pushes a `chore(release): vX.Y.Z` commit and a `vX.Y.Z` tag to `main` (as the github-actions bot).
+3. Builds for Apple silicon and Intel on macOS and merges them into a universal `Cozzle.app` that contains `cozzle` and `cozzle-cli`.
+4. Signs it ad hoc only. It is not notarized yet, so the first open needs right-click → Open.
+5. Uploads `Cozzle-vX.Y.Z-macos-universal.dmg`, the `.zip` and `SHA256SUMS.txt` to GitHub Releases, with this version's CHANGELOG as the release notes.
 
-Windows·Linux 빌드는 아직 릴리스에 없습니다.
+Windows and Linux builds are not in releases yet.
 
-> 릴리스 봇이 `main`에 커밋을 올리므로, 오전 9시 뒤에는 작업 브랜치를 `main`에 다시 맞춰(rebase) 주세요.
+> The release bot pushes a commit to `main`. After 9:00, rebase your work branch on `main`.
 
-## 커밋 메시지가 릴리스 노트가 된다
+## Commit messages become release notes
 
-[Conventional Commits](https://www.conventionalcommits.org/) 형식을 씁니다. 형식에 맞지 않는 커밋은 CHANGELOG에서 빠집니다.
+Use the [Conventional Commits](https://www.conventionalcommits.org/) format. Commits that do not follow it are left out of the CHANGELOG.
 
 ```text
-<종류>(<범위>): <요약>
+<type>(<scope>): <summary>
 ```
 
 ```text
@@ -49,21 +66,24 @@ feat(browser): 화면 크기 모드에 TV 추가
 fix(graph): '-'로 시작하는 이름을 git 옵션으로 넘기지 않는다
 ```
 
-| 종류 | CHANGELOG 묶음 | 릴리스를 일으키나 |
+| Type | CHANGELOG group | Triggers a release |
 |---|---|---|
-| `feat` | Features | 예 (가운데 자리) |
-| `fix` | Bug fixes | 예 |
-| `perf` | Performance | 예 |
-| `refactor` | Refactoring | 예 |
-| `docs` | Documentation | 아니요. 다음 릴리스 노트에는 들어갑니다 |
-| `chore`, `ci`, `build`, `style`, `test` | 빠짐 | 아니요 |
+| `feat` | Features | Yes (middle part) |
+| `fix` | Bug fixes | Yes |
+| `perf` | Performance | Yes |
+| `refactor` | Refactoring | Yes |
+| `docs` | Documentation | No, but it appears in the next release notes |
+| `chore`, `ci`, `build`, `style`, `test` | Left out | No |
 
-- 범위(`browser`, `graph` 등)는 굵은 글씨로 줄 앞에 붙습니다.
-- 커밋 해시 링크는 자동으로 붙습니다.
-- 요약 한 줄이 그대로 사용자에게 보입니다. 무엇이 바뀌었는지 읽는 사람 기준으로 쓰세요.
+- The scope (`browser`, `graph` and so on) appears in bold at the start of the line.
+- Commit hash links are added automatically.
+- Users see the summary line as is. Write it for the reader: what changed.
 
-형식 설정은 레포의 [`cliff.toml`](https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml)에 있습니다.
+The format settings are in [`cliff.toml`](https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml) in the repository.
 
 ## CHANGELOG
 
-레포 루트의 [`CHANGELOG.md`](https://github.com/teamBuzzle/cozzle/blob/main/CHANGELOG.md)입니다. 릴리스마다 자동으로 다시 만들어지므로 **손으로 고치지 마세요.** 고칠 것이 있으면 다음 커밋 메시지로 바로잡습니다.
+`CHANGELOG.md` lives at the repository root. The first release creates it, and every release regenerates it, so **do not edit it by hand**. To correct something, fix it with the next commit message.
+
+[^release]: .github/workflows/release.yml
+[^cliff]: cliff.toml

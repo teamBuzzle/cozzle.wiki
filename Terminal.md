@@ -1,58 +1,104 @@
-# 터미널
+---
+type: Guide
+title: "Terminal"
+description: "How to use terminal tabs: keys, find in the terminal, and terminal settings."
+tags: [terminal]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: readme
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
+    title: "README.md"
+  - id: term-find
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs
+    title: "src/term_find.rs"
+  - id: shortcuts
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs
+    title: "src/shortcuts.rs"
+  - id: settings
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs
+    title: "src/settings.rs"
+---
 
-터미널 탭은 Ghostty 엔진으로 그립니다. 셸은 탭의 작업 폴더에서 시작하고, `cd`로 옮기면 탭의 작업 폴더도 따라 바뀝니다(하단 상태 줄 오른쪽에 보입니다).
+English | [한국어](Terminal-ko)
 
-## 열기
+# Terminal
 
-- `⌘T`: 지금 워크스페이스 폴더에서 새 터미널
-- 파일 패널에서 폴더 우클릭 → **여기서 터미널 열기**
-- 셸이 끝나면(`exit`) 탭이 닫힙니다. 비정상 종료면 [알림](Side-Panels#알림)에 종료 코드가 남습니다.
+Terminal tabs are drawn by the Ghostty engine.[^readme] The shell starts in the tab's working folder, and when you `cd`, the tab's working folder follows. The status bar shows it on the right.
 
-보지 않는 터미널도 뒤에서 계속 돕니다. 에이전트는 `cozzle tab read`로 백그라운드 터미널 화면도 읽을 수 있습니다.
+## Open and close
 
-## 줄 편집 키 (macOS)
+- `⌘T` opens a new terminal. It starts in the folder set by **New tab folder** (새 탭 폴더) in [Settings](Settings#terminal) (the workspace root by default).
+- In the Files panel, right-click a folder → **Open terminal here** (여기서 터미널 열기).
+- When the shell ends (`exit`), the tab closes. If it exits abnormally, [Notifications](Side-Panels#notifications) record the exit code.
+- A tab with a running program closes only on the second try. To turn this off, go to Settings → Terminal → **Confirm close while running** (실행 중이면 닫기 확인).
 
-macOS 터미널에서 흔히 쓰는 키를 셸이 아는 제어 문자로 바꿔 보냅니다.
+Terminals keep running when you are not looking at them. Agents read background terminals with `cozzle tab read`.
 
-| 키 | 동작 | 보내는 것 |
+## Find in the terminal
+
+Press `⌘F` (`Ctrl+Shift+F` outside macOS) to show the find bar at the top right of the terminal. It searches the scrollback too, not only the screen.[^term-find]
+
+1. Type the text. Matches are highlighted, with a count such as `3/12`.
+2. Press Enter or `⌘G` for the next match, and `⇧Enter` or `⇧⌘G` for the previous one. If a match is off screen, the terminal scrolls to it.
+3. Press `⌥⌘C` to turn case-sensitive matching on or off.
+4. Press Esc to close the bar. Focus returns to the terminal.
+
+When the bar opens, Cozzle collects the scrollback one screen at a time. With a long scrollback, you may briefly see "찾는 중…" (searching).
+
+## Line editing keys (macOS)
+
+On macOS, Cozzle turns common line editing keys into control characters that the shell understands.[^shortcuts]
+
+| Key | Action | Sends |
 |---|---|---|
-| `⌘←` | 줄 맨 앞으로 | `Ctrl+A` |
-| `⌘→` | 줄 맨 끝으로 | `Ctrl+E` |
-| `⌘⌫` | 커서 앞 줄 전체 지우기 | `Ctrl+U` |
-| `⌥←` | 낱말 하나 앞으로 | `Esc b` |
-| `⌥→` | 낱말 하나 뒤로 | `Esc f` |
-| `⌥⌫` | 앞 낱말 지우기 | `Ctrl+W` |
+| `⌘←` | Start of line | `Ctrl+A` |
+| `⌘→` | End of line | `Ctrl+E` |
+| `⌘⌫` | Delete everything before the cursor | `Ctrl+U` |
+| `⌥←` | Back one word | `Esc b` |
+| `⌥→` | Forward one word | `Esc f` |
+| `⌥⌫` | Delete the previous word | `Ctrl+W` |
 
-Windows·Linux에서는 `Ctrl+←`·`Ctrl+→`가 낱말 이동입니다. 그 밖의 `Ctrl` 조합(`Ctrl+W`, `Ctrl+L` 등)은 셸로 그대로 갑니다. 그래서 macOS 외 운영체제의 Cozzle 단축키는 `Ctrl+Shift` 조합을 씁니다.
+On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combinations (`Ctrl+W`, `Ctrl+L` and so on) go straight to the shell. That is why Cozzle shortcuts outside macOS use `Ctrl+Shift` combinations.
 
-## 터미널 키
+## Terminal keys
 
-| 동작 | macOS | Windows·Linux |
+| Action | macOS | Windows and Linux |
 |---|---|---|
-| 복사 | `⌘C` | `Ctrl+Shift+C` |
-| 붙여넣기 | `⌘V` | `Ctrl+Shift+V` |
-| 모두 선택 | `⌘A` | `Ctrl+Shift+A` |
-| 화면 지우기 | `⌘K` | `Ctrl+Shift+K` |
-| 글자 키우기·줄이기 | `⌘=` · `⌘-` | `Ctrl+=` · `Ctrl+-` |
-| 한 쪽 위·아래로 | `Shift+PageUp` · `Shift+PageDown` | 같음 |
-| 맨 위·맨 아래로 | `Shift+Home` · `Shift+End` | 같음 |
-| 한 줄 위·아래로 | `Shift+↑` · `Shift+↓` | 같음 |
+| Copy | `⌘C` | `Ctrl+Shift+C` |
+| Paste | `⌘V` | `Ctrl+Shift+V` |
+| Select all | `⌘A` | `Ctrl+Shift+A` |
+| Clear screen | `⌘K` | `Ctrl+Shift+K` |
+| Find | `⌘F` | `Ctrl+Shift+F` |
+| Larger or smaller text | `⌘=`·`⌘-` | `Ctrl+=`·`Ctrl+-` |
+| Page up or down | `Shift+PageUp`·`Shift+PageDown` | Same |
+| Top or bottom | `Shift+Home`·`Shift+End` | Same |
+| One line up or down | `Shift+↑`·`Shift+↓` | Same |
 
-`⌘0`은 10번째 탭으로 가는 키라서 글자 크기 되돌리기에 쓰지 않습니다. 키로 바꾼 글자 크기는 그 자리에서만 바뀌고, 저장되는 기본 크기는 [설정](Settings) → 터미널에서 정합니다.
+`⌘0` goes to the 10th tab, so it does not reset the text size. A size changed with the keys applies only to that terminal. Set the saved default size in Settings.
 
-## 우클릭 메뉴
+Context menu: Copy (when text is selected), Paste, Select all, Clear screen, Copy working folder path, Show in Finder.
 
-복사(선택이 있을 때), 붙여넣기, 모두 선택, 화면 지우기, 작업 폴더 경로 복사, Finder에서 보기.
+## Terminal settings
 
-## Cozzle이 터미널에 넣는 것
+Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and behavior apply to open terminals at once. Shell and scrollback apply to new tabs.[^settings]
 
-Cozzle 터미널 안에서만 다음이 준비됩니다.
+| Group | Items |
+|---|---|
+| Font | Font (installed monospace fonts), size, weight, line height |
+| Appearance | Color theme (dark, light, black), cursor shape, cursor blink |
+| Behavior | Copy on select, confirm multi-line paste, confirm close while running, bell, where ⌘-clicked links open |
+| Shell | Shell and shell arguments, new tab folder, scrollback |
 
-- `cozzle` 명령과 환경 변수 `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB`, `COZZLE_CLI`. [Cozzle CLI](Cozzle-CLI)
-- 셸이 zsh·bash·sh면 `claude`, `codex` 셸 함수. 에이전트를 켤 때 안내와 권한 옵션을 붙입니다. [AI 에이전트](AI-Agents)
+## What Cozzle adds to its terminals
 
-셸이 시작할 때 이 함수 정의를 입력하고 `clear`로 화면을 지웁니다. 정의 줄은 앞에 공백을 붙여 셸 기록에 남지 않게 합니다.
+Only Cozzle terminals get:
 
-## 설정
+- The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB` and `COZZLE_CLI`. See [Cozzle CLI](Cozzle-CLI).
+- When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
-기본 글자 크기는 [설정](Settings) → 터미널 → 글자 크기(9~24, 기본 13)에서 정합니다. 바꾸면 열려 있는 모든 터미널에 바로 적용됩니다.
+When the shell starts, Cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
+
+[^readme]: README.md
+[^term-find]: src/term_find.rs
+[^shortcuts]: src/shortcuts.rs
+[^settings]: src/settings.rs

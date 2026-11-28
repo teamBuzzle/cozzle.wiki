@@ -1,61 +1,124 @@
-# 단축키
+---
+type: Reference
+title: "Keyboard shortcuts"
+description: "Every Cozzle keyboard shortcut for macOS, Windows and Linux, and the macOS menu bar."
+tags: [shortcuts]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: shortcuts
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs
+    title: "src/shortcuts.rs"
+  - id: menubar
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs
+    title: "src/menubar.rs"
+---
 
-모든 버튼과 동작의 키는 레포의 표 하나(`src/shortcuts.rs`)에 있습니다. 설정 패널, 명령 팔레트, 버튼 위 이름표가 모두 이 표를 읽습니다.
+English | [한국어](Keyboard-Shortcuts-ko)
 
-- **키 이름표**: `⌘`(macOS 외 `Ctrl`)나 `⌥`(`Alt`)만 **3초** 누르고 있으면 그 키를 쓰는 버튼과 탭 위에 단축키가 뜹니다. 떼면 사라집니다.
-- **명령 팔레트**: `⇧⌘P`. 아래 표의 모든 동작을 이름으로 찾아 실행합니다.
-- **목록 보기**: [설정](Settings) → 단축키.
+# Keyboard shortcuts
 
-macOS 외 운영체제는 `⌘`를 `Ctrl`로 바꿉니다. 글자·기호 키의 `Ctrl` 조합은 셸이 쓰므로(`Ctrl+W` 낱말 지우기, `Ctrl+L` 화면 지우기 등) 아래처럼 나눠 서로 겹치지 않게 합니다.
+This page lists every Cozzle shortcut for each operating system. The keys of every button and action live in one table in the repository (`src/shortcuts.rs`). The Settings panel, the command palette, the shortcut hints on buttons and the macOS menu bar all read that table.[^shortcuts]
 
-| macOS | Windows·Linux |
+- **Shortcut hints**: hold only `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for **3 seconds** to show the shortcuts on buttons and tabs.
+- **Command palette**: `⇧⌘P`. Find and run any action in the table below by name.
+- **List**: [Settings](Settings) → Shortcuts, or the menu bar Help → **Show shortcuts** (단축키 보기).
+
+## Keys outside macOS
+
+Outside macOS, `⌘` becomes `Ctrl`. The shell uses `Ctrl` with letter and symbol keys (`Ctrl+W` deletes a word, `Ctrl+L` clears the screen and so on), so Cozzle splits the combinations like this to avoid clashes:
+
+| macOS | Windows and Linux |
 |---|---|
 | `⌘X` | `Ctrl+Shift+X` |
 | `⇧⌘X` | `Ctrl+Alt+Shift+X` |
 | `⌥⌘X` | `Ctrl+Alt+X` |
 
-숫자 키(`⌘1`→`Ctrl+1`)와 `⌘↩`(`Ctrl+Enter`)는 `Ctrl`로만 바꿉니다.
+Number keys (`⌘1` → `Ctrl+1`) and `⌘↩` (`Ctrl+Enter`) only swap `⌘` for `Ctrl`.
 
-## 전체 표
+## Full table
 
-| 동작 | macOS | Windows·Linux |
+| Action | macOS | Windows and Linux |
 |---|---|---|
-| 명령 팔레트 | `⇧⌘P` | `Ctrl+Alt+Shift+P` |
-| 새 탭 (터미널) | `⌘T` | `Ctrl+Shift+T` |
-| 새 브라우저 탭 | `⇧⌘B` | `Ctrl+Alt+Shift+B` |
-| 새 Git 그래프 탭 | `⇧⌘H` | `Ctrl+Alt+Shift+H` |
-| 탭 닫기 | `⌘W` | `Ctrl+Shift+W` |
-| 탭 복제 | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
-| 탭 이름 바꾸기 | `F2` | `F2` |
-| 다음 탭 | `⇧⌘]` (또는 `⌃Tab`) | `Ctrl+Alt+Shift+]` (또는 `Ctrl+Tab`) |
-| 이전 탭 | `⇧⌘[` (또는 `⌃⇧Tab`) | `Ctrl+Alt+Shift+[` (또는 `Ctrl+Shift+Tab`) |
-| 1~10번째 탭 | `⌘1` … `⌘9`, `⌘0` | `Ctrl+1` … `Ctrl+9`, `Ctrl+0` |
-| 새 워크스페이스 | `⌘N` | `Ctrl+Shift+N` |
-| 워크스페이스 닫기 | `⇧⌘W` | `Ctrl+Alt+Shift+W` |
-| 워크스페이스 접기·펴기 | `⌥⌘[` | `Ctrl+Alt+[` |
-| 1~10번째 워크스페이스 | `⌥1` … `⌥9`, `⌥0` | `Alt+1` … `Alt+9`, `Alt+0` |
-| 왼쪽 사이드바 접기·펴기 | `⌘B` | `Ctrl+Shift+B` |
-| 오른쪽 패널 접기·펴기 | `⌥⌘B` | `Ctrl+Alt+B` |
-| 파일 | `⇧⌘E` | `Ctrl+Alt+Shift+E` |
-| 소스 제어 | `⇧⌘G` | `Ctrl+Alt+Shift+G` |
-| 검색 | `⇧⌘F` | `Ctrl+Alt+Shift+F` |
-| 세션 | `⇧⌘S` | `Ctrl+Alt+Shift+S` |
-| 알림 | `⇧⌘N` | `Ctrl+Alt+Shift+N` |
-| 알림 모두 지우기 | `⌥⌘K` | `Ctrl+Alt+K` |
-| 설정 | `⌘,` | `Ctrl+Shift+,` |
-| 커밋 | `⌘↩` | `Ctrl+Enter` |
-| 올리기 (push) | `⌥⌘P` | `Ctrl+Alt+P` |
-| 브라우저 주소 칸 | `⌘L` | `Ctrl+Shift+L` |
-| 브라우저 새로 고침 | `⌘R` | `Ctrl+Shift+R` |
-| 브라우저 뒤로 | `⌘[` | `Ctrl+Shift+[` |
-| 브라우저 앞으로 | `⌘]` | `Ctrl+Shift+]` |
-| 브라우저 화면 크기 바꾸기 | `⇧⌘M` | `Ctrl+Alt+Shift+M` |
-| 파일 저장 | `⌘S` | `Ctrl+Shift+S` |
+| Command palette | `⇧⌘P` | `Ctrl+Alt+Shift+P` |
+| New tab (terminal) | `⌘T` | `Ctrl+Shift+T` |
+| New browser tab | `⇧⌘B` | `Ctrl+Alt+Shift+B` |
+| New Git graph tab | `⇧⌘H` | `Ctrl+Alt+Shift+H` |
+| Close tab | `⌘W` | `Ctrl+Shift+W` |
+| Duplicate tab | `⇧⌘D` | `Ctrl+Alt+Shift+D` |
+| Rename tab | `F2` | `F2` |
+| Next tab | `⇧⌘]` (or `⌃Tab`) | `Ctrl+Alt+Shift+]` (or `Ctrl+Tab`) |
+| Previous tab | `⇧⌘[` (or `⌃⇧Tab`) | `Ctrl+Alt+Shift+[` (or `Ctrl+Shift+Tab`) |
+| Tab 1–10 | `⌘1` … `⌘9`, `⌘0` | `Ctrl+1` … `Ctrl+9`, `Ctrl+0` |
+| Split or join view | `⌘\` | `Ctrl+Shift+\` |
+| New workspace | `⌘N` | `Ctrl+Shift+N` |
+| Close workspace | `⇧⌘W` | `Ctrl+Alt+Shift+W` |
+| Collapse or expand workspace | `⌥⌘[` | `Ctrl+Alt+[` |
+| Workspace 1–10 | `⌥1` … `⌥9`, `⌥0` | `Alt+1` … `Alt+9`, `Alt+0` |
+| Hide or show left sidebar | `⌘B` | `Ctrl+Shift+B` |
+| Hide or show right panel | `⌥⌘B` | `Ctrl+Alt+B` |
+| Files | `⇧⌘E` | `Ctrl+Alt+Shift+E` |
+| Source Control | `⇧⌘G` | `Ctrl+Alt+Shift+G` |
+| Search | `⇧⌘F` | `Ctrl+Alt+Shift+F` |
+| Agent | `⇧⌘S` | `Ctrl+Alt+Shift+S` |
+| Notifications | `⇧⌘N` | `Ctrl+Alt+Shift+N` |
+| Clear all notifications | `⌥⌘K` | `Ctrl+Alt+K` |
+| Settings | `⌘,` | `Ctrl+Shift+,` |
+| Commit | `⌘↩` | `Ctrl+Enter` |
+| Push | `⌥⌘P` | `Ctrl+Alt+P` |
+| Browser address bar | `⌘L` | `Ctrl+Shift+L` |
+| Browser reload | `⌘R` | `Ctrl+Shift+R` |
+| Browser back | `⌘[` | `Ctrl+Shift+[` |
+| Browser forward | `⌘]` | `Ctrl+Shift+]` |
+| Change browser viewport size | `⇧⌘M` | `Ctrl+Alt+Shift+M` |
+| Save file | `⌘S` | `Ctrl+Shift+S` |
+| Find in terminal | `⌘F` | `Ctrl+Shift+F` |
 
-## 터미널에서만 쓰는 키
+## macOS app and window keys
 
-[터미널](Terminal#줄-편집-키-macos) 페이지에 있습니다: 줄 편집(`⌘←`, `⌘→`, `⌘⌫`, `⌥←`, `⌥→`, `⌥⌫`), 복사·붙여넣기, 화면 지우기(`⌘K`), 글자 크기(`⌘=`·`⌘-`), 스크롤(`Shift+PageUp` 등).
+These are in the table on macOS only. On other systems, the window manager handles them.
 
-## 브라우저에서
+| Action | Key |
+|---|---|
+| Quit Cozzle | `⌘Q` |
+| Hide Cozzle | `⌘H` |
+| Hide others | `⌥⌘H` |
+| Minimize window | `⌘M` |
+| Full screen | `⌃⌘F` |
 
-페이지가 키보드를 쥐고 있을 때도 위 표의 단축키가 동작합니다. 페이지 안 복사·붙여넣기·잘라내기·모두 선택·되돌리기(`⌘C`·`⌘V`·`⌘X`·`⌘A`·`⌘Z`)는 페이지가 그대로 받습니다.
+## In the terminal find bar
+
+These work only while the find bar has focus. See [Terminal](Terminal#find-in-the-terminal).
+
+| Action | macOS | Windows and Linux |
+|---|---|---|
+| Next match | `⌘G` or Enter | `Ctrl+Shift+G` or Enter |
+| Previous match | `⇧⌘G` or `⇧Enter` | `Ctrl+Alt+Shift+G` or `Shift+Enter` |
+| Case-sensitive | `⌥⌘C` | `Ctrl+Alt+C` |
+| Close | Esc | Esc |
+
+## Terminal-only keys
+
+See [Terminal](Terminal#line-editing-keys-macos): line editing (`⌘←`, `⌘→`, `⌘⌫`, `⌥←`, `⌥→`, `⌥⌫`), copy and paste, clear screen (`⌘K`), text size (`⌘=`, `⌘-`) and scrolling (`Shift+PageUp` and so on).
+
+## In the browser
+
+The shortcuts in the table work even when the page has keyboard focus. Copy, paste, cut, select all and undo inside the page (`⌘C`, `⌘V`, `⌘X`, `⌘A`, `⌘Z`) go to the page.
+
+## macOS menu bar
+
+The menu bar at the top of the screen has the Cozzle menus. Each item shows its shortcut from the table above.[^menubar] The menu names on screen are in Korean.
+
+| Menu | Items |
+|---|---|
+| Cozzle | About Cozzle, Settings…, Services, Hide Cozzle, Hide Others, Show All, Quit Cozzle |
+| File (파일) | New terminal tab, New browser tab, New Git graph tab, Open workspace…, Close workspace, Save, Close tab |
+| Edit (편집) | Undo, Redo, Cut, Copy, Paste, Select all, Find |
+| View (보기) | Command palette, hide or show sidebar, panel and workspace, Split or join view, right panel sections, larger or smaller terminal text |
+| Go (이동) | Next and previous tab, Go to tab (1–9), Duplicate tab, Rename tab, browser back, forward, reload, address bar and viewport size |
+| Window (창) | Minimize, Zoom, Bring All to Front |
+| Help (도움말) | Cozzle wiki (Cozzle 위키), Report an issue… (문제 제보…), Show shortcuts (단축키 보기) |
+
+**About Cozzle** (Cozzle에 관하여) opens an info panel with the name, version, repository link and MIT license. Other operating systems do not have an info panel yet.
+
+[^shortcuts]: src/shortcuts.rs
+[^menubar]: src/menubar.rs

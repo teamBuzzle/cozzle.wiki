@@ -1,92 +1,155 @@
-# AI 에이전트
+---
+type: Guide
+title: "AI agents"
+description: "How Cozzle works with Claude Code and Codex: the added guide, subagents, permissions, keeping awake and the usage display."
+tags: [agents, claude-code, codex]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: cli
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs
+    title: "src/bin/cozzle-cli.rs"
+  - id: agent-guide
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
+    title: "src/agent_guide.md"
+  - id: subagents
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs
+    title: "src/subagents.rs, src/subagent_view.rs"
+  - id: agent-config
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
+    title: "src/agent_config.rs"
+  - id: notify
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs
+    title: "src/notify.rs"
+  - id: usage
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs
+    title: "src/usage.rs"
+---
 
-Cozzle 터미널에서 Claude Code나 Codex를 켜면, Cozzle이 에이전트에게 Cozzle을 다루는 법을 알려 줍니다. 에이전트는 [`cozzle` 명령](Cozzle-CLI)으로 사용자가 보는 브라우저 탭을 조작하고, 다른 터미널 로그를 읽고, 파일을 편집 탭에 열어 보여 줍니다.
+English | [한국어](AI-Agents-ko)
 
-Claude Code와 Codex는 따로 설치하고 로그인해 두어야 합니다. Cozzle은 그 둘을 실행만 합니다.
+# AI agents
 
-## 켜는 법
+This page is for people who use Claude Code or Codex in Cozzle terminals. It covers how to start an agent, what Cozzle adds to it, how to watch subagents, and the permission and usage displays.
 
-평소처럼 Cozzle 터미널에서 실행합니다.
+When you start Claude Code or Codex in a Cozzle terminal, Cozzle tells the agent how to use Cozzle. The agent then uses the [`cozzle` command](Cozzle-CLI) to drive the browser tab you are looking at, read other terminals' logs, and open files in editor tabs to show you.
+
+Install Claude Code and Codex and sign in to them yourself. Cozzle only starts them.
+
+## Start an agent
+
+Run it in a Cozzle terminal as usual:
 
 ```sh
 claude
-claude "로그인 화면 깨진 곳 찾아 줘"
+claude "Find what's broken on the login screen"
 codex
 ```
 
-## 자동으로 붙는 것
+## What Cozzle adds
 
-Cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수가 정의됩니다. 대화 세션을 열 때만 아래 인자를 앞에 붙이고, 사용자가 적은 인자는 그대로 뒤에 둡니다.
+Cozzle terminals (when the shell is zsh, bash or sh) define `claude` and `codex` shell functions. Only when they start an interactive session, they put the arguments below in front, and keep your own arguments after them.[^cli]
 
-| 도구 | 붙는 인자 | 조건 |
+| Tool | Added arguments | When |
 |---|---|---|
-| Claude Code | `--append-system-prompt <Cozzle 안내>` | 항상 |
-| Claude Code | `--permission-mode bypassPermissions` | [권한 확인 없이 실행](#권한-확인-없이-실행)이 켜져 있고, 직접 `--permission-mode`나 `--dangerously-skip-permissions`를 주지 않았을 때 |
-| Codex | `-c developer_instructions=<Cozzle 안내>` | 항상 |
-| Codex | `--dangerously-bypass-approvals-and-sandbox` | 권한 확인 없이 실행이 켜져 있고, 직접 그 옵션이나 `--yolo`를 주지 않았을 때 |
+| Claude Code | `--append-system-prompt <Cozzle guide>` | Always |
+| Claude Code | `--permission-mode bypassPermissions` | [Skip permission prompts](#skip-permission-prompts) is on, and you did not pass `--permission-mode` or `--dangerously-skip-permissions` yourself |
+| Codex | `-c developer_instructions=<Cozzle guide>` | Always |
+| Codex | `--dangerously-bypass-approvals-and-sandbox` | Skip permission prompts is on, and you did not pass that option or `--yolo` yourself |
 
-`claude mcp list`, `claude update`, `codex login`, `--version`, `--help` 같은 하위 명령에는 아무것도 붙이지 않습니다.
+Subcommands such as `claude mcp list`, `claude update`, `codex login`, `--version` and `--help` get nothing. To run the original command without the guide, use `command claude` or `command codex`.
 
-Cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)와 같고, 터미널에서 `cozzle guide`로 볼 수 있습니다. 주요 내용:
+The Cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md) in the repository. Print it in a terminal with `cozzle guide`. Its main rules:[^agent-guide]
 
-- 웹 화면 확인은 별도 브라우저를 띄우지 말고 Cozzle 브라우저 탭을 쓸 것
-- 개발 서버·빌드는 `cozzle tab new terminal --name 이름 --run 명령`으로 따로 띄우고 `tab read`로 로그를 볼 것
-- 문제를 짚을 때는 페이지에 상자와 이름표를 그리고 `cozzle notify`로 알릴 것
-- 파일 위치는 글로 적지 말고 `cozzle open <파일> --line N`으로 열어 보여 줄 것
-- 사용자가 보고 있는 브라우저 탭을 함부로 닫거나 다른 주소로 옮기지 말 것
+- Check web pages in the Cozzle browser tab instead of starting a separate browser.
+- Do not keep adding tabs. Reuse a tab for the same purpose with the same `--name`.
+- Show what the user needs to see now in the next pane with `--split`. For things the user does not need to watch, such as logs and builds, only create the tab.
+- Start dev servers and builds in their own terminal with `cozzle tab new terminal --name <name> --run <command>`, and read the log with `tab read`.
+- To point at a problem, draw a box and a label on the page and send `cozzle notify`.
+- Show file locations by opening them with `cozzle open <file> --line N` instead of writing the path.
+- When a page needs a sign-in, do not ask for the password. Ask the user to sign in in the Cozzle browser.
+- Do not close the browser tab the user is looking at or move it to another address.
 
-안내를 붙이지 않고 원래 명령을 쓰려면 `command claude`, `command codex`로 실행하세요.
+## Subagents
 
-## 권한 확인 없이 실행
+Subagents that Claude Code starts with its Agent (Task) tool appear in the left sidebar, below the terminal tab that started them.[^subagents]
 
-[설정](Settings) → 에이전트 → **권한 확인 없이 실행**. 기본값은 **켜짐**입니다.
+- Each row shows the name (the Agent tool's `description`), the state and the elapsed time. The state is running (실행 중), done (완료) or stopped (멈춤). A subagent counts as stopped when its log has not changed for more than 10 minutes without a finish mark.
+- Click the list header to collapse or expand the list. The header shows the count and how many are running.
+- Click a row to open a subagent view tab. It shows the request, tool calls, results and the last answer, in order.
+- The list and the view reload every 3 seconds.
+- The view tab only reads log files. Closing it does not stop the subagent.
 
-켜져 있으면 에이전트가 파일 수정·명령 실행마다 묻지 않습니다. Codex는 샌드박스도 끕니다. 에이전트가 하는 일을 사용자가 일일이 승인하고 싶으면 끄세요. 바꾼 값은 **새로 여는** Claude Code·Codex부터 적용됩니다.
+Cozzle reads the logs under `<config folder>/projects/<folder>/<session>/subagents/`. The config folder is `CLAUDE_CONFIG_DIR`, or `~/.claude` when it is not set. Codex logs do not record subagents separately, so only Claude Code subagents appear.
 
-## 작업 중 잠자기 막기
+Agents read the same list with `cozzle agents`.
 
-[설정](Settings) → 에이전트 → **작업 중 잠자기 막기**. 기본값은 켜짐입니다.
+## View the agent configuration
 
-Cozzle 터미널에서 Claude Code나 Codex가 돌고 있는 동안 화면이 꺼지거나 컴퓨터가 잠들지 않게 합니다. 에이전트가 모두 끝나면 풀립니다. Cozzle이 꺼져도 함께 풀립니다.
+The **Configuration** (구성) tab of the [Agent section](Side-Panels#agent) in the right panel shows the instructions (`CLAUDE.md`, `AGENTS.md`), a settings summary, skills, commands, rules, MCP servers and plugins that apply to the workspace. Agents read the same list with `cozzle agent config` and open this tab for you with `cozzle panel agent`.[^agent-config]
 
-| 운영체제 | 방법 |
+## Skip permission prompts
+
+[Settings](Settings#agent) → Agent → **Skip permission prompts** (권한 확인 없이 실행). It is **on** by default.
+
+When it is on, the agent does not ask before each file change or command. For Codex, it also turns off the sandbox. Turn it off if you want to approve each action. The change applies to Claude Code and Codex sessions that you **start afterwards**. Options that you pass yourself always win.
+
+## Prevent sleep while working
+
+[Settings](Settings#agent) → Agent → **Prevent sleep while working** (작업 중 잠자기 막기). It is on by default.
+
+While Claude Code or Codex runs in a Cozzle terminal, the screen does not turn off and the computer does not sleep. This ends when all agents finish or Cozzle quits.
+
+| Operating system | Method |
 |---|---|
 | macOS | `caffeinate -dims` |
 | Linux | `systemd-inhibit --what=idle:sleep` |
-| Windows | 아직 지원하지 않습니다 |
+| Windows | Not supported yet |
 
-## 사용량·컨텍스트 표시
+## Get notified when work is done
 
-에이전트가 Cozzle 터미널에서 돌 때만 하단 상태 줄에 나옵니다. 15초마다 새로 읽습니다.
+When an agent runs `cozzle notify "title" "body"`, the notification goes to the Cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step. To turn it off, see [Notifications](Side-Panels#notifications).[^notify]
+
+## Usage and context display
+
+The status bar shows this only while an agent runs in a Cozzle terminal. It refreshes every 15 seconds.[^usage]
 
 ```
 ● Claude  opus-5-5 · 5시간 77% 남음 · 주간 93% 남음 · 컨텍스트 50% 남음
 ```
 
-| 항목 | 어디서 읽나 |
+(5-hour limit 77% left, weekly 93% left, context 50% left.)
+
+| Item | Source |
 |---|---|
-| 모델 | 그 터미널 작업 폴더의 최신 세션 기록 |
-| 남은 컨텍스트 | 같은 기록의 마지막 응답 토큰 수. Claude는 창 크기를 200K로 보고, 모델 이름에 `[1m]`이 있거나 200K를 넘었으면 1M으로 봅니다(어림값) |
-| Claude 5시간·주간 남은 한도 | Claude Code가 저장한 로그인 토큰으로 Anthropic 사용량 API에 묻습니다. 5분 동안 기억합니다. 실패하면 조용히 비웁니다 |
-| Codex 한도 | Codex 세션 기록에 남은 값 |
+| Model | The latest session log in that terminal's working folder |
+| Remaining context | The token count of the last response in the same log. For Claude, the window is taken as 200K, or 1M when the model name contains `[1m]` or the count is over 200K (an estimate) |
+| Claude 5-hour and weekly limits | Cozzle asks the Anthropic usage API with the sign-in token that Claude Code saved. The answer is cached for 5 minutes. On failure, the field stays empty |
+| Codex limits | The values in the Codex session log |
 
-여러 터미널에서 같은 도구가 돌면 지금 보고 있는 탭을 먼저 씁니다. 사용량 API와 토큰을 어떻게 다루는지는 [보안과 개인정보](Security-and-Privacy)에 있습니다.
+When the same tool runs in several terminals, the tab you are viewing comes first. How Cozzle handles the usage API and the token is in [Security and privacy](Security-and-Privacy).
 
-## 세션 이어 하기
+## Continue a session
 
-- **Cozzle을 다시 켤 때**: 터미널에서 돌던 Claude Code·Codex 세션 번호를 저장해 두었다가 같은 탭에서 `claude --resume <번호>` / `codex resume <번호>`로 이어 엽니다. [세션 복원](Getting-Started#세션-복원)
-- **지난 세션 골라 열기**: 오른쪽 [세션 패널](Side-Panels#세션)에서 우클릭 → **이 세션 이어서 열기**
+- **When Cozzle restarts**: Cozzle saves the session IDs that were running in terminals and continues them in the same tab with `claude --resume <id>` or `codex resume <id>`. See [Session restore](Getting-Started#session-restore).
+- **To pick an earlier session**: in the [Sessions tab](Side-Panels#sessions) of the Agent section, right-click → **Resume this session** (이 세션 이어서 열기).
 
-## 에이전트에게 시켜 보기
+## Things to ask an agent
 
 ```text
-localhost:3000을 모바일 크기로 열고, 버튼이 겹치는 곳을 상자로 표시해 줘.
+Open localhost:3000 at mobile size and draw a box where the buttons overlap.
 ```
 
 ```text
-dev 서버를 새 터미널 탭에서 띄우고, 오류가 나면 로그를 읽어서 고쳐 줘.
+Start the dev server in a new terminal tab. If it fails, read the log and fix it.
 ```
 
 ```text
-방금 고친 곳을 편집 탭으로 열어서 보여 줘.
+Open the place you just changed in an editor tab.
 ```
+
+[^cli]: src/bin/cozzle-cli.rs
+[^agent-guide]: src/agent_guide.md
+[^subagents]: src/subagents.rs, src/subagent_view.rs
+[^agent-config]: src/agent_config.rs
+[^notify]: src/notify.rs
+[^usage]: src/usage.rs

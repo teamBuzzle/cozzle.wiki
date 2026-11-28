@@ -1,24 +1,37 @@
-**[Cozzle](Home)**
+**English**
 
-**시작**
-- [시작하기](Getting-Started)
-
-**화면**
-- [워크스페이스와 탭](Workspaces-and-Tabs)
-- [오른쪽 패널](Side-Panels)
-- [터미널](Terminal)
-- [브라우저](Browser)
-- [Git 그래프](Git-Graph)
-- [파일 편집기](File-Editor)
-
-**에이전트**
-- [AI 에이전트](AI-Agents)
+- [Home](Home)
+- [Getting started](Getting-Started)
+- [Workspaces and tabs](Workspaces-and-Tabs)
+- [Right panel](Side-Panels)
+- [Terminal](Terminal)
+- [Browser](Browser)
+- [Git graph](Git-Graph)
+- [File editor](File-Editor)
+- [AI agents](AI-Agents)
 - [Cozzle CLI](Cozzle-CLI)
+- [Keyboard shortcuts](Keyboard-Shortcuts)
+- [Settings](Settings)
+- [Security and privacy](Security-and-Privacy)
+- [FAQ and troubleshooting](FAQ)
+- [Feedback and issues](Feedback-and-Issues)
+- [Releases and versioning](Releases-and-Versioning)
 
-**참고**
-- [단축키](Keyboard-Shortcuts)
-- [설정](Settings)
-- [보안과 개인정보](Security-and-Privacy)
-- [FAQ·문제 해결](FAQ)
-- [제보와 이슈](Feedback-and-Issues)
-- [릴리스와 버전](Releases-and-Versioning)
+**한국어**
+
+- [홈](Home-ko)
+- [시작하기](Getting-Started-ko)
+- [워크스페이스와 탭](Workspaces-and-Tabs-ko)
+- [오른쪽 패널](Side-Panels-ko)
+- [터미널](Terminal-ko)
+- [브라우저](Browser-ko)
+- [Git 그래프](Git-Graph-ko)
+- [파일 편집기](File-Editor-ko)
+- [AI 에이전트](AI-Agents-ko)
+- [Cozzle CLI](Cozzle-CLI-ko)
+- [단축키](Keyboard-Shortcuts-ko)
+- [설정](Settings-ko)
+- [보안과 개인정보](Security-and-Privacy-ko)
+- [FAQ·문제 해결](FAQ-ko)
+- [제보와 이슈](Feedback-and-Issues-ko)
+- [릴리스와 버전](Releases-and-Versioning-ko)

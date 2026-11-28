@@ -1,63 +1,85 @@
-# Git 그래프
+---
+type: Guide
+title: "Git graph"
+description: "How to read the Git graph tab, check out branches and commits, create branches and search commits."
+tags: [git]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: graph
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs
+    title: "src/graph.rs, src/graph_view.rs"
+  - id: avatar
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs
+    title: "src/avatar.rs"
+---
 
-`⇧⌘H`로 엽니다. 탭의 작업 폴더 저장소에서 모든 브랜치의 커밋을 최근 1,000개까지 그래프로 보입니다(`git log --all --topo-order`). 탭을 처음 볼 때 읽습니다.
+English | [한국어](Git-Graph-ko)
 
-## 보는 법
+# Git graph
 
-| 열 | 내용 |
+Use the Git graph tab to browse a repository's commit history, switch to a branch, tag or commit, and create a branch.
+
+Press `⇧⌘H` to open it. The tab shows the latest 1,000 commits of all branches in the repository of its working folder as a graph (`git log --all --topo-order`).[^graph] It reads the history the first time you view the tab.
+
+## Read the graph
+
+| Column | Contents |
 |---|---|
-| 브랜치/태그 | 그 커밋을 가리키는 이름표. 첫 이름표만 보이고 나머지는 `+N`으로 접힙니다 |
-| 그래프 | 줄기(lane)와 커밋 점. 커밋 점은 작성자 프로필 이미지나 이니셜, 머지 커밋은 작은 점입니다 |
-| 설명 | 커밋 제목 |
-| 작성자 · 날짜 · 해시 | 날짜는 "3일 전"처럼 상대 시간, 해시는 앞 7자리 |
+| Branch/Tag | Labels that point at the commit. Only the first label is shown, and the rest collapse into `+N` |
+| Graph | Lanes and commit dots. A commit dot shows the author's avatar or initials. Merge commits get a small dot |
+| Description | The commit subject |
+| Author, date, hash | The date is relative, such as "3일 전" (3 days ago). The hash shows the first 7 characters |
 
-- 이름표는 줄기 색으로 칠하고, 로컬 브랜치·원격 브랜치·태그를 아이콘으로 구분합니다.
-- 같은 커밋에 같은 이름의 로컬·원격 브랜치가 있으면 이름표 하나로 합칩니다. `origin/HEAD`, stash 같은 참조는 보이지 않습니다.
-- 줄기가 8개를 넘으면 그림을 잘라 글이 밀리지 않게 합니다.
+- Labels take the color of their lane. Icons distinguish local branches, remote branches and tags.
+- A local and a remote branch with the same name on the same commit share one label. Refs such as `origin/HEAD` and stash are hidden.
+- With more than 8 lanes, the graph is cut so that the text does not shift.
 
-## 상세 패널
+## Details panel
 
-커밋 줄을 누르면 아래에 상세가 열립니다. 같은 줄을 다시 누르면 닫힙니다.
+Click a commit row to open its details below. Click the same row again to close them.
 
-- 전체 해시, 작성자와 이메일, 날짜, 모든 이름표, 머지 커밋 여부
-- 전체 커밋 메시지
-- 바뀐 파일 목록과 파일마다 더한 줄·뺀 줄(바이너리는 "바이너리"). 머지 커밋은 첫 부모와 비교합니다.
-- **이 커밋 체크아웃**, **브랜치 만들기** 버튼
+- Full hash, author and email, date, all labels, whether it is a merge commit
+- The full commit message
+- Changed files, with lines added and removed for each (binary files show "바이너리"). A merge commit is compared with its first parent.
+- **Check out this commit** (이 커밋 체크아웃) and **Create branch** (브랜치 만들기) buttons
 
-## 체크아웃과 브랜치 만들기
+## Check out and create branches
 
-| 대상 | 실행하는 git 명령 |
+| Target | Git command that runs |
 |---|---|
-| 로컬 브랜치 이름표 | `git switch <브랜치>` |
-| 원격 브랜치 이름표 | `git switch --track <원격/브랜치>` (같은 이름의 로컬 브랜치를 만들어 따라갑니다) |
-| 태그 이름표 | `git switch --detach <태그>` |
-| 커밋 | `git switch --detach <해시>` (HEAD 분리) |
-| 브랜치 만들기 | `git branch <새 이름> <해시>` |
+| Local branch label | `git switch <branch>` |
+| Remote branch label | `git switch --track <remote/branch>` (creates a local branch of the same name that tracks it) |
+| Tag label | `git switch --detach <tag>` |
+| Commit | `git switch --detach <hash>` (detached HEAD) |
+| Create branch | `git branch <new name> <hash>` |
 
-- 이름표를 우클릭하면 **체크아웃**과 **이름 복사**가 나옵니다.
-- 커밋 줄 우클릭: **커밋 해시 복사**, **짧은 해시 복사**, **제목 복사**, **이 커밋 체크아웃(HEAD 분리)**, **여기서 브랜치 만들기…**, 그 줄 브랜치들의 체크아웃·이름 복사.
-- 브랜치 만들기는 상세 패널의 이름 칸에 적고 Enter를 누릅니다. `-`로 시작하는 이름은 받지 않습니다.
-- 끝나면 그래프를 다시 읽고, 결과(또는 git 오류)를 검색 칸 오른쪽에 한 줄로 보입니다.
-- 작업 트리에 커밋하지 않은 변경이 있어 git이 거절하면 그 메시지가 그대로 나옵니다.
+- Right-click a label for **Check out** (체크아웃) and **Copy name** (이름 복사).
+- Right-click a commit row for **Copy commit hash**, **Copy short hash**, **Copy subject**, **Check out this commit (detached HEAD)**, **Create branch here…**, and Check out or Copy name for the branches on that row.
+- To create a branch, type the name in the details panel and press Enter. Names that start with `-` are refused.
+- When the command finishes, the graph reloads and the result (or the Git error) appears in one line to the right of the search box.
+- If Git refuses because of uncommitted changes in the working tree, its message appears as is.
 
-reset, 강제 푸시, 브랜치 지우기처럼 되돌릴 수 없는 동작은 그래프 탭에 두지 않았습니다. 필요하면 터미널에서 직접 하세요.
+The graph tab has no actions that cannot be undone, such as reset, force push or branch deletion. Run them in a terminal when you need them.
 
-## 검색
+## Search
 
-위쪽 검색 칸에 적으면 맞는 커밋 수가 바로 나옵니다. Enter를 누를 때마다 다음 결과로 가서 상세를 엽니다. 끝에 닿으면 처음으로 돌아갑니다.
+Type in the search box at the top to see the number of matching commits right away. Each Enter moves to the next match and opens its details. After the last match, it wraps to the first.
 
-찾는 대상: 해시 앞부분, 제목, 작성자 이름, 작성자 이메일, 브랜치·태그 이름(대소문자 구분 없음).
+The search covers the start of the hash, the subject, the author name, the author email and branch and tag names (case-insensitive).
 
-## 프로필 이미지
+## Avatars
 
-커밋 작성자마다 한 번씩 뒤에서 프로필 이미지를 받아 커밋 점에 씁니다. 받지 못하면 이니셜을 보입니다.
+Cozzle downloads each commit author's avatar once, in the background, and shows it on the commit dot. If it cannot get one, it shows initials.
 
-| 작성자 이메일 | 묻는 곳 | 밖으로 나가는 것 |
+| Author email | Asks | What is sent |
 |---|---|---|
-| 일반 이메일 | Gravatar | 이메일 주소의 MD5 해시 |
-| `<번호>+<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 사용자 번호 |
-| `<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 로그인 |
+| Regular email | Gravatar | The MD5 hash of the email address |
+| `<id>+<login>@users.noreply.github.com` | GitHub | The GitHub user ID, already in the address |
+| `<login>@users.noreply.github.com` | GitHub | The GitHub login, already in the address |
 
-이메일 주소 자체는 보내지 않습니다. 받은 이미지는 `~/.cache/cozzle/avatars`(또는 `$XDG_CACHE_HOME/cozzle/avatars`)에 두고 다시 받지 않습니다. 이미지가 없다는 응답도 기억해서 다시 묻지 않습니다. 나중에 사진을 올린 사람의 이미지를 보려면 [FAQ](FAQ#프로필-이미지가-안-바뀐다)를 보세요.
+Cozzle never sends the email address itself.[^avatar] Downloaded images are kept in `~/.cache/cozzle/avatars` (or `$XDG_CACHE_HOME/cozzle/avatars`) and are not downloaded again. Cozzle also remembers a "no image" answer and does not ask again. To see the avatar of someone who added a photo later, see [FAQ](FAQ#avatar-does-not-update).
 
-에이전트는 같은 기록을 `cozzle git log --limit 20`으로 읽습니다.
+Agents read the same history with `cozzle git log --limit 20`.
+
+[^graph]: src/graph.rs, src/graph_view.rs
+[^avatar]: src/avatar.rs

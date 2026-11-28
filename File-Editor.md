@@ -1,32 +1,56 @@
-# 파일 편집기
+---
+type: Guide
+title: "File editor"
+description: "How to open, edit and save files in editor tabs."
+tags: [editor]
+generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
+sources:
+  - id: app
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs
+    title: "src/app.rs"
+  - id: readme
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
+    title: "README.md"
+  - id: agent-guide
+    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
+    title: "src/agent_guide.md"
+---
 
-파일 하나를 가운데 탭에서 고칩니다. 확장자로 구문 강조 언어를 고릅니다.
+English | [한국어](File-Editor-ko)
 
-구문 강조: Rust, TypeScript·TSX, JavaScript(`.js`, `.jsx`, `.mjs`, `.cjs`), JSON, HTML, CSS, Markdown, Python, Go, TOML, YAML, Bash(`.sh`, `.zsh` 등).
+# File editor
 
-## 열기
+Use an editor tab to open, edit and save one file. Code locations that an agent shows you also open in this tab.
 
-- 오른쪽 [파일 패널](Side-Panels#파일)에서 파일을 누릅니다.
-- 터미널에서, 또는 에이전트가 `cozzle open`으로 엽니다.
+Cozzle picks the syntax highlighting language from the file extension.[^app] Highlighting covers Rust, TypeScript and TSX, JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`), JSON, HTML, CSS, Markdown, Python, Go, TOML, YAML and Bash (`.sh`, `.zsh` and similar).
+
+## Open a file
+
+- Click a file in the [Files panel](Side-Panels#files) on the right.
+- Run `cozzle open` in a terminal, or let an agent run it.
 
 ```sh
-cozzle open src/app.rs            # 이 셸의 작업 폴더 기준 상대 경로
-cozzle open src/app.rs --line 120 # 120번째 줄에 커서
+cozzle open src/app.rs            # relative to this shell's working folder
+cozzle open src/app.rs --line 120 # cursor on line 120
 ```
 
-- 이미 열린 파일이면 새 탭을 만들지 않고 그 탭으로 갑니다.
-- 파일이 든 워크스페이스에 탭이 열립니다. 어느 워크스페이스에도 속하지 않으면 지금 워크스페이스에 열립니다.
-- 2MB가 넘는 파일, UTF-8 글자가 아닌 파일(이미지·바이너리)은 열지 않고 알림으로 이유를 알립니다.
+- If the file is already open, Cozzle switches to that tab instead of opening a new one.
+- The tab opens in the workspace that contains the file. If no workspace contains it, it opens in the current workspace.
+- Files over 2 MB and files that are not UTF-8 text (images, binaries) do not open. A notification gives the reason.[^readme]
 
-## 저장
+## Save
 
-- `⌘S`(macOS 외 `Ctrl+Shift+S`)로 저장합니다.
-- 고친 뒤 저장하지 않은 탭은 이름 앞에 `●`이 붙습니다.
-- 저장하지 않은 탭을 닫으면 한 번은 막고 알림을 띄웁니다. **한 번 더 닫으면** 변경을 버리고 닫습니다.
-- 저장하면 소스 제어의 변경 목록이 새로 읽힙니다.
+- Press `⌘S` (`Ctrl+Shift+S` outside macOS) to save.
+- A tab with unsaved changes has `●` before its name.
+- If you close a tab with unsaved changes, Cozzle stops the first attempt and shows a notification. **Close it again** to discard the changes.
+- Saving refreshes the change list in Source Control.
 
-## 알아 둘 것
+## Good to know
 
-- 편집 탭은 복제되지 않습니다.
-- 디스크의 파일이 밖에서 바뀌어도 열린 탭에 자동으로 다시 읽어 오지 않습니다. 에이전트에게 같은 파일을 고치게 하기 전에 탭의 변경을 먼저 저장하세요. Cozzle이 에이전트에게 주는 안내에도 같은 내용이 들어 있습니다.
-- 다시 켜면 편집 탭이 열던 파일이 복원됩니다. 그새 지워진 파일의 탭은 되살리지 않습니다.
+- Editor tabs cannot be duplicated.
+- When a file changes on disk, the open tab does not reload it. Save your changes in the tab before you ask an agent to edit the same file. The guide that Cozzle gives agents says the same.[^agent-guide]
+- After a restart, editor tabs reopen their files. Tabs whose file was deleted are not restored.
+
+[^app]: src/app.rs
+[^readme]: README.md
+[^agent-guide]: src/agent_guide.md
