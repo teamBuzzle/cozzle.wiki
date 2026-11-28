@@ -1,25 +1,4 @@
----
-type: Guide
-title: "Terminal"
-description: "How to use terminal tabs: keys, find in the terminal, and terminal settings."
-tags: [terminal]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: readme
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
-    title: "README.md"
-  - id: term-find
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs
-    title: "src/term_find.rs"
-  - id: shortcuts
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs
-    title: "src/shortcuts.rs"
-  - id: settings
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs
-    title: "src/settings.rs"
----
-
-English | [한국어](Terminal-ko)
+English | [한국어](터미널)
 
 # Terminal
 
@@ -93,7 +72,7 @@ Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and
 
 Only Cozzle terminals get:
 
-- The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB` and `COZZLE_CLI`. See [Cozzle CLI](Cozzle-CLI).
+- The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB`, `COZZLE_CLI` and `COZZLE_WORKSPACE` (the workspace root). See [Cozzle CLI](Cozzle-CLI).
 - When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
 When the shell starts, Cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.

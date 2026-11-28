@@ -1,22 +1,4 @@
----
-type: Guide
-title: "Getting started"
-description: "How to install or build Cozzle, open the first workspace, and how session restore works."
-tags: [install, setup]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: release
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml
-    title: ".github/workflows/release.yml"
-  - id: readme
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
-    title: "README.md"
-  - id: session
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/session.rs
-    title: "src/session.rs"
----
-
-English | [한국어](Getting-Started-ko)
+English | [한국어](시작하기)
 
 # Getting started
 

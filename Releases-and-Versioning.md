@@ -1,19 +1,4 @@
----
-type: Policy
-title: "Releases and versioning"
-description: "For team members: when releases are made, how versions are chosen, and the commit message format."
-tags: [releases, team]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: release
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml
-    title: ".github/workflows/release.yml"
-  - id: cliff
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml
-    title: "cliff.toml"
----
-
-English | [한국어](Releases-and-Versioning-ko)
+English | [한국어](릴리스와-버전)
 
 # Releases and versioning
 

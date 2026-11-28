@@ -1,19 +1,4 @@
----
-type: Guide
-title: "FAQ and troubleshooting"
-description: "Fixes for common Cozzle problems, listed by symptom, and the known limitations."
-tags: [troubleshooting, faq]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
-  - id: close-prs
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml
-    title: ".github/workflows/close-external-prs.yml"
----
-
-English | [한국어](FAQ-ko)
+English | [한국어](자주-묻는-질문·문제-해결)
 
 # FAQ and troubleshooting
 

@@ -1,31 +1,4 @@
----
-type: Guide
-title: "AI agents"
-description: "How Cozzle works with Claude Code and Codex: the added guide, subagents, permissions, keeping awake and the usage display."
-tags: [agents, claude-code, codex]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: cli
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs
-    title: "src/bin/cozzle-cli.rs"
-  - id: agent-guide
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
-    title: "src/agent_guide.md"
-  - id: subagents
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs
-    title: "src/subagents.rs, src/subagent_view.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
-  - id: notify
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs
-    title: "src/notify.rs"
-  - id: usage
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs
-    title: "src/usage.rs"
----
-
-English | [한국어](AI-Agents-ko)
+English | [한국어](AI-에이전트)
 
 # AI agents
 
@@ -91,7 +64,7 @@ The **Configuration** (구성) tab of the [Agent section](Side-Panels#agent) in 
 
 [Settings](Settings#agent) → Agent → **Skip permission prompts** (권한 확인 없이 실행). It is **on** by default.
 
-When it is on, the agent does not ask before each file change or command. For Codex, it also turns off the sandbox. Turn it off if you want to approve each action. The change applies to Claude Code and Codex sessions that you **start afterwards**. Options that you pass yourself always win.
+When it is on, the agent does not ask before each file change or command. For Codex, it also turns off the sandbox. Turn it off if you want to approve each action. The change applies to Claude Code and Codex sessions that you **start afterwards**. Options that you pass yourself always win. A workspace settings file can only turn this setting off.
 
 ## Prevent sleep while working
 

@@ -1,18 +1,3 @@
----
-type: Guide
-title: "Git 그래프"
-description: "Git 그래프 탭을 읽고, 브랜치·커밋을 체크아웃하고, 브랜치를 만들고, 커밋을 찾는 법입니다."
-tags: [git]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: graph
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs
-    title: "src/graph.rs, src/graph_view.rs"
-  - id: avatar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs
-    title: "src/avatar.rs"
----
-
 [English](Git-Graph) | 한국어
 
 # Git 그래프
@@ -77,7 +62,7 @@ reset, 강제 푸시, 브랜치 지우기처럼 되돌릴 수 없는 동작은 �
 | `<번호>+<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 사용자 번호 |
 | `<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 로그인 |
 
-이메일 주소 자체는 보내지 않습니다.[^avatar] 받은 이미지는 `~/.cache/cozzle/avatars`(또는 `$XDG_CACHE_HOME/cozzle/avatars`)에 두고 다시 받지 않습니다. 이미지가 없다는 응답도 기억해서 다시 묻지 않습니다. 나중에 사진을 올린 사람의 이미지를 보려면 [FAQ](FAQ-ko#프로필-이미지가-안-바뀐다)를 보세요.
+이메일 주소 자체는 보내지 않습니다.[^avatar] 받은 이미지는 `~/.cache/cozzle/avatars`(또는 `$XDG_CACHE_HOME/cozzle/avatars`)에 두고 다시 받지 않습니다. 이미지가 없다는 응답도 기억해서 다시 묻지 않습니다. 나중에 사진을 올린 사람의 이미지를 보려면 [FAQ](자주-묻는-질문·문제-해결#프로필-이미지가-안-바뀐다)를 보세요.
 
 에이전트는 같은 기록을 `cozzle git log --limit 20`으로 읽습니다.
 

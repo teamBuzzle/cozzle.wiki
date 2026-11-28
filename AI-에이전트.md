@@ -1,37 +1,10 @@
----
-type: Guide
-title: "AI 에이전트"
-description: "Cozzle이 Claude Code·Codex와 함께 동작하는 방식: 붙이는 안내, 서브에이전트, 권한, 잠자기 막기, 사용량 표시를 다룹니다."
-tags: [agents, claude-code, codex]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: cli
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs
-    title: "src/bin/cozzle-cli.rs"
-  - id: agent-guide
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
-    title: "src/agent_guide.md"
-  - id: subagents
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs
-    title: "src/subagents.rs, src/subagent_view.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
-  - id: notify
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs
-    title: "src/notify.rs"
-  - id: usage
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs
-    title: "src/usage.rs"
----
-
 [English](AI-Agents) | 한국어
 
 # AI 에이전트
 
 이 페이지는 Cozzle 터미널에서 Claude Code·Codex를 쓰는 사람을 위한 안내입니다. 에이전트를 켜는 법, Cozzle이 에이전트에 붙이는 것, 서브에이전트 보기, 권한과 사용량 표시를 다룹니다.
 
-Cozzle 터미널에서 Claude Code나 Codex를 켜면, Cozzle이 에이전트에게 Cozzle을 다루는 법을 알려 줍니다. 에이전트는 [`cozzle` 명령](Cozzle-CLI-ko)으로 사용자가 보는 브라우저 탭을 조작하고, 다른 터미널 로그를 읽고, 파일을 편집 탭에 열어 보여 줍니다.
+Cozzle 터미널에서 Claude Code나 Codex를 켜면, Cozzle이 에이전트에게 Cozzle을 다루는 법을 알려 줍니다. 에이전트는 [`cozzle` 명령](Cozzle-명령)으로 사용자가 보는 브라우저 탭을 조작하고, 다른 터미널 로그를 읽고, 파일을 편집 탭에 열어 보여 줍니다.
 
 Claude Code와 Codex는 따로 설치하고 로그인해 두어야 합니다. Cozzle은 둘을 실행만 합니다.
 
@@ -85,17 +58,17 @@ Cozzle은 `<설정 폴더>/projects/<폴더>/<세션>/subagents/` 아래 기록�
 
 ## 에이전트 구성 보기
 
-오른쪽 패널 [에이전트 구역](Side-Panels-ko#에이전트)의 **구성** 탭에서 이 워크스페이스에 걸린 지침(`CLAUDE.md`·`AGENTS.md`), 설정 요약, 스킬, 명령, 규칙, MCP 서버, 플러그인을 봅니다. 에이전트는 `cozzle agent config`로 같은 목록을 읽고, `cozzle panel agent`로 사용자에게 이 탭을 엽니다.[^agent-config]
+오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)의 **구성** 탭에서 이 워크스페이스에 걸린 지침(`CLAUDE.md`·`AGENTS.md`), 설정 요약, 스킬, 명령, 규칙, MCP 서버, 플러그인을 봅니다. 에이전트는 `cozzle agent config`로 같은 목록을 읽고, `cozzle panel agent`로 사용자에게 이 탭을 엽니다.[^agent-config]
 
 ## 권한 확인 없이 실행
 
-[설정](Settings-ko#에이전트) → 에이전트 → **권한 확인 없이 실행**. 기본값은 **켜짐**입니다.
+[설정](설정#에이전트) → 에이전트 → **권한 확인 없이 실행**. 기본값은 **켜짐**입니다.
 
-켜져 있으면 에이전트가 파일 수정·명령 실행마다 묻지 않습니다. Codex는 샌드박스도 끕니다. 에이전트가 하는 일을 일일이 승인하고 싶으면 끄세요. 바꾼 값은 **새로 여는** Claude Code·Codex부터 적용됩니다. 직접 준 권한 옵션이 늘 이깁니다.
+켜져 있으면 에이전트가 파일 수정·명령 실행마다 묻지 않습니다. Codex는 샌드박스도 끕니다. 에이전트가 하는 일을 일일이 승인하고 싶으면 끄세요. 바꾼 값은 **새로 여는** Claude Code·Codex부터 적용됩니다. 직접 준 권한 옵션이 늘 이깁니다. 워크스페이스 설정 파일은 이 항목을 끄기만 할 수 있습니다.
 
 ## 작업 중 잠자기 막기
 
-[설정](Settings-ko#에이전트) → 에이전트 → **작업 중 잠자기 막기**. 기본값은 켜짐입니다.
+[설정](설정#에이전트) → 에이전트 → **작업 중 잠자기 막기**. 기본값은 켜짐입니다.
 
 Cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거나 컴퓨터가 잠들지 않게 합니다. 에이전트가 모두 끝나거나 Cozzle이 꺼지면 풀립니다.
 
@@ -107,7 +80,7 @@ Cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거
 
 ## 작업이 끝나면 알림 받기
 
-에이전트가 `cozzle notify "제목" "내용"`을 부르면 Cozzle 알림 목록에 남고 운영체제 알림으로도 뜹니다. 에이전트 안내에는 진행 상황마다 보내지 말고, 완료와 확인 요청에만 쓰라고 적혀 있습니다. 끄는 법은 [알림](Side-Panels-ko#알림)에 있습니다.[^notify]
+에이전트가 `cozzle notify "제목" "내용"`을 부르면 Cozzle 알림 목록에 남고 운영체제 알림으로도 뜹니다. 에이전트 안내에는 진행 상황마다 보내지 말고, 완료와 확인 요청에만 쓰라고 적혀 있습니다. 끄는 법은 [알림](오른쪽-패널#알림)에 있습니다.[^notify]
 
 ## 사용량·컨텍스트 표시
 
@@ -124,12 +97,12 @@ Cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거
 | Claude 5시간·주간 남은 한도 | Claude Code가 저장한 로그인 토큰으로 Anthropic 사용량 API에 묻습니다. 5분 동안 기억하고, 실패하면 조용히 비웁니다 |
 | Codex 한도 | Codex 세션 기록에 남은 값 |
 
-여러 터미널에서 같은 도구가 돌면 지금 보는 탭을 먼저 씁니다. 사용량 API와 토큰을 다루는 방식은 [보안과 개인정보](Security-and-Privacy-ko)에 있습니다.
+여러 터미널에서 같은 도구가 돌면 지금 보는 탭을 먼저 씁니다. 사용량 API와 토큰을 다루는 방식은 [보안과 개인정보](보안과-개인정보)에 있습니다.
 
 ## 세션 이어 하기
 
-- **Cozzle을 다시 켤 때**: 터미널에서 돌던 세션 번호를 저장해 두었다가 같은 탭에서 `claude --resume <번호>` / `codex resume <번호>`로 이어 엽니다. [세션 복원](Getting-Started-ko#세션-복원)
-- **지난 세션 골라 열기**: 오른쪽 패널 에이전트 구역의 [세션 탭](Side-Panels-ko#세션)에서 우클릭 → **이 세션 이어서 열기**
+- **Cozzle을 다시 켤 때**: 터미널에서 돌던 세션 번호를 저장해 두었다가 같은 탭에서 `claude --resume <번호>` / `codex resume <번호>`로 이어 엽니다. [세션 복원](시작하기#세션-복원)
+- **지난 세션 골라 열기**: 오른쪽 패널 에이전트 구역의 [세션 탭](오른쪽-패널#세션)에서 우클릭 → **이 세션 이어서 열기**
 
 ## 에이전트에게 시켜 볼 것
 

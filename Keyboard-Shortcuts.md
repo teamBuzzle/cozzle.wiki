@@ -1,19 +1,4 @@
----
-type: Reference
-title: "Keyboard shortcuts"
-description: "Every Cozzle keyboard shortcut for macOS, Windows and Linux, and the macOS menu bar."
-tags: [shortcuts]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: shortcuts
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs
-    title: "src/shortcuts.rs"
-  - id: menubar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs
-    title: "src/menubar.rs"
----
-
-English | [한국어](Keyboard-Shortcuts-ko)
+English | [한국어](단축키)
 
 # Keyboard shortcuts
 

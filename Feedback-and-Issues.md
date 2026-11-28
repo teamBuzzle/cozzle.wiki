@@ -1,25 +1,4 @@
----
-type: Policy
-title: "Feedback and issues"
-description: "How to report bugs, request features, ask questions and report security problems, and what the issue labels mean."
-tags: [issues, contributing]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: close-prs
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml
-    title: ".github/workflows/close-external-prs.yml"
-  - id: templates
-    resource: https://github.com/teamBuzzle/cozzle/tree/main/.github/ISSUE_TEMPLATE
-    title: ".github/ISSUE_TEMPLATE/"
-  - id: menubar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs
-    title: "src/menubar.rs"
-  - id: security
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md
-    title: "SECURITY.md"
----
-
-English | [한국어](Feedback-and-Issues-ko)
+English | [한국어](제보와-이슈)
 
 # Feedback and issues
 

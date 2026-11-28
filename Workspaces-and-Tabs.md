@@ -1,19 +1,4 @@
----
-type: Guide
-title: "Workspaces and tabs"
-description: "How to work with workspaces, tab types, the split view and the sidebar width."
-tags: [workspaces, tabs, layout]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: app
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs
-    title: "src/app.rs"
-  - id: split
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/split.rs
-    title: "src/split.rs"
----
-
-English | [한국어](Workspaces-and-Tabs-ko)
+English | [한국어](워크스페이스와-탭)
 
 # Workspaces and tabs
 
@@ -97,6 +82,10 @@ Agents use `cozzle tab split <id>` or the `--split` option to show a result next
 
 The center always keeps at least 320 px.[^app] Widths and visibility are saved with the session.
 
+## Motion
+
+Menus, the command palette and tooltips slide in briefly, and the sidebars shrink and grow when they hide and show. When you switch tabs, the center content fades in briefly. If the operating system's "reduce motion" setting is on, Cozzle draws the end state at once without motion. Cozzle reads this setting again each time its window comes to the front.[^motion]
+
 ## Shortcut hints and the command palette
 
 - Hold `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for 3 seconds to show shortcut hints on buttons and tabs. Release the key to hide them.
@@ -106,3 +95,4 @@ The full list is in [Keyboard shortcuts](Keyboard-Shortcuts).
 
 [^app]: src/app.rs
 [^split]: src/split.rs
+[^motion]: src/motion.rs

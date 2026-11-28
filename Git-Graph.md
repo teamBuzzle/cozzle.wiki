@@ -1,19 +1,4 @@
----
-type: Guide
-title: "Git graph"
-description: "How to read the Git graph tab, check out branches and commits, create branches and search commits."
-tags: [git]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: graph
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs
-    title: "src/graph.rs, src/graph_view.rs"
-  - id: avatar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs
-    title: "src/avatar.rs"
----
-
-English | [한국어](Git-Graph-ko)
+English | [한국어](Git-그래프)
 
 # Git graph
 

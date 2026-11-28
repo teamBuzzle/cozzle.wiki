@@ -1,28 +1,4 @@
----
-type: Guide
-title: "Browser"
-description: "How to use browser tabs: the address bar, viewport sizes, staying signed in, dialogs, extensions and developer tools."
-tags: [browser]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: settings
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs
-    title: "src/settings.rs"
-  - id: browser-data
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs
-    title: "src/browser_data.rs"
-  - id: js-dialogs
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs
-    title: "src/js_dialogs.rs"
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
-  - id: agent-guide
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
-    title: "src/agent_guide.md"
----
-
-English | [한국어](Browser-ko)
+English | [한국어](브라우저)
 
 # Browser
 

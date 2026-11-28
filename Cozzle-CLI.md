@@ -1,25 +1,4 @@
----
-type: Reference
-title: "Cozzle CLI"
-description: "Reference for every cozzle command that controls the app from a Cozzle terminal."
-tags: [cli, agents]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: ipc
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs
-    title: "src/ipc.rs"
-  - id: commands
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs
-    title: "src/commands.rs"
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
----
-
-English | [한국어](Cozzle-CLI-ko)
+English | [한국어](Cozzle-명령)
 
 # Cozzle CLI
 
@@ -180,6 +159,24 @@ cozzle agent config         # Claude Code and Codex configuration of this worksp
 
 Columns of `agent config`: `tool` (claude, codex), `kind` (instructions, settings, skill, command, prompt, agent, rule, mcp, plugin), `scope` (project, parent, user), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values.[^agent-config] For the screen side, see [AI agents](AI-Agents#subagents).
 
+## Read settings
+
+```
+cozzle settings [list|get <key>] [--scope user|workspace]
+```
+
+- Without a scope, it shows the values in effect (default ← user ← workspace).
+- `--scope user` shows the user file values. `--scope workspace` shows only the keys that `.cozzle/settings.json` overrides.
+- Keys are the names in `settings.json`, such as `terminalFontSize` and `browser.zoom`.
+- It only reads. It reads the settings files directly instead of asking the app, and finds the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).[^cli]
+
+```sh
+cozzle settings get browser.zoom
+cozzle settings --scope workspace
+```
+
+The agent guide tells agents not to edit settings files and to ask the user instead. The scope rules are in [Settings](Settings#user-and-workspace-settings).
+
 ## Other commands
 
 ```
@@ -210,3 +207,4 @@ cozzle notify "Please check" "The pay button is cut off on mobile"
 [^commands]: src/commands.rs
 [^extensions]: src/extensions.rs
 [^agent-config]: src/agent_config.rs
+[^cli]: src/bin/cozzle-cli.rs

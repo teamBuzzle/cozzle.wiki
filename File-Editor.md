@@ -1,22 +1,4 @@
----
-type: Guide
-title: "File editor"
-description: "How to open, edit and save files in editor tabs."
-tags: [editor]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: app
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs
-    title: "src/app.rs"
-  - id: readme
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
-    title: "README.md"
-  - id: agent-guide
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md
-    title: "src/agent_guide.md"
----
-
-English | [한국어](File-Editor-ko)
+English | [한국어](파일-편집기)
 
 # File editor
 

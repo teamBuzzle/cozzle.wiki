@@ -1,19 +1,4 @@
----
-type: Guide
-title: "Cozzle"
-description: "Overview of Cozzle, the Buzzle team's agent development environment, and the table of contents of this wiki."
-tags: [overview]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: readme
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
-    title: "README.md"
-  - id: menubar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs
-    title: "src/menubar.rs"
----
-
-English | [한국어](Home-ko)
+English | [한국어](홈)
 
 # Cozzle
 

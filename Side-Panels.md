@@ -1,28 +1,4 @@
----
-type: Guide
-title: "Right panel"
-description: "The Files, Source Control, Search, Agent and Notifications sections of the right panel."
-tags: [files, git, search, agent, notifications]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: app
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs
-    title: "src/app.rs"
-  - id: workspace
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs
-    title: "src/workspace.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
-  - id: sessions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs
-    title: "src/sessions.rs"
-  - id: notify
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs
-    title: "src/notify.rs"
----
-
-English | [한국어](Side-Panels-ko)
+English | [한국어](오른쪽-패널)
 
 # Right panel
 

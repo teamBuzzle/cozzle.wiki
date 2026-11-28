@@ -1,27 +1,6 @@
----
-type: Reference
-title: "Cozzle CLI"
-description: "Cozzle 터미널에서 앱을 다루는 cozzle 명령 전체 레퍼런스입니다."
-tags: [cli, agents]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: ipc
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs
-    title: "src/ipc.rs"
-  - id: commands
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs
-    title: "src/commands.rs"
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
----
-
 [English](Cozzle-CLI) | 한국어
 
-# Cozzle CLI
+# Cozzle 명령
 
 `cozzle`은 Cozzle 터미널 안에서 Cozzle 앱을 다루는 명령입니다. 주로 에이전트가 쓰지만 사람이 쳐도 됩니다. 이 페이지는 명령 전체를 정리한 레퍼런스입니다.
 
@@ -167,7 +146,7 @@ cozzle browser devtools            # 사용자에게 웹 검사기를 엽니다
 cozzle open <파일> [--line N]
 ```
 
-상대 경로는 명령을 친 셸의 작업 폴더 기준입니다. 결과: `{ id, kind: editor }`. 자세한 동작은 [파일 편집기](File-Editor-ko)에 있습니다.
+상대 경로는 명령을 친 셸의 작업 폴더 기준입니다. 결과: `{ id, kind: editor }`. 자세한 동작은 [파일 편집기](파일-편집기)에 있습니다.
 
 ## 에이전트
 
@@ -176,7 +155,25 @@ cozzle agents [id|self]     # 그 탭 Claude Code가 띄운 서브에이전트: 
 cozzle agent config         # 이 워크스페이스의 Claude Code·Codex 구성
 ```
 
-`agent config`의 열: `tool`(claude·codex), `kind`(instructions·settings·skill·command·prompt·agent·rule·mcp·plugin), `scope`(project·parent·user), `name`, `detail`, `path`. 설정·MCP는 이름과 개수만 나오고 비밀값은 나오지 않습니다.[^agent-config] 화면에서는 [AI 에이전트](AI-Agents-ko#서브에이전트)를 보세요.
+`agent config`의 열: `tool`(claude·codex), `kind`(instructions·settings·skill·command·prompt·agent·rule·mcp·plugin), `scope`(project·parent·user), `name`, `detail`, `path`. 설정·MCP는 이름과 개수만 나오고 비밀값은 나오지 않습니다.[^agent-config] 화면에서는 [AI 에이전트](AI-에이전트#서브에이전트)를 보세요.
+
+## 설정 읽기
+
+```
+cozzle settings [list|get <키>] [--scope user|workspace]
+```
+
+- 범위를 빼면 실제 값(기본값 ← 사용자 ← 워크스페이스)을 보입니다.
+- `--scope user`는 사용자 파일 값, `--scope workspace`는 `.cozzle/settings.json`이 덮어쓰는 키만 보입니다.
+- 키는 `settings.json`의 이름 그대로입니다(`terminalFontSize`, `browser.zoom` 등).
+- 읽기만 합니다. 앱에 묻지 않고 설정 파일을 직접 읽으며, 워크스페이스는 터미널의 `COZZLE_WORKSPACE`(없으면 지금 폴더)로 정합니다.[^cli]
+
+```sh
+cozzle settings get browser.zoom
+cozzle settings --scope workspace
+```
+
+에이전트 안내에는 설정 파일을 직접 고치지 말고 사용자에게 부탁하라고 적혀 있습니다. 범위 규칙은 [설정](설정#사용자-설정과-워크스페이스-설정)에 있습니다.
 
 ## 그 밖
 
@@ -208,3 +205,4 @@ cozzle notify "확인 부탁" "모바일 화면에서 결제 버튼이 잘립니
 [^commands]: src/commands.rs
 [^extensions]: src/extensions.rs
 [^agent-config]: src/agent_config.rs
+[^cli]: src/bin/cozzle-cli.rs

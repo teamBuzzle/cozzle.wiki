@@ -1,40 +1,4 @@
----
-type: Policy
-title: "Security and privacy"
-description: "What Cozzle sends over the network, what it keeps on disk, how the CLI channel is protected, and the license terms."
-tags: [security, privacy, license]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: readme
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/README.md
-    title: "README.md"
-  - id: avatar
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs
-    title: "src/avatar.rs"
-  - id: usage
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs
-    title: "src/usage.rs"
-  - id: ipc
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs
-    title: "src/ipc.rs"
-  - id: js-dialogs
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs
-    title: "src/js_dialogs.rs"
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
-  - id: agent-config
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs
-    title: "src/agent_config.rs"
-  - id: browser-data
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs
-    title: "src/browser_data.rs"
-  - id: license
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/LICENSE
-    title: "LICENSE"
----
-
-English | [한국어](Security-and-Privacy-ko)
+English | [한국어](보안과-개인정보)
 
 # Security and privacy
 
@@ -93,6 +57,10 @@ To show usage, Cozzle **only reads** the OAuth token that Claude Code saved. Coz
 - Because you chose the extension, Cozzle grants all the permissions and addresses it requests. Extensions apply to every browser tab, so install only extensions you trust.
 - A user script runs only on pages that match its `@match`.
 
+## Workspace settings file
+
+A `.cozzle/settings.json` in a repository can be written by someone else. Cozzle accepts only appearance and convenience settings from it. Skip permission prompts can only be turned off, and the paste and close confirmations can only be turned on. The shell, start page, link handling, sleep prevention and system notifications change only in the user settings. Cozzle neither reads nor writes the `.cozzle` folder or the file if it is a symbolic link, and it writes the file through a temporary file that replaces it.[^settings] The full list is in [Settings](Settings#user-and-workspace-settings).
+
 ## Agent configuration list
 
 The Agent section and `cozzle agent config` show only names, descriptions and counts of the Claude Code and Codex configuration. Secret values, such as `env` values in settings and the `env` and `headers` of MCP servers, are read but never shown.[^agent-config]
@@ -141,3 +109,4 @@ Cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 [^agent-config]: src/agent_config.rs
 [^browser-data]: src/browser_data.rs
 [^license]: LICENSE
+[^settings]: src/settings.rs

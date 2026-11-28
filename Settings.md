@@ -1,28 +1,39 @@
----
-type: Reference
-title: "Settings"
-description: "Every Cozzle setting with its default value, the settings file and the other files Cozzle uses."
-tags: [settings]
-generated: { by: "claude-code/claude-opus-5-5", at: "2026-11-28T07:30:00Z" }
-sources:
-  - id: app
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs
-    title: "src/app.rs"
-  - id: settings
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs
-    title: "src/settings.rs"
-  - id: extensions
-    resource: https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs
-    title: "src/extensions.rs"
----
-
-English | [한국어](Settings-ko)
+English | [한국어](설정)
 
 # Settings
 
 This reference lists every Cozzle setting, its default value, and the settings file.
 
-Open Settings with the gear button at the top of the right panel, or press `⌘,` (`Ctrl+Shift+,` outside macOS). Settings has five tabs: **Agent** (에이전트), **Terminal** (터미널), **Browser** (브라우저), **Shortcuts** (단축키) and **Extensions** (확장). Changes are saved at once.[^app]
+Open Settings with the gear button at the top of the right panel, or press `⌘,` (`Ctrl+Shift+,` outside macOS). Settings has five tabs: **Agent** (에이전트), **Terminal** (터미널), **Browser** (브라우저), **Shortcuts** (단축키) and **Extensions** (확장). Changes are saved at once.[^app] Shortcuts and extensions can be changed only in the user settings.
+
+## User and workspace settings
+
+Settings live in two places. The value in effect is the default, overridden by the user settings, overridden by the workspace settings.[^settings]
+
+| Scope | File | Applies to |
+|---|---|---|
+| User | `~/.config/cozzle/settings.json` | Every workspace |
+| Workspace | `<workspace root>/.cozzle/settings.json` | That workspace only. Only the keys in the file override |
+
+- Choose the scope with the **User | Workspace** (사용자 | 워크스페이스) switch at the top of Settings. The save location appears below it.
+- If the workspace file exists, Settings opens in the workspace scope. Otherwise it opens in the user scope.
+- To create the workspace file, click **Create settings for this workspace** (이 워크스페이스 전용 설정 만들기) in the workspace scope. Cozzle creates the `.cozzle/` folder on the first write and does not add it to `.gitignore`, so your team can share it.
+- A setting that the workspace overrides shows **Overridden in this workspace** (이 워크스페이스에서 덮어씀). Click **Revert to user value** (사용자 값으로 되돌리기) to remove the override.
+- Open terminals and browser tabs use the values of their own workspace. When a file changes outside Cozzle, Cozzle reads it again within a few seconds.
+- Both files accept `//` and `/* */` comments and trailing commas.
+
+A workspace file comes with the repository, so someone else can write it. Cozzle limits what it accepts:
+
+| Kind | Settings |
+|---|---|
+| Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, new tab folder, scrollback; browser search engine, new tab viewport size, zoom |
+| Safer value only | Skip permission prompts can only be turned off. Confirm multi-line paste and confirm close while running can only be turned on. Changing them the other way in the workspace scope saves to the user settings |
+| User settings only | Shell and shell arguments, new tab start page, ⌘-clicked links, new-window links, prevent sleep while working, system notifications, shortcuts, extensions |
+
+- Keys that are not accepted are ignored, and a notification tells you. A file that cannot be read is ignored as a whole, and Settings does not overwrite it.
+- Cozzle neither reads nor writes the `.cozzle` folder or the settings file if it is a symbolic link.
+
+Agents only read values, with `cozzle settings`. See [Cozzle CLI](Cozzle-CLI#read-settings).
 
 ## Agent
 
@@ -77,7 +88,7 @@ Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`
 
 ## Settings file
 
-`~/.config/cozzle/settings.json` (`%USERPROFILE%\.config\cozzle\settings.json` on Windows)
+User settings are in `~/.config/cozzle/settings.json` (`%USERPROFILE%\.config\cozzle\settings.json` on Windows). A workspace file, `.cozzle/settings.json`, has the same shape and holds only the keys it overrides.
 
 ```json
 {
@@ -107,6 +118,7 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 
 | Path | Contents |
 |---|---|
+| `<workspace root>/.cozzle/settings.json` | Workspace settings. See [above](#user-and-workspace-settings) |
 | `~/.config/cozzle/session.json` | Workspaces, tabs, split view and sidebars to restore. See [Session restore](Getting-Started#session-restore) |
 | `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS, mode 600) |
 | `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json` | Installed extensions and user scripts, and the list of turned-off items |
