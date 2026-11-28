@@ -1,0 +1,1 @@
+Cozzle · [MIT 라이선스](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE) · [레포](https://github.com/teamBuzzle/cozzle) · [이슈 쓰기](https://github.com/teamBuzzle/cozzle/issues/new/choose) · [보안 제보](https://github.com/teamBuzzle/cozzle/security/advisories/new)
