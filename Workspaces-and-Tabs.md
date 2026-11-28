@@ -93,6 +93,6 @@ Menus, the command palette and tooltips slide in briefly, and the sidebars shrin
 
 The full list is in [Keyboard shortcuts](Keyboard-Shortcuts).
 
-[^app]: src/app.rs
-[^split]: src/split.rs
-[^motion]: src/motion.rs
+[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+[^split]: [src/split.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/split.rs)
+[^motion]: [src/motion.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/motion.rs)

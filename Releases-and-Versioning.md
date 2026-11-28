@@ -70,5 +70,5 @@ The format settings are in [`cliff.toml`](https://github.com/teamBuzzle/cozzle/b
 
 `CHANGELOG.md` lives at the repository root. The first release creates it, and every release regenerates it, so **do not edit it by hand**. To correct something, fix it with the next commit message.
 
-[^release]: .github/workflows/release.yml
-[^cliff]: cliff.toml
+[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+[^cliff]: [cliff.toml](https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml)

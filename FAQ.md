@@ -107,5 +107,5 @@ Cozzle has no account, server or telemetry. Every outbound request is listed in 
 
 Pull requests from outside the team are closed automatically.[^close-prs] Send bugs, ideas and questions as [issues](Feedback-and-Issues).
 
-[^extensions]: src/extensions.rs
-[^close-prs]: .github/workflows/close-external-prs.yml
+[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+[^close-prs]: [.github/workflows/close-external-prs.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml)

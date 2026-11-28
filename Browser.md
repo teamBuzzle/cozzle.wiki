@@ -103,8 +103,8 @@ Shapes: `box`, `highlight`, `rect`, `ellipse`, `arrow`, `line`, `text` and `clea
 - After a restart, browser tabs restore their `http` and `https` addresses.
 - If Cozzle cannot create the web view, the tab turns into a terminal tab and a notification gives the reason.
 
-[^settings]: src/settings.rs
-[^browser-data]: src/browser_data.rs
-[^js-dialogs]: src/js_dialogs.rs
-[^extensions]: src/extensions.rs
-[^agent-guide]: src/agent_guide.md
+[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
+[^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
+[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)

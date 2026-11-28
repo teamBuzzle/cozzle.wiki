@@ -33,6 +33,6 @@ cozzle open src/app.rs --line 120 # cursor on line 120
 - When a file changes on disk, the open tab does not reload it. Save your changes in the tab before you ask an agent to edit the same file. The guide that Cozzle gives agents says the same.[^agent-guide]
 - After a restart, editor tabs reopen their files. Tabs whose file was deleted are not restored.
 
-[^app]: src/app.rs
-[^readme]: README.md
-[^agent-guide]: src/agent_guide.md
+[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)

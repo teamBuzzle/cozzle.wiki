@@ -101,6 +101,6 @@ Cozzle skips workspaces whose folder was deleted and editor tabs whose file was 
 
 Next: [Workspaces and tabs](Workspaces-and-Tabs)
 
-[^release]: .github/workflows/release.yml
-[^readme]: README.md
-[^session]: src/session.rs
+[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^session]: [src/session.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session.rs)

@@ -77,7 +77,7 @@ Only Cozzle terminals get:
 
 When the shell starts, Cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
 
-[^readme]: README.md
-[^term-find]: src/term_find.rs
-[^shortcuts]: src/shortcuts.rs
-[^settings]: src/settings.rs
+[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^term-find]: [src/term_find.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs)
+[^shortcuts]: [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
+[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)

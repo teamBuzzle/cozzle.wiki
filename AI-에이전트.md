@@ -118,9 +118,9 @@ dev 서버를 새 터미널 탭에서 띄우고, 오류가 나면 로그를 읽�
 방금 고친 곳을 편집 탭으로 열어서 보여 줘.
 ```
 
-[^cli]: src/bin/cozzle-cli.rs
-[^agent-guide]: src/agent_guide.md
-[^subagents]: src/subagents.rs, src/subagent_view.rs
-[^agent-config]: src/agent_config.rs
-[^notify]: src/notify.rs
-[^usage]: src/usage.rs
+[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+[^subagents]: [src/subagents.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs), [src/subagent_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagent_view.rs)
+[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
+[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)

@@ -103,8 +103,8 @@ Operating system notifications:
 
 Notifications that arrive while you are not viewing this section add to the unread count on the bell button. Cozzle keeps the latest 100. Click **Clear all** (모두 지우기) or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** (내용 복사) and **Delete this notification** (이 알림 지우기).
 
-[^app]: src/app.rs
-[^workspace]: src/workspace.rs
-[^agent-config]: src/agent_config.rs
-[^sessions]: src/sessions.rs
-[^notify]: src/notify.rs
+[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+[^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
+[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^sessions]: [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs)
+[^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)

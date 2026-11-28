@@ -203,8 +203,8 @@ cozzle browser draw box e9 --label "Button is cut off"
 cozzle notify "Please check" "The pay button is cut off on mobile"
 ```
 
-[^ipc]: src/ipc.rs
-[^commands]: src/commands.rs
-[^extensions]: src/extensions.rs
-[^agent-config]: src/agent_config.rs
-[^cli]: src/bin/cozzle-cli.rs
+[^ipc]: [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
+[^commands]: [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
+[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)

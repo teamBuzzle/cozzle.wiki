@@ -53,5 +53,5 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Feedback and issues](Feedback-and-Issues)
 - [Releases and versioning](Releases-and-Versioning): for team members
 
-[^readme]: README.md
-[^menubar]: src/menubar.rs
+[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)

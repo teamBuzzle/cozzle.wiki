@@ -100,13 +100,13 @@ Cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 - It is provided as is, without warranty.
 - Rust dependencies are under permissive licenses such as MIT, Apache-2.0, BSD, ISC and Zlib. A few use MPL-2.0, which applies only when you change those files. No dependency is GPL-only. Check with `cargo metadata`.
 
-[^readme]: README.md
-[^avatar]: src/avatar.rs
-[^usage]: src/usage.rs
-[^ipc]: src/ipc.rs
-[^js-dialogs]: src/js_dialogs.rs
-[^extensions]: src/extensions.rs
-[^agent-config]: src/agent_config.rs
-[^browser-data]: src/browser_data.rs
-[^license]: LICENSE
-[^settings]: src/settings.rs
+[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+[^ipc]: [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
+[^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
+[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
+[^license]: [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
+[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)

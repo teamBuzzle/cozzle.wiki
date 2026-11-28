@@ -77,7 +77,7 @@ Blank issues are turned off. Choose one of the three forms.
 | `wontfix` | Not planned this time |
 | `platform: macOS` · `platform: Linux` · `platform: Windows` | Happens only on that operating system |
 
-[^close-prs]: .github/workflows/close-external-prs.yml
-[^templates]: .github/ISSUE_TEMPLATE/
-[^menubar]: src/menubar.rs
-[^security]: SECURITY.md
+[^close-prs]: [.github/workflows/close-external-prs.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml)
+[^templates]: [.github/ISSUE_TEMPLATE/](https://github.com/teamBuzzle/cozzle/blob/main/.github/ISSUE_TEMPLATE)
+[^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
+[^security]: [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)
