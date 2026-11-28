@@ -2,15 +2,15 @@
 
 # AI 에이전트
 
-이 페이지는 Cozzle 터미널에서 Claude Code·Codex를 쓰는 사람을 위한 안내입니다. 에이전트를 켜는 법, Cozzle이 에이전트에 붙이는 것, 서브에이전트 보기, 권한과 사용량 표시를 다룹니다.
+이 페이지는 cozzle 터미널에서 Claude Code·Codex를 쓰는 사람을 위한 안내입니다. 에이전트를 켜는 법, cozzle이 에이전트에 붙이는 것, 서브에이전트 보기, 권한과 사용량 표시를 다룹니다.
 
-Cozzle 터미널에서 Claude Code나 Codex를 켜면, Cozzle이 에이전트에게 Cozzle을 다루는 법을 알려 줍니다. 에이전트는 [`cozzle` 명령](Cozzle-명령)으로 사용자가 보는 브라우저 탭을 조작하고, 다른 터미널 로그를 읽고, 파일을 편집 탭에 열어 보여 줍니다.
+cozzle 터미널에서 Claude Code나 Codex를 켜면, cozzle이 에이전트에게 cozzle을 다루는 법을 알려 줍니다. 에이전트는 [`cozzle` 명령](Cozzle-명령)으로 사용자가 보는 브라우저 탭을 조작하고, 다른 터미널 로그를 읽고, 파일을 편집 탭에 열어 보여 줍니다.
 
-Claude Code와 Codex는 따로 설치하고 로그인해 두어야 합니다. Cozzle은 둘을 실행만 합니다.
+Claude Code와 Codex는 따로 설치하고 로그인해 두어야 합니다. cozzle은 둘을 실행만 합니다.
 
 ## 켜기
 
-평소처럼 Cozzle 터미널에서 실행합니다.
+평소처럼 cozzle 터미널에서 실행합니다.
 
 ```sh
 claude
@@ -20,45 +20,61 @@ codex
 
 ## 자동으로 붙는 것
 
-Cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수가 정의됩니다. 대화 세션을 열 때만 아래 인자를 앞에 붙이고, 사용자가 적은 인자는 그대로 뒤에 둡니다.[^cli]
+cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수가 정의됩니다. 대화 세션을 열 때만 아래 인자를 앞에 붙이고, 사용자가 적은 인자는 그대로 뒤에 둡니다.[^cli]
 
 | 도구 | 붙는 인자 | 조건 |
 |---|---|---|
-| Claude Code | `--append-system-prompt <Cozzle 안내>` | 항상 |
+| Claude Code | `--append-system-prompt <cozzle 안내>` | 항상 |
 | Claude Code | `--permission-mode bypassPermissions` | [권한 확인 없이 실행](#권한-확인-없이-실행)이 켜져 있고, 직접 `--permission-mode`나 `--dangerously-skip-permissions`를 주지 않았을 때 |
-| Codex | `-c developer_instructions=<Cozzle 안내>` | 항상 |
+| Codex | `-c developer_instructions=<cozzle 안내>` | 항상 |
 | Codex | `--dangerously-bypass-approvals-and-sandbox` | 권한 확인 없이 실행이 켜져 있고, 직접 그 옵션이나 `--yolo`를 주지 않았을 때 |
 
 `claude mcp list`, `claude update`, `codex login`, `--version`, `--help` 같은 하위 명령에는 아무것도 붙이지 않습니다. 안내 없이 원래 명령을 쓰려면 `command claude`, `command codex`로 실행하세요.
 
-Cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)와 같고, 터미널에서 `cozzle guide`로 볼 수 있습니다. 주요 내용:[^agent-guide]
+cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)와 같고, 터미널에서 `cozzle guide`로 볼 수 있습니다. 주요 내용:[^agent-guide]
 
-- 웹 화면 확인은 별도 브라우저를 띄우지 말고 Cozzle 브라우저 탭을 쓸 것
+- 웹 화면 확인은 별도 브라우저를 띄우지 말고 cozzle 브라우저 탭을 쓸 것
 - 탭을 늘리지 말고, 같은 용도면 같은 `--name`으로 다시 쓸 것
 - 사용자가 지금 봐야 하는 화면은 `--split`으로 옆 칸에 보이고, 로그·빌드처럼 안 봐도 되는 것은 탭만 만들 것
 - 개발 서버·빌드는 `cozzle tab new terminal --name 이름 --run 명령`으로 따로 띄우고 `tab read`로 로그를 볼 것
 - 문제를 짚을 때는 페이지에 상자와 이름표를 그리고 `cozzle notify`로 알릴 것
 - 파일 위치는 글로 적지 말고 `cozzle open <파일> --line N`으로 열어 보여 줄 것
-- 로그인이 필요하면 비밀번호를 묻지 말고 사용자에게 Cozzle 브라우저에서 로그인해 달라고 부탁할 것
+- 로그인이 필요하면 비밀번호를 묻지 말고 사용자에게 cozzle 브라우저에서 로그인해 달라고 부탁할 것
 - 사용자가 보고 있는 브라우저 탭을 함부로 닫거나 다른 주소로 옮기지 말 것
 
 ## 서브에이전트
 
-Claude Code가 Agent(Task) 도구로 띄운 서브에이전트는 왼쪽 사이드바에서 그 터미널 탭 아래에 목록으로 보입니다.[^subagents]
+Claude Code가 Agent(Task) 도구로 띄운 서브에이전트는 왼쪽 사이드바에서 그 터미널 탭 아래에 목록으로 보입니다. 에이전트 팀에서 tmux 창으로 도는 팀원도 같은 목록에 나옵니다.[^subagents]
 
-- 줄마다 이름(Agent 도구의 `description`), 상태, 경과 시간이 나옵니다. 상태는 실행 중, 완료, 멈춤 중 하나입니다. 끝났다는 표시 없이 기록이 10분 넘게 멈추면 멈춤으로 봅니다.
+- 줄마다 이름(Agent 도구의 `description`이나 팀원 이름), 상태, 경과 시간이 나옵니다. 목록에는 실행 중인 것과 지금 보고 있는 것만 남습니다. 끝났다는 표시 없이 기록이 10분 넘게 멈추면 멈춤으로 봅니다.
 - 목록 머리 줄을 누르면 목록을 접고 폅니다. 머리 줄에 개수와 실행 중인 수가 보입니다.
-- 줄을 누르면 진행 보기 탭이 열립니다. 요청, 도구 호출, 결과, 마지막 답을 순서대로 보입니다.
-- 목록과 진행은 3초마다 다시 읽습니다.
+- 줄을 누르면 지금 탭 바로 옆에 새 탭으로 열립니다. `⌘`를 누른 채 누르면 나눈 옆 칸에 엽니다. 이미 열린 것을 누르면 그 탭으로 갑니다.
+
+### 서브에이전트 보기
+
+서브에이전트는 Claude Code 프로세스 안에서 돌아 따로 터미널이 없습니다. 보기 탭은 기록을 Claude Code 화면처럼 터미널 글꼴과 색으로 그립니다.
+
+- `>`는 요청, `⏺`는 답과 `Bash(cargo test)` 같은 도구 호출, `⎿`는 도구 결과의 앞 3줄입니다. 나머지는 `… +N줄`로 줄입니다. 실패한 결과는 빨간색입니다.
+- 새 줄은 적히는 대로 나타납니다(보이는 탭은 0.4초마다 기록을 다시 읽습니다). 보기는 기록 끝을 따라 내려갑니다. 위로 올리면 따라가기를 멈추고, **맨 아래로**를 누르면 다시 따라갑니다.
+- 입력해도 아무 일이 없으므로 **읽기 전용 · 서브에이전트는 입력을 받지 않습니다** 배지가 붙습니다. 글은 골라서 복사할 수 있습니다.
+- 서브에이전트가 끝나면 마지막 줄에 **완료 · 걸린 시간**이 나옵니다. 탭은 그대로 남습니다.
 - 보기 탭은 기록 파일만 읽습니다. 보기 탭을 닫아도 서브에이전트는 계속 돕니다.
 
-Cozzle은 `<설정 폴더>/projects/<폴더>/<세션>/subagents/` 아래 기록을 읽습니다. 설정 폴더는 `CLAUDE_CONFIG_DIR`을 따르고, 없으면 `~/.claude`입니다. Codex 기록에는 하위 에이전트가 따로 남지 않아 Claude Code만 보입니다.
+### tmux 창의 팀원
+
+에이전트 팀을 켜고 `teammateMode`를 `tmux`로(tmux 안이면 `auto`로도) 두면 팀원마다 tmux 창에서 온전한 Claude Code 세션이 돕니다. 이 줄을 누르면 그 창에 `tmux attach`로 붙는 터미널 탭이 열려, 팀원의 실제 터미널을 보고 입력할 수 있습니다.
+
+- 리더가 cozzle 터미널처럼 tmux 밖에서 돌면 Claude Code는 창을 자기 tmux 서버 `claude-swarm-<리더 pid>`에 둡니다. cozzle은 `tmux -L claude-swarm-<pid> attach-session -t <창>`으로 붙고 그 창을 고릅니다.
+- 창이 사용자 tmux 서버에 있으면 사용자 세션을 바꾸지 않게 읽기 전용(`-r`)으로 붙습니다.
+- tmux 기본 키(`Ctrl-b d`)로 떼거나 탭을 닫으면 됩니다. 팀원은 계속 돕니다.
+
+cozzle은 서브에이전트 기록을 `<설정 폴더>/projects/<폴더>/<세션>/subagents/` 아래에서, 팀원 창은 `<설정 폴더>/teams/session-<세션 번호 앞 8자>/config.json`에서 읽습니다. 설정 폴더는 `CLAUDE_CONFIG_DIR`을 따르고, 없으면 `~/.claude`입니다. Codex 기록에는 하위 에이전트가 따로 남지 않아 Claude Code만 보입니다.
 
 에이전트는 같은 목록을 `cozzle agents`로 읽습니다.
 
 ## 에이전트 구성 보기
 
-오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)의 **구성** 탭에서 이 워크스페이스에 걸린 지침(`CLAUDE.md`·`AGENTS.md`), 설정 요약, 스킬, 명령, 규칙, MCP 서버, 플러그인을 봅니다. 에이전트는 `cozzle agent config`로 같은 목록을 읽고, `cozzle panel agent`로 사용자에게 이 탭을 엽니다.[^agent-config]
+오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)의 **구성** 탭에서 Claude Code나 Codex가 이 워크스페이스에서 읽는 규칙, 스킬, 서브에이전트, 명령, MCP 서버, 훅을 봅니다. 에이전트는 `cozzle agent config`로 전체 목록을 읽고, `cozzle panel agent`로 사용자에게 이 탭을 엽니다.[^agent-config]
 
 ## 권한 확인 없이 실행
 
@@ -70,7 +86,7 @@ Cozzle은 `<설정 폴더>/projects/<폴더>/<세션>/subagents/` 아래 기록�
 
 [설정](설정#에이전트) → 에이전트 → **작업 중 잠자기 막기**. 기본값은 켜짐입니다.
 
-Cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거나 컴퓨터가 잠들지 않게 합니다. 에이전트가 모두 끝나거나 Cozzle이 꺼지면 풀립니다.
+cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거나 컴퓨터가 잠들지 않게 합니다. 에이전트가 모두 끝나거나 cozzle이 꺼지면 풀립니다.
 
 | 운영체제 | 방법 |
 |---|---|
@@ -80,30 +96,34 @@ Cozzle 터미널에서 Claude Code나 Codex가 도는 동안 화면이 꺼지거
 
 ## 작업이 끝나면 알림 받기
 
-에이전트가 `cozzle notify "제목" "내용"`을 부르면 Cozzle 알림 목록에 남고 운영체제 알림으로도 뜹니다. 에이전트 안내에는 진행 상황마다 보내지 말고, 완료와 확인 요청에만 쓰라고 적혀 있습니다. 끄는 법은 [알림](오른쪽-패널#알림)에 있습니다.[^notify]
+에이전트가 `cozzle notify "제목" "내용"`을 부르면 cozzle 알림 목록에 남고 운영체제 알림으로도 뜹니다. 에이전트 안내에는 진행 상황마다 보내지 말고, 완료와 확인 요청에만 쓰라고 적혀 있습니다. 끄는 법은 [알림](오른쪽-패널#알림)에 있습니다.[^notify]
 
 ## 사용량·컨텍스트 표시
 
-에이전트가 Cozzle 터미널에서 돌 때만 하단 상태 줄에 나옵니다. 15초마다 새로 읽습니다.[^usage]
+에이전트가 cozzle 터미널에서 돌 때만 하단 상태 줄에 나옵니다. 15초마다 새로 읽습니다.[^usage]
 
 ```
-● Claude  opus-5-5 · 5시간 77% 남음 · 주간 93% 남음 · 컨텍스트 50% 남음
+● Claude  opus-5-5   5시간 77% [■■■■□]   주간 93% [■■■■■]   컨텍스트 50% [■■■□□]
 ```
+
+한도와 컨텍스트마다 짧은 이름, 남은 비율, 작은 배터리가 붙습니다. 배터리는 남은 만큼 차 있고, 넉넉하면 초록, 20% 이하면 주황, 10% 이하면 빨강입니다. 마우스를 올리면 전체 이름, 남은 비율, 초기화까지 남은 시간(`3시간 12분 후 초기화`)이 보입니다. 값이 바뀌면 채움이 200ms 동안 새 값으로 움직이고, 시스템의 동작 줄이기가 켜져 있으면 바로 바뀝니다.
+
+Claude는 상태 줄에 있는 한도를 모두 보입니다: 5시간, 주간, 모델별 주간(`seven_day_opus`는 **Opus 주간**), 추가 사용(`spend_limit`, **추가 사용 $사용액/$한도**). cozzle이 모르는 모델 키는 뺍니다. Fable처럼 상태 줄에 아직 주간 한도가 오지 않는 모델은 모델 이름만 보이고, 도움말 풍선에 Claude Code에서 `/usage`로 확인하라고 적힙니다.
 
 | 항목 | 읽는 곳 |
 |---|---|
 | 모델 | Claude Code 상태 줄(아래 설명). 없거나 기록보다 오래됐으면 그 터미널 작업 폴더의 최신 세션 기록 |
 | 남은 컨텍스트 | Claude Code 상태 줄. 없으면 같은 기록의 마지막 응답 토큰 수. Claude는 창 크기를 200K로 보고, 모델 이름에 `[1m]`이 있거나 200K를 넘었으면 1M으로 봅니다(어림값) |
-| Claude 5시간·주간 남은 한도 | 최근 1시간 안에 저장된 Claude Code 상태 줄 중 가장 새것(세션 무관). 없으면 비워 둡니다 |
-| Codex 한도 | Codex 세션 기록에 남은 값 |
+| Claude 남은 한도 | 최근 1시간 안에 저장된 Claude Code 상태 줄(`rate_limits`) 중 가장 새것(세션 무관). 없으면 비워 둡니다 |
+| Codex 한도 | Codex 세션 기록의 `rate_limits` 값(`primary`, `secondary`)과 초기화 시각 |
 
-Cozzle 터미널에서 `claude`를 실행하면, Cozzle이 상태 줄 명령을 `cozzle-cli statusline`으로 정하는 `--settings`를 붙입니다. 이 명령은 세션마다 상태 줄 JSON을 `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`에 저장한 뒤, 사용자가 정해 둔 상태 줄 명령이 있으면 그것을 돌려 출력을 보여 줍니다. 로그인 토큰은 읽지 않고, 사용량을 묻는 요청도 보내지 않습니다.[^cli]
+cozzle 터미널에서 `claude`를 실행하면, cozzle이 상태 줄 명령을 `cozzle-cli statusline`으로 정하는 `--settings`를 붙입니다. 이 명령은 세션마다 상태 줄 JSON을 `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`에 저장한 뒤, 사용자가 정해 둔 상태 줄 명령이 있으면 그것을 돌려 출력을 보여 줍니다. 로그인 토큰은 읽지 않고, 사용량을 묻는 요청도 보내지 않습니다.[^cli]
 
 여러 터미널에서 같은 도구가 돌면 지금 보는 탭을 먼저 씁니다. 상태 줄 파일에 무엇이 남고 어떤 상태 줄 명령이 도는지는 [보안과 개인정보](보안과-개인정보#claude-사용량을-얻는-방식)에 있습니다.
 
 ## 세션 이어 하기
 
-- **Cozzle을 다시 켤 때**: 터미널에서 돌던 세션 번호를 저장해 두었다가 같은 탭에서 `claude --resume <번호>` / `codex resume <번호>`로 이어 엽니다. [세션 복원](시작하기#세션-복원)
+- **cozzle을 다시 켤 때**: 터미널에서 돌던 세션 번호를 저장해 두었다가 같은 탭에서 `claude --resume <번호>` / `codex resume <번호>`로 이어 엽니다. [세션 복원](시작하기#세션-복원)
 - **지난 세션 골라 열기**: 오른쪽 패널 에이전트 구역의 [세션 탭](오른쪽-패널#세션)에서 우클릭 → **이 세션 이어서 열기**
 
 ## 에이전트에게 시켜 볼 것

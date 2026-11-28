@@ -2,7 +2,7 @@ English | [한국어](릴리스와-버전)
 
 # Releases and versioning
 
-This page is for Cozzle team members. It covers when releases come out, how the version is chosen and how to write commit messages. Nobody makes a release by hand. The **commit messages** on `main` decide the version, the CHANGELOG and the release notes.
+This page is for cozzle team members. It covers when releases come out, how the version is chosen and how to write commit messages. Nobody makes a release by hand. The **commit messages** on `main` decide the version, the CHANGELOG and the release notes.
 
 Instructions for people who download the app are in [Getting started → Download from Releases](Getting-Started#download-from-releases-macos).
 
@@ -30,11 +30,11 @@ Breaking changes (`feat!:` and so on) also raise only the middle part, not 1.0.
 
 1. Updates the version in `Cargo.toml` and `Cargo.lock` and regenerates `CHANGELOG.md`.
 2. Pushes a `chore(release): vX.Y.Z` commit and a `vX.Y.Z` tag to `main` (as the github-actions bot).
-3. Builds for Apple silicon and Intel on macOS and merges them into a universal `Cozzle.app` that contains `cozzle` and `cozzle-cli`.
+3. Builds for Apple silicon and Intel on macOS and merges them into a universal `cozzle.app` that contains `cozzle` and `cozzle-cli`.
 4. Signs it ad hoc only. It is not notarized yet, so the first open needs right-click → Open.
-5. Uploads `Cozzle-vX.Y.Z-macos-universal.dmg`, the `.zip` and `SHA256SUMS.txt` to GitHub Releases, with this version's CHANGELOG as the release notes.
+5. Uploads `cozzle-vX.Y.Z-macos-universal.dmg`, the `.zip` and `SHA256SUMS.txt` to GitHub Releases, with this version's CHANGELOG as the release notes.
 
-Windows and Linux builds are not in releases yet.
+At the same time it builds Linux (x86_64 and aarch64, on Ubuntu 24.04) and Windows (x86_64, unsigned) and uploads `cozzle-vX.Y.Z-linux-<arch>.tar.gz` and `cozzle-vX.Y.Z-windows-x86_64.zip`. `SHA256SUMS.txt` covers every file. If a Linux or Windows build fails, the release still goes out with the macOS files and the notes say which file is missing.
 
 > The release bot pushes a commit to `main`. After 9:00, rebase your work branch on `main`.
 

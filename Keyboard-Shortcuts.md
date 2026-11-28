@@ -2,7 +2,7 @@ English | [한국어](단축키)
 
 # Keyboard shortcuts
 
-This page lists every Cozzle shortcut for each operating system. The keys of every button and action live in one table in the repository (`src/shortcuts.rs`). The Settings panel, the command palette, the shortcut hints on buttons and the macOS menu bar all read that table.[^shortcuts]
+This page lists every cozzle shortcut for each operating system. The keys of every button and action live in one table in the repository (`src/shortcuts.rs`). The Settings panel, the command palette, the shortcut hints on buttons and the macOS menu bar all read that table.[^shortcuts]
 
 - **Shortcut hints**: hold only `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for **3 seconds** to show the shortcuts on buttons and tabs.
 - **Command palette**: `⇧⌘P`. Find and run any action in the table below by name.
@@ -10,7 +10,7 @@ This page lists every Cozzle shortcut for each operating system. The keys of eve
 
 ## Keys outside macOS
 
-Outside macOS, `⌘` becomes `Ctrl`. The shell uses `Ctrl` with letter and symbol keys (`Ctrl+W` deletes a word, `Ctrl+L` clears the screen and so on), so Cozzle splits the combinations like this to avoid clashes:
+Outside macOS, `⌘` becomes `Ctrl`. The shell uses `Ctrl` with letter and symbol keys (`Ctrl+W` deletes a word, `Ctrl+L` clears the screen and so on), so cozzle splits the combinations like this to avoid clashes:
 
 | macOS | Windows and Linux |
 |---|---|
@@ -64,8 +64,8 @@ These are in the table on macOS only. On other systems, the window manager handl
 
 | Action | Key |
 |---|---|
-| Quit Cozzle | `⌘Q` |
-| Hide Cozzle | `⌘H` |
+| Quit cozzle | `⌘Q` |
+| Hide cozzle | `⌘H` |
 | Hide others | `⌥⌘H` |
 | Minimize window | `⌘M` |
 | Full screen | `⌃⌘F` |
@@ -91,19 +91,19 @@ The shortcuts in the table work even when the page has keyboard focus. Copy, pas
 
 ## macOS menu bar
 
-The menu bar at the top of the screen has the Cozzle menus. Each item shows its shortcut from the table above.[^menubar] The menu names on screen are in Korean.
+The menu bar at the top of the screen has the cozzle menus. Each item shows its shortcut from the table above.[^menubar] The menu names on screen are in Korean.
 
 | Menu | Items |
 |---|---|
-| Cozzle | About Cozzle, Settings…, Services, Hide Cozzle, Hide Others, Show All, Quit Cozzle |
+| cozzle | About cozzle, Settings…, Services, Hide cozzle, Hide Others, Show All, Quit cozzle |
 | File (파일) | New terminal tab, New browser tab, New Git graph tab, Open workspace…, Close workspace, Save, Close tab |
 | Edit (편집) | Undo, Redo, Cut, Copy, Paste, Select all, Find |
 | View (보기) | Command palette, hide or show sidebar, panel and workspace, Split or join view, right panel sections, larger or smaller terminal text |
 | Go (이동) | Next and previous tab, Go to tab (1–9), Duplicate tab, Rename tab, browser back, forward, reload, address bar and viewport size |
 | Window (창) | Minimize, Zoom, Bring All to Front |
-| Help (도움말) | Cozzle wiki (Cozzle 위키), Report an issue… (문제 제보…), Show shortcuts (단축키 보기) |
+| Help (도움말) | cozzle wiki (cozzle 위키), Report an issue… (문제 제보…), Show shortcuts (단축키 보기) |
 
-**About Cozzle** (Cozzle에 관하여) opens an info panel with the name, version, repository link and MIT license. Other operating systems do not have an info panel yet.
+**About cozzle** (cozzle에 관하여) opens an info panel with the name, version, repository link and MIT license. Other operating systems do not have an info panel yet.
 
 [^shortcuts]: [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
 [^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)

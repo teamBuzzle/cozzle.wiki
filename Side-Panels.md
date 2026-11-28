@@ -17,25 +17,45 @@ The right panel works on the current workspace. Choose a section with the icon t
 
 - Click a folder to expand or collapse it. Click a file to open it in an [editor tab](File-Editor).
 - Hidden files (names that start with a dot) and files and folders that Git ignores (`.gitignore` and similar) are dimmed. Items inside an ignored folder are dimmed too.[^workspace]
-- Changed files have a colored name and a status letter at the right edge. A folder that contains changes shows a dot.
+- Changed files have a colored name and a status letter at the right edge, as is conventional in code editors. Hover over a letter to see what it means.
+- A folder that contains changes shows a dot in the color of its most important change: a conflict first, then modified or deleted, then new files. Hover over the dot to see "Contains changes".
 
-| Color | Letter | Meaning |
+| Letter | Color | Meaning |
 |---|---|---|
-| Yellow | `M`, `D` | Modified, deleted |
-| Green | `U`, `A` | New (untracked), added or renamed |
-| Red | `C` | Conflict |
+| `M` | Yellow | Modified |
+| `A` | Green | Added to the index |
+| `U` | Green | Untracked (new file) |
+| `R` | Green | Renamed |
+| `D` | Red | Deleted |
+| `C` | Red | Merge conflict |
+| `I` | Dimmed | Ignored by Git. Only the row where the ignore starts shows `I`; items inside are dimmed. |
 
-- Cozzle reads the Git status when you expand a folder, and every 3 seconds while the file list is visible. Outside a Git repository there are no colors.
+- cozzle reads the Git status when you expand a folder, and every 3 seconds while the file list is visible. Outside a Git repository there are no colors.
 - The tree shows at most 2,000 rows at a time, so expanding a large `node_modules` does not freeze the screen.
 - Context menu
   - Folder: **Open terminal here** (여기서 터미널 열기)
   - File: **Open with default app** (기본 앱으로 열기)
   - Both: **Copy path** (경로 복사), **Copy relative path** (상대 경로 복사), **Show in Finder** (Finder에서 보기)
 
+### AI Editing
+
+Below the tree, **AI Editing** (AI 편집 중) lists the files that Claude Code or Codex in this workspace's terminal tabs edited in the last 5 seconds.[^ai-edits]
+
+- The newest edit is at the top. A row leaves 5 seconds after the file's last edit. Another edit to the same file moves it back to the top and restarts the 5 seconds.
+- Each row shows the file name, its folder in the workspace, and the agent (**Claude** or **Codex**) in the agent's color.
+- Click a row to open the file in a preview tab. A deleted file is struck through.
+- Click the header to collapse the list. The section is hidden when the list is empty.
+- Drag the line above the list to change its height. Double-click the line to fit the rows again. cozzle keeps the height after a restart.
+- Only files inside the workspace folder appear.
+
+cozzle reads the agent's session record, not file changes on disk, so your own edits do not appear:
+- Claude Code: the `Edit`, `MultiEdit`, `Write` and `NotebookEdit` tools, including those of subagents.
+- Codex: file changes from `apply_patch`. When several Codex sessions run in one folder, each tab follows the session record that its own process has open.
+
 ## Source Control
 
 1. Type a commit message in the message box.
-2. Click **Commit** (커밋) or press `⌘↩`, or press Enter in the box. Cozzle **stages all changes** (`git add --all`) and then commits. Commit hooks run as usual.
+2. Click **Commit** (커밋) or press `⌘↩`, or press Enter in the box. cozzle **stages all changes** (`git add --all`) and then commits. Commit hooks run as usual.
 3. Click **Push** (올리기) or press `⌥⌘P` to run `git push`.
 
 The result appears in a line below the buttons and in [Notifications](#notifications). The **Changes** (변경 사항) list is the output of `git status`. Each file is marked as added, deleted, renamed, new or modified. Right-click a file to open it with the default app or copy its path.
@@ -44,7 +64,7 @@ You cannot pick files to commit. To commit only some changes, choose them with `
 
 ## Search
 
-Type in the search box and press Enter. Cozzle searches with `git grep`.
+Type in the search box and press Enter. cozzle searches with `git grep`.
 
 - The search ignores case and matches the text literally (not a regular expression).
 - It covers files that Git tracks and new files that are not ignored. Binary files are skipped.
@@ -59,37 +79,45 @@ The Agent section has two tabs: **Configuration** (구성) and **Sessions** (세
 
 ### Configuration
 
-This tab lists the Claude Code and Codex configuration that applies to the workspace, grouped by kind in collapsible groups.[^agent-config]
+This tab shows what Claude Code or Codex loads in the workspace.[^agent-config]
 
-| Kind | Examples |
+1. Pick **Claude Code** or **Codex** at the top.
+2. Click a group to expand it. Groups start collapsed, and empty groups are hidden.
+3. Click an item to open its file in an editor tab. Markdown files open in the view mode, with the frontmatter as a table.
+
+| Group | What it lists |
 |---|---|
-| Instructions | The `CLAUDE.md` and `AGENTS.md` chain (workspace, parent folders, user) |
-| Settings | A summary such as the number of allowed, ask and denied permissions, the default mode, the number of hooks, the model |
-| Skills, commands, prompts, agents, rules | Name and the first line of the description |
-| MCP servers, plugins | Name |
+| Rules (규칙) | `CLAUDE.md` or `AGENTS.md` files, and files in `rules/` |
+| Skills (스킬) | Skills |
+| Subagents (서브에이전트) | Claude Code subagents |
+| Commands (명령) | Slash commands, Codex prompts and workflows |
+| MCP | MCP servers |
+| Hooks (훅) | One row per hook event, with its matcher |
 
-- Each item shows its scope: project, parent folder or user.
-- Click an item to open it in an editor tab. Right-click for Open, Copy path and Show in Finder.
-- Secret values, such as `env` values in settings and the `env` and `headers` of MCP servers, are never shown.
+- Each row shows the name, a scope tag (**프로젝트** project, **사용자** user, **플러그인** plugin, or **상위 폴더** parent folder) and a one-line description when there is one.
+- Items from enabled Claude Code plugins appear as `<plugin>:<name>`.
+- When a skill, subagent, command or MCP server has the same name at two levels, only the one that wins is shown, tagged **덮어씀** (overrides). Click the tag to show the hidden one. For Claude Code skills the user one wins; otherwise the project one wins.
+- Right-click an item for Open, Copy path and Show in Finder.
+- Secret values, such as `env` values in settings, hook commands, and the `env` and `headers` of MCP servers, are never shown.
 - The tab reloads when you open it and every 3 seconds while you view it.
 
-Agents read the same list with `cozzle agent config`.
+Agents read the full list, including settings summaries and plugins, with `cozzle agent config`. Its output does not change with this tab.
 
 ### Sessions
 
 This tab lists up to 50 recent Claude Code and Codex sessions that ran in the open workspace folders, newest first.[^sessions] Each row shows the title, tool, workspace, branch and message count.
 
-To continue an earlier session, right-click its row and click **Resume this session** (이 세션 이어서 열기). Cozzle opens a terminal tab in the session's folder and runs `claude --resume <id>` or `codex resume <id>`. The same menu has **Copy title** (제목 복사) and **Copy session ID** (세션 번호 복사).
+To continue an earlier session, right-click its row and click **Resume this session** (이 세션 이어서 열기). cozzle opens a terminal tab in the session's folder and runs `claude --resume <id>` or `codex resume <id>`. The same menu has **Copy title** (제목 복사) and **Copy session ID** (세션 번호 복사).
 
-Cozzle reads:
+cozzle reads:
 - Claude Code: `~/.claude/projects/<folder path>/<session>.jsonl`
 - Codex: `rollout-*.jsonl` under `~/.codex/sessions/`
 
 ## Notifications
 
-Cozzle collects notifications in the app and also shows them as operating system notifications.[^notify]
+cozzle collects notifications in the app and also shows them as operating system notifications.[^notify]
 
-Cozzle creates a notification when:
+cozzle creates a notification when:
 - a terminal program sends one (terminal notification escape sequence),
 - a terminal exits abnormally,
 - a commit or push finishes, or a file fails to open or save,
@@ -98,13 +126,14 @@ Cozzle creates a notification when:
 Operating system notifications:
 - Every notification also appears as an operating system notification, even when you are viewing its tab.
 - To turn them off, go to [Settings](Settings) → Agent → **System notifications** (시스템 알림). They are on by default. Click **Test notification** (알림 테스트) next to it to check that operating system notifications appear.
-- When Cozzle runs as a macOS app bundle, it uses Notification Center, and clicking a notification takes you to its tab. Cozzle asks for notification permission the first time it starts.
-- When Cozzle is not a bundle, or Notification Center refuses (for example, for an unsigned build), macOS uses `osascript`. Linux uses `notify-send` and Windows uses a PowerShell toast.
+- When cozzle runs as a macOS app bundle, it uses Notification Center, and clicking a notification takes you to its tab. cozzle asks for notification permission the first time it starts.
+- When cozzle is not a bundle, or Notification Center refuses (for example, for an unsigned build), macOS uses `osascript`. Linux uses `notify-send` and Windows uses a PowerShell toast.
 
-Notifications that arrive while you are not viewing this section add to the unread count on the bell button. Cozzle keeps the latest 100. Click **Clear all** (모두 지우기) or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** (내용 복사) and **Delete this notification** (이 알림 지우기).
+Notifications that arrive while you are not viewing this section add to the unread count on the bell button. cozzle keeps the latest 100. Click **Clear all** (모두 지우기) or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** (내용 복사) and **Delete this notification** (이 알림 지우기).
 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
 [^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
+[^ai-edits]: [src/ai_edits.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ai_edits.rs)
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
 [^sessions]: [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs)
 [^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)

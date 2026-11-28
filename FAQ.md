@@ -2,7 +2,7 @@ English | [한국어](자주-묻는-질문·문제-해결)
 
 # FAQ and troubleshooting
 
-Use this page to look up a problem by its symptom when Cozzle does not work as expected. Each entry gives the cause and the fix. If your problem is not here, tell us in an [issue](https://github.com/teamBuzzle/cozzle/issues/new/choose). You can write in any language. See [Feedback and issues](Feedback-and-Issues).
+Use this page to look up a problem by its symptom when cozzle does not work as expected. Each entry gives the cause and the fix. If your problem is not here, tell us in an [issue](https://github.com/teamBuzzle/cozzle/issues/new/choose). You can write in any language. See [Feedback and issues](Feedback-and-Issues).
 
 ## Troubleshooting
 
@@ -15,19 +15,19 @@ cargo build --release          # also builds cozzle-cli
 ls target/release/cozzle-cli
 ```
 
-The `Cozzle.app` from [Releases](https://github.com/teamBuzzle/cozzle/releases) contains `cozzle-cli`. If you built the app yourself with `cargo bundle`, copy `cozzle-cli` into `Cozzle.app/Contents/MacOS/`. The command then works in terminal tabs that you **open afterwards**.
+The `cozzle.app` from [Releases](https://github.com/teamBuzzle/cozzle/releases) contains `cozzle-cli`. If you built the app yourself with `cargo bundle`, copy `cozzle-cli` into `cozzle.app/Contents/MacOS/`. The command then works in terminal tabs that you **open afterwards**.
 
 ### macOS blocks the app as from an unidentified developer
 
-The release app is not notarized yet. The first time, open Cozzle from Finder with **right-click → Open**. You can also run:
+The release app is not notarized yet. The first time, open cozzle from Finder with **right-click → Open**. You can also run:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/Cozzle.app
+xattr -dr com.apple.quarantine /Applications/cozzle.app
 ```
 
-### "Cozzle 앱에서 연 터미널 안에서만 쓸 수 있습니다"
+### "cozzle 앱에서 연 터미널 안에서만 쓸 수 있습니다"
 
-This message means "can be used only in a terminal opened by the Cozzle app". You are in a terminal outside Cozzle, or in a shell that lost the `COZZLE_ADDR` and `COZZLE_TOKEN` environment variables (`sudo -i`, `env -i`, a remote session and so on). Run the command again in a Cozzle terminal tab.
+This message means "can be used only in a terminal opened by the cozzle app". You are in a terminal outside cozzle, or in a shell that lost the `COZZLE_ADDR` and `COZZLE_TOKEN` environment variables (`sudo -i`, `env -i`, a remote session and so on). Run the command again in a cozzle terminal tab.
 
 ### The agent does not know the `cozzle` command
 
@@ -37,19 +37,19 @@ This message means "can be used only in a terminal opened by the Cozzle app". Yo
 
 ### Claude limits are missing in the status bar
 
-Cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The field stays empty when:
+cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The field stays empty when:
 
-- You started Claude Code with `command claude` or with your own `--settings`, so Cozzle did not set its status line command.
+- You started Claude Code with `command claude` or with your own `--settings`, so cozzle did not set its status line command.
 - No Claude Code status line with limits was saved in the last hour.
 
 The model and context can also come from the session log, so they still appear. See [AI agents](AI-Agents#usage-and-context-display).
 
 ### Avatar does not update
 
-Cozzle also remembers "no image" answers, so a person who added a photo later still shows initials. Delete the cache and open the Git graph tab again:
+cozzle keeps downloaded images and remembers a "no image" answer for a day, so a new photo does not show at once. Delete the cache and open the Git graph tab again:
 
 ```sh
-rm ~/.cache/cozzle/avatars/*.none
+rm -r ~/.cache/cozzle/avatars
 ```
 
 ### Browser extensions cannot be installed
@@ -66,7 +66,7 @@ A terminal tab with a running program closes only on the second try. To turn thi
 
 ### An editor tab with unsaved changes does not close
 
-Cozzle stops the first attempt and shows a notification. Press `⌘S` to save, or close the tab again to discard the changes.
+cozzle stops the first attempt and shows a notification. Press `⌘S` to save, or close the tab again to discard the changes.
 
 ### Checkout fails in the Git graph
 
@@ -76,9 +76,9 @@ Git refuses a checkout that conflicts with uncommitted changes. Its message appe
 
 **Operating systems**
 - On Windows, [Prevent sleep while working](AI-Agents#prevent-sleep-while-working) does not work yet.
-- Only on macOS does Cozzle show browser JS dialogs (`alert`, `confirm`, `prompt`) itself. Other systems use the web view engine's default behavior.
+- Only on macOS does cozzle show browser JS dialogs (`alert`, `confirm`, `prompt`) itself. Other systems use the web view engine's default behavior.
 - Browser extensions need macOS 15.4 or later.
-- The info panel (About Cozzle) and the menu bar exist only on macOS.
+- The info panel (About cozzle) and the menu bar exist only on macOS.
 - Windows and Linux builds are not tested regularly yet.
 
 **Screen and tabs**
@@ -95,7 +95,7 @@ Git refuses a checkout that conflicts with uncommitted changes. Its message appe
 
 **Editor**
 - Files over 2 MB and files that are not UTF-8 do not open.
-- An open tab does not reload a file that changed outside Cozzle.
+- An open tab does not reload a file that changed outside cozzle.
 
 **Agents**
 - Claude's remaining context is an estimate. The window is taken as 200K, or 1M when the model name contains `[1m]` or the count is over 200K.
@@ -106,7 +106,7 @@ Git refuses a checkout that conflicts with uncommitted changes. Its message appe
 
 ### Where data goes
 
-Cozzle has no account, server or telemetry. Every outbound request is listed in [Security and privacy](Security-and-Privacy#outbound-network-requests).
+cozzle has no account, server or telemetry. Every outbound request is listed in [Security and privacy](Security-and-Privacy#outbound-network-requests).
 
 ### Outside pull requests are not accepted
 

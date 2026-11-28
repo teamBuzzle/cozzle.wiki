@@ -13,6 +13,46 @@ Terminal tabs are drawn by the Ghostty engine.[^readme] The shell starts in the 
 
 Terminals keep running when you are not looking at them. Agents read background terminals with `cozzle tab read`.
 
+## Tab name
+
+A terminal tab is named after the program running in it, in the tab strip, in the left sidebar and in `cozzle tab list`.[^workspace] For example, starting Claude Code names the tab **Claude Code**. When the program exits and the shell is back, the tab is named **터미널** again.
+
+The name is chosen in this order:
+
+1. The name you gave the tab (double-click the tab, or `cozzle tab rename`).
+2. A known program: `claude` → **Claude Code**, `codex` → **Codex**, `vim` → **Vim**, `nvim` → **Neovim**, `ssh web1` → **ssh web1**, and package runners in short form, such as **npm run dev**, **pnpm dev**, **cargo run** or **python manage.py runserver**. Programs started through `node` or `python` are named after their script.
+3. The title the program set (OSC 0 or 2), unless it is a folder path.
+4. The program's file name, such as **htop**.
+5. **터미널** while the shell is at its prompt.
+
+## Context menu
+
+Right-click in a terminal to open its menu. It opens even while a program that uses the mouse, such as Claude Code or Vim, is running.[^term-link]
+
+- If nothing is selected, the right-click first selects the word under the pointer, so **Copy** copies it. A word is a run of characters without spaces, quotes or brackets, so a path like `src/app.rs` is one word.
+- **Shift-right-click** sends the click to a program that uses the mouse, as a plain right-click. When no such program is running, it opens the menu.
+
+| Item | Key | What it does |
+|---|---|---|
+| Copy (복사) | `⌘C` | Copies the selection. Dimmed when nothing is selected. |
+| Paste (붙여넣기) | `⌘V` | Same as `⌘V`: text is pasted (multi-line text asks first), an image sends `Ctrl+V` so the program can read it, files paste as quoted paths. |
+| Select All (모두 선택) | `⌘A` | Selects the screen. |
+| Clear (화면 지우기) | `⌘K` | Sends form feed, which clears the screen in most shells. |
+| Find… (찾기…) | `⌘F` | Opens the [find bar](#find-in-the-terminal). |
+| Split Right / Split Down (오른쪽에·아래에 나눠 보기) | | Opens a new terminal in the same folder beside or below this one. |
+| New Terminal Tab Here (여기서 새 터미널 탭) | | Opens a new terminal tab in the same folder. |
+| Copy Working Directory Path, Show in Finder | | |
+| Rename Tab (탭 이름 바꾸기) | `F2` | |
+| Close Tab (탭 닫기) | `⌘W` | |
+
+Right-click a web address to put **Open in cozzle Browser**, **Open in Default Browser** and **Copy Link Address** at the top of the menu.
+
+## Scrolling
+
+A trackpad scrolls by how far your fingers move, one line per character cell height. A mouse wheel scrolls three lines per notch. A program that uses the mouse gets one wheel step per line, so Claude Code and Vim scroll at the same speed as the shell.[^term-scroll]
+
+To scroll faster or slower, set `terminalScrollMultiplier` in a settings file, for example `"terminalScrollMultiplier": 1.5`. The default is `1`, and the range is `0.1` to `10`. A project's `.cozzle/settings.json` can set it too. There is no row for it in Settings.
+
 ## Find in the terminal
 
 Press `⌘F` (`Ctrl+Shift+F` outside macOS) to show the find bar at the top right of the terminal. It searches the scrollback too, not only the screen.[^term-find]
@@ -22,11 +62,11 @@ Press `⌘F` (`Ctrl+Shift+F` outside macOS) to show the find bar at the top righ
 3. Press `⌥⌘C` to turn case-sensitive matching on or off.
 4. Press Esc to close the bar. Focus returns to the terminal.
 
-When the bar opens, Cozzle collects the scrollback one screen at a time. With a long scrollback, you may briefly see "찾는 중…" (searching).
+When the bar opens, cozzle collects the scrollback one screen at a time. With a long scrollback, you may briefly see "찾는 중…" (searching).
 
 ## Line editing keys (macOS)
 
-On macOS, Cozzle turns common line editing keys into control characters that the shell understands.[^shortcuts]
+On macOS, cozzle turns common line editing keys into control characters that the shell understands.[^shortcuts]
 
 | Key | Action | Sends |
 |---|---|---|
@@ -37,7 +77,7 @@ On macOS, Cozzle turns common line editing keys into control characters that the
 | `⌥→` | Forward one word | `Esc f` |
 | `⌥⌫` | Delete the previous word | `Ctrl+W` |
 
-On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combinations (`Ctrl+W`, `Ctrl+L` and so on) go straight to the shell. That is why Cozzle shortcuts outside macOS use `Ctrl+Shift` combinations.
+On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combinations (`Ctrl+W`, `Ctrl+L` and so on) go straight to the shell. That is why cozzle shortcuts outside macOS use `Ctrl+Shift` combinations.
 
 ## Terminal keys
 
@@ -55,7 +95,7 @@ On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combi
 
 `⌘0` goes to the 10th tab, so it does not reset the text size. A size changed with the keys applies only to that terminal. Set the saved default size in Settings.
 
-Clicking a web address (http, https) opens a menu: Open in Cozzle browser, Open in default browser, Copy address. ⌘-click opens it in the default browser right away. Dragging to select text over an address does not open the menu, and while a program uses the mouse (vim, tmux) a plain click goes to the program.
+Clicking a web address (http, https) opens a menu: Open in cozzle browser, Open in default browser, Copy address. ⌘-click opens it in the default browser right away. Dragging to select text over an address does not open the menu, and while a program uses the mouse (vim, tmux) a plain click goes to the program.
 
 Context menu: Copy (when text is selected), Paste, Select all, Clear screen, Copy working folder path, Show in Finder.
 
@@ -70,16 +110,52 @@ Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and
 | Behavior | Copy on select, confirm multi-line paste, confirm close while running, bell |
 | Shell | Shell and shell arguments, new tab folder, scrollback |
 
-## What Cozzle adds to its terminals
+## Use your Ghostty settings
 
-Only Cozzle terminals get:
+If you already set up Ghostty on your Mac, cozzle terminals can use its font and colors. Go to Settings → Terminal → **Use Ghostty settings** (Ghostty 설정 따르기). It is on by default when a Ghostty config file exists, and it is an all-projects setting.[^ghostty]
 
-- The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB`, `COZZLE_CLI` and `COZZLE_WORKSPACE` (the workspace root). See [Cozzle CLI](Cozzle-CLI).
+cozzle reads, in Ghostty's order, `config.ghostty` and `config` in `$XDG_CONFIG_HOME/ghostty/` (default `~/.config/ghostty/`) and then in `~/Library/Application Support/com.mitchellh.ghostty/`, plus files added with `config-file`. cozzle only reads these files. It never runs anything from them and ignores keys it does not use, such as `command` and `keybind`. Files outside your home folder and the Ghostty app are not read.
+
+| Ghostty key | cozzle row |
+|---|---|
+| `font-family` (first installed one; the rest are fallbacks), `font-size` | Font, size |
+| `adjust-cell-height` | Line height |
+| `theme` (also `light:A,dark:B`), `background`, `foreground`, `palette`, `cursor-color`, `selection-background`, `selection-foreground` | Color theme |
+| `cursor-style`, `cursor-style-blink` | Cursor shape, cursor blink |
+| `copy-on-select` | Copy on select |
+| `window-padding-x` (or `-y`), `window-padding-balance` | No row; used as the terminal padding |
+
+- A value you set in cozzle, for all projects or for this project, wins over Ghostty. Rows filled from Ghostty show a blue dot and **Ghostty**.
+- Themes are found in `~/.config/ghostty/themes/` and in the installed Ghostty app. `light:` and `dark:` follow the macOS appearance.
+- The row under the switch shows the file that was read. cozzle reads it again when the file changes, or when you click **Reload** (다시 읽기).
+- If the Ghostty font is not installed, cozzle uses the next installed Ghostty font or the default font, and shows the missing font name.
+- `font-thicken` and `background-opacity` are not used.
+
+## Terminals survive restarts
+
+cozzle runs terminal shells in a terminal host, a small background process (`cozzle-cli pty-host`). When cozzle restarts for an update or after a crash, the shells and the programs in them keep running, and cozzle reattaches each tab to its terminal. The screen comes back from the output the host kept, and full-screen programs redraw.[^host]
+
+- The host keeps the last 2 MB of each terminal's output in memory only. It never writes terminal output to disk.
+- When you quit cozzle normally, it closes all terminals and the host ends. The host also ends when its last terminal closes.
+- The host listens on a socket in a folder only you can open (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 0700) and accepts only connections that present the token in that folder (mode 0600). It uses no network. Both sides also check that the other end of the socket runs as you. If the folder is not private, or its path is too long for a socket, cozzle runs terminals inside the app instead.
+- If a terminal ended while cozzle was closed, cozzle opens a new shell in that tab with the last lines of the old screen and the restore steps from [Getting started → Updating cozzle](Getting-Started#updating-cozzle).
+- To run terminals inside the app instead, set `"persistentTerminals": false` in `~/.config/cozzle/settings.json`.
+
+## What cozzle adds to its terminals
+
+Only cozzle terminals get:
+
+- The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_TAB`, `COZZLE_CLI` and `COZZLE_WORKSPACE` (the workspace root). See [cozzle CLI](Cozzle-CLI).
 - When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
-When the shell starts, Cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
+When the shell starts, cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
 
 [^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
 [^term-find]: [src/term_find.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs)
 [^shortcuts]: [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+[^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
+[^ghostty]: [src/ghostty.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ghostty.rs)
+[^host]: [src/pty_host.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_host.rs)
+[^term-link]: [src/term_link.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_link.rs)
+[^term-scroll]: [src/term_scroll.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_scroll.rs)

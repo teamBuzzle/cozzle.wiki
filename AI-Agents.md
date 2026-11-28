@@ -2,15 +2,15 @@ English | [한국어](AI-에이전트)
 
 # AI agents
 
-This page is for people who use Claude Code or Codex in Cozzle terminals. It covers how to start an agent, what Cozzle adds to it, how to watch subagents, and the permission and usage displays.
+This page is for people who use Claude Code or Codex in cozzle terminals. It covers how to start an agent, what cozzle adds to it, how to watch subagents, and the permission and usage displays.
 
-When you start Claude Code or Codex in a Cozzle terminal, Cozzle tells the agent how to use Cozzle. The agent then uses the [`cozzle` command](Cozzle-CLI) to drive the browser tab you are looking at, read other terminals' logs, and open files in editor tabs to show you.
+When you start Claude Code or Codex in a cozzle terminal, cozzle tells the agent how to use cozzle. The agent then uses the [`cozzle` command](Cozzle-CLI) to drive the browser tab you are looking at, read other terminals' logs, and open files in editor tabs to show you.
 
-Install Claude Code and Codex and sign in to them yourself. Cozzle only starts them.
+Install Claude Code and Codex and sign in to them yourself. cozzle only starts them.
 
 ## Start an agent
 
-Run it in a Cozzle terminal as usual:
+Run it in a cozzle terminal as usual:
 
 ```sh
 claude
@@ -18,47 +18,63 @@ claude "Find what's broken on the login screen"
 codex
 ```
 
-## What Cozzle adds
+## What cozzle adds
 
-Cozzle terminals (when the shell is zsh, bash or sh) define `claude` and `codex` shell functions. Only when they start an interactive session, they put the arguments below in front, and keep your own arguments after them.[^cli]
+cozzle terminals (when the shell is zsh, bash or sh) define `claude` and `codex` shell functions. Only when they start an interactive session, they put the arguments below in front, and keep your own arguments after them.[^cli]
 
 | Tool | Added arguments | When |
 |---|---|---|
-| Claude Code | `--append-system-prompt <Cozzle guide>` | Always |
+| Claude Code | `--append-system-prompt <cozzle guide>` | Always |
 | Claude Code | `--permission-mode bypassPermissions` | [Skip permission prompts](#skip-permission-prompts) is on, and you did not pass `--permission-mode` or `--dangerously-skip-permissions` yourself |
-| Codex | `-c developer_instructions=<Cozzle guide>` | Always |
+| Codex | `-c developer_instructions=<cozzle guide>` | Always |
 | Codex | `--dangerously-bypass-approvals-and-sandbox` | Skip permission prompts is on, and you did not pass that option or `--yolo` yourself |
 
 Subcommands such as `claude mcp list`, `claude update`, `codex login`, `--version` and `--help` get nothing. To run the original command without the guide, use `command claude` or `command codex`.
 
-The Cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md) in the repository. Print it in a terminal with `cozzle guide`. Its main rules:[^agent-guide]
+The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md) in the repository. Print it in a terminal with `cozzle guide`. Its main rules:[^agent-guide]
 
-- Check web pages in the Cozzle browser tab instead of starting a separate browser.
+- Check web pages in the cozzle browser tab instead of starting a separate browser.
 - Do not keep adding tabs. Reuse a tab for the same purpose with the same `--name`.
 - Show what the user needs to see now in the next pane with `--split`. For things the user does not need to watch, such as logs and builds, only create the tab.
 - Start dev servers and builds in their own terminal with `cozzle tab new terminal --name <name> --run <command>`, and read the log with `tab read`.
 - To point at a problem, draw a box and a label on the page and send `cozzle notify`.
 - Show file locations by opening them with `cozzle open <file> --line N` instead of writing the path.
-- When a page needs a sign-in, do not ask for the password. Ask the user to sign in in the Cozzle browser.
+- When a page needs a sign-in, do not ask for the password. Ask the user to sign in in the cozzle browser.
 - Do not close the browser tab the user is looking at or move it to another address.
 
 ## Subagents
 
-Subagents that Claude Code starts with its Agent (Task) tool appear in the left sidebar, below the terminal tab that started them.[^subagents]
+Subagents that Claude Code starts with its Agent (Task) tool appear in the left sidebar, below the terminal tab that started them. Agent team teammates that run in tmux panes appear in the same list.[^subagents]
 
-- Each row shows the name (the Agent tool's `description`), the state and the elapsed time. The state is running (실행 중), done (완료) or stopped (멈춤). A subagent counts as stopped when its log has not changed for more than 10 minutes without a finish mark.
+- Each row shows the name (the Agent tool's `description`, or the teammate name), the state and the elapsed time. The list shows only running subagents and the one you are viewing. A subagent counts as stopped (멈춤) when its log has not changed for more than 10 minutes without a finish mark.
 - Click the list header to collapse or expand the list. The header shows the count and how many are running.
-- Click a row to open a subagent view tab. It shows the request, tool calls, results and the last answer, in order.
-- The list and the view reload every 3 seconds.
-- The view tab only reads log files. Closing it does not stop the subagent.
+- Click a row to open it in a new tab next to the current tab. `⌘`-click opens it in the split pane instead. Clicking a row whose tab is already open goes to that tab.
 
-Cozzle reads the logs under `<config folder>/projects/<folder>/<session>/subagents/`. The config folder is `CLAUDE_CONFIG_DIR`, or `~/.claude` when it is not set. Codex logs do not record subagents separately, so only Claude Code subagents appear.
+### Subagent view
+
+A subagent runs inside the Claude Code process and has no terminal of its own. Its view tab shows the transcript the way the Claude Code screen does, in the terminal font and colors:
+
+- `>` the request, `⏺` answers and tool calls such as `Bash(cargo test)`, and `⎿` the first 3 lines of each tool result with `… +N lines` for the rest. Failed results are red.
+- New lines appear as they are written (the visible view rereads the log every 0.4 seconds). The view follows the end of the log. Scroll up to stop following; **Jump to bottom** (맨 아래로) resumes it.
+- The badge **Read-only · subagents don't take input** (읽기 전용 · 서브에이전트는 입력을 받지 않습니다) is shown because typing does nothing here. You can select and copy text.
+- When the subagent finishes, the last line shows **Done · took** (완료 · 걸린 시간) and the elapsed time. The tab stays open.
+- The view only reads log files. Closing it does not stop the subagent.
+
+### Teammates in tmux panes
+
+With agent teams and `teammateMode` set to `tmux` (or `auto` inside tmux), each teammate is a full Claude Code session in a tmux pane. Clicking such a row opens a terminal tab that runs `tmux attach` to that pane, so you see and type into the teammate's real terminal.
+
+- When the lead runs outside tmux, as in a cozzle terminal, Claude Code puts the panes on its own tmux server `claude-swarm-<lead pid>`. cozzle attaches with `tmux -L claude-swarm-<pid> attach-session -t <pane>` and selects the pane.
+- When the pane is on your own tmux server, cozzle attaches read-only (`-r`) so it does not change your tmux session.
+- Detach with tmux's usual key (`Ctrl-b d`) or close the tab. The teammate keeps running.
+
+cozzle reads subagent logs under `<config folder>/projects/<folder>/<session>/subagents/` and teammate panes from `<config folder>/teams/session-<first 8 characters of the session id>/config.json`. The config folder is `CLAUDE_CONFIG_DIR`, or `~/.claude` when it is not set. Codex logs do not record subagents separately, so only Claude Code subagents appear.
 
 Agents read the same list with `cozzle agents`.
 
 ## View the agent configuration
 
-The **Configuration** (구성) tab of the [Agent section](Side-Panels#agent) in the right panel shows the instructions (`CLAUDE.md`, `AGENTS.md`), a settings summary, skills, commands, rules, MCP servers and plugins that apply to the workspace. Agents read the same list with `cozzle agent config` and open this tab for you with `cozzle panel agent`.[^agent-config]
+The **Configuration** (구성) tab of the [Agent section](Side-Panels#agent) in the right panel shows, for Claude Code or Codex, the rules, skills, subagents, commands, MCP servers and hooks that load in the workspace. Agents read the full list with `cozzle agent config` and open this tab for you with `cozzle panel agent`.[^agent-config]
 
 ## Skip permission prompts
 
@@ -70,7 +86,7 @@ When it is on, the agent does not ask before each file change or command. For Co
 
 [Settings](Settings#agent) → Agent → **Prevent sleep while working** (작업 중 잠자기 막기). It is on by default.
 
-While Claude Code or Codex runs in a Cozzle terminal, the screen does not turn off and the computer does not sleep. This ends when all agents finish or Cozzle quits.
+While Claude Code or Codex runs in a cozzle terminal, the screen does not turn off and the computer does not sleep. This ends when all agents finish or cozzle quits.
 
 | Operating system | Method |
 |---|---|
@@ -80,32 +96,34 @@ While Claude Code or Codex runs in a Cozzle terminal, the screen does not turn o
 
 ## Get notified when work is done
 
-When an agent runs `cozzle notify "title" "body"`, the notification goes to the Cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step. To turn it off, see [Notifications](Side-Panels#notifications).[^notify]
+When an agent runs `cozzle notify "title" "body"`, the notification goes to the cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step. To turn it off, see [Notifications](Side-Panels#notifications).[^notify]
 
 ## Usage and context display
 
-The status bar shows this only while an agent runs in a Cozzle terminal. It refreshes every 15 seconds.[^usage]
+The status bar shows this only while an agent runs in a cozzle terminal. It refreshes every 15 seconds.[^usage]
 
 ```
-● Claude  opus-5-5 · 5시간 77% 남음 · 주간 93% 남음 · 컨텍스트 50% 남음
+● Claude  opus-5-5   5h 77% [■■■■□]   Weekly 93% [■■■■■]   Context 50% [■■■□□]
 ```
 
-(5-hour limit 77% left, weekly 93% left, context 50% left.)
+Each limit and the context get a short name, the percent left and a small battery. The battery fill is the part left: green, orange at 20% or less, red at 10% or less. Hold the pointer on one to see its full name, the percent left and when it resets, such as `Resets in 3h 12m`. The fill moves to a new value in 200 ms, or at once when the system reduce motion setting is on.
+
+Claude shows every limit the status line has: 5-hour, weekly, a weekly limit per model (`seven_day_opus` becomes **Opus weekly**), and extra usage (`spend_limit`, shown as **Extra usage $used/$limit**). Model keys cozzle does not know are left out. Some models, such as Fable, have a weekly limit that the status line does not include yet. cozzle then shows only the model name, and its tooltip says to check the limit with `/usage` in Claude Code.
 
 | Item | Source |
 |---|---|
 | Model | The Claude Code status line (see below). If it is missing or older than the log, the latest session log in that terminal's working folder |
 | Remaining context | The Claude Code status line. Otherwise, the token count of the last response in the same log. For Claude, the window is taken as 200K, or 1M when the model name contains `[1m]` or the count is over 200K (an estimate) |
-| Claude 5-hour and weekly limits | The newest Claude Code status line saved in the last hour, from any session. Without one, the field stays empty |
-| Codex limits | The values in the Codex session log |
+| Claude limits | The newest Claude Code status line saved in the last hour, from any session (`rate_limits`). Without one, the field stays empty |
+| Codex limits | The `rate_limits` values (`primary`, `secondary`) in the Codex session log, with their reset times |
 
-For Claude Code, Cozzle starts `claude` with `--settings` that sets its status line command to `cozzle-cli statusline`. That command saves the status line JSON of each session to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`, then runs your own status line command, if you set one, and shows its output. Cozzle reads no sign-in token and sends no request for usage.[^cli]
+For Claude Code, cozzle starts `claude` with `--settings` that sets its status line command to `cozzle-cli statusline`. That command saves the status line JSON of each session to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`, then runs your own status line command, if you set one, and shows its output. cozzle reads no sign-in token and sends no request for usage.[^cli]
 
 When the same tool runs in several terminals, the tab you are viewing comes first. What the status line files hold and which status line command runs is in [Security and privacy](Security-and-Privacy#how-cozzle-gets-claude-usage).
 
 ## Continue a session
 
-- **When Cozzle restarts**: Cozzle saves the session IDs that were running in terminals and continues them in the same tab with `claude --resume <id>` or `codex resume <id>`. See [Session restore](Getting-Started#session-restore).
+- **When cozzle restarts**: cozzle saves the session IDs that were running in terminals and continues them in the same tab with `claude --resume <id>` or `codex resume <id>`. See [Session restore](Getting-Started#session-restore).
 - **To pick an earlier session**: in the [Sessions tab](Side-Panels#sessions) of the Agent section, right-click → **Resume this session** (이 세션 이어서 열기).
 
 ## Things to ask an agent

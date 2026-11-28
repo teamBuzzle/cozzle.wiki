@@ -25,7 +25,7 @@ Right-click a workspace name for **New terminal tab** (새 터미널 탭), **New
 | Browser | `⇧⌘B`, new tab menu | The operating system's web view. See [Browser](Browser) |
 | Git graph | `⇧⌘H`, new tab menu | Commit graph and details. See [Git graph](Git-Graph) |
 | Editor | Click a file in the Files panel, or `cozzle open` | Edits one file. See [File editor](File-Editor) |
-| Subagent view | Click a row in a tab's subagent list in the sidebar | Read-only progress of a subagent. See [AI agents](AI-Agents#subagents) |
+| Subagent view | Click a row in a tab's subagent list in the sidebar | Live, read-only transcript of a subagent in terminal style. A teammate in a tmux pane opens as a terminal tab attached to that pane. See [AI agents](AI-Agents#subagents) |
 
 To open a new tab, click **New tab** (새 탭) in the sidebar or **+** on the right of the tab bar, and choose a type. Editor and subagent view tabs are not in this menu.
 
@@ -69,7 +69,7 @@ Split the center into two panes to see two tabs of the same workspace at once.[^
 - Selecting another tab changes the tab in the active pane.
 - The split comes back with [session restore](Getting-Started#session-restore).
 
-Agents use `cozzle tab split <id>` or the `--split` option to show a result next to what you are looking at. See [Cozzle CLI](Cozzle-CLI#tabs).
+Agents use `cozzle tab split <id>` or the `--split` option to show a result next to what you are looking at. See [cozzle CLI](Cozzle-CLI#tabs).
 
 ## Sidebar width and visibility
 
@@ -84,7 +84,7 @@ The center always keeps at least 320 px.[^app] Widths and visibility are saved w
 
 ## Motion
 
-Menus, the command palette and tooltips slide in briefly, and the sidebars shrink and grow when they hide and show. When you switch tabs, the center content fades in briefly. If the operating system's "reduce motion" setting is on, Cozzle draws the end state at once without motion. Cozzle reads this setting again each time its window comes to the front.[^motion]
+Menus, the command palette and tooltips slide in briefly, and the sidebars shrink and grow when they hide and show. When you switch tabs, the center content fades in briefly. If the operating system's "reduce motion" setting is on, cozzle draws the end state at once without motion. cozzle reads this setting again each time its window comes to the front.[^motion]
 
 ## Shortcut hints and the command palette
 

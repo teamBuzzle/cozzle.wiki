@@ -10,8 +10,8 @@ Press `⇧⌘H` to open it. The tab shows the latest 1,000 commits of all branch
 
 | Column | Contents |
 |---|---|
-| Branch/Tag | Labels that point at the commit. Only the first label is shown, and the rest collapse into `+N` |
-| Graph | Lanes and commit dots. A commit dot shows the author's avatar or initials. Merge commits get a small dot |
+| Branch/Tag | Labels that point at the commit. Only the first label is shown, and the rest collapse into `+N`. Point at `+N` to unfold all labels of that row in place, over the graph; they fold again when the pointer leaves |
+| Graph | Lanes and commits. A commit shows the author's avatar in a ring of the lane color where the author changes: at the start of a lane, on a commit with a branch or tag, and when the author differs from the commit above in the same lane. Other commits and merge commits are small dots. The checked-out commit has an extra light ring |
 | Description | The commit subject |
 | Author, date, hash | The date is relative, such as "3일 전" (3 days ago). The hash shows the first 7 characters |
 
@@ -26,25 +26,50 @@ Click a commit row to open its details below. Click the same row again to close 
 - Full hash, author and email, date, all labels, whether it is a merge commit
 - The full commit message
 - Changed files, with lines added and removed for each (binary files show "바이너리"). A merge commit is compared with its first parent.
-- **Check out this commit** (이 커밋 체크아웃) and **Create branch** (브랜치 만들기) buttons
+- **Check out this commit** (이 커밋 체크아웃) and **Create branch** (브랜치 만들기) buttons. After **Compare with Working Tree**, the file list shows the changes since the commit instead
 
-## Check out and create branches
+## Toolbar
 
-| Target | Git command that runs |
-|---|---|
-| Local branch label | `git switch <branch>` |
-| Remote branch label | `git switch --track <remote/branch>` (creates a local branch of the same name that tracks it) |
-| Tag label | `git switch --detach <tag>` |
-| Commit | `git switch --detach <hash>` (detached HEAD) |
-| Create branch | `git branch <new name> <hash>` |
+The buttons right of the search box act on the repository the tab shows (with nested repositories, the one picked in the repository switcher).[^ops]
 
-- Right-click a label for **Check out** (체크아웃) and **Copy name** (이름 복사).
-- Right-click a commit row for **Copy commit hash**, **Copy short hash**, **Copy subject**, **Check out this commit (detached HEAD)**, **Create branch here…**, and Check out or Copy name for the branches on that row.
-- To create a branch, type the name in the details panel and press Enter. Names that start with `-` are refused.
-- When the command finishes, the graph reloads and the result (or the Git error) appears in one line to the right of the search box.
-- If Git refuses because of uncommitted changes in the working tree, its message appears as is.
+| Button | Git command that runs | Available when |
+|---|---|---|
+| **Fetch** (가져오기) | `git fetch --all --prune` | The repository has a remote |
+| **Pull** (당기기) `↓N` | `git pull --ff-only`, `--rebase` or `--no-rebase` | The branch has an upstream. The arrow next to it picks the mode; the default follows `pull.rebase` and `pull.ff` |
+| **Push** (올리기) `↑N` | `git push` | The branch is ahead of its upstream |
+| **Publish Branch** (브랜치 올리기) | `git push -u <remote> <branch>` | Shown instead of Push when the branch has no upstream |
+| **Branch** (브랜치) | `git switch -c <name>` | Always |
+| **Stash** (치워 두기) / **Pop** (꺼내기) | `git stash push` / `git stash pop` | Tracked files changed / a stash exists |
+| **Commit** (커밋) | Opens Source Control and puts the cursor in this repository's commit box | Always |
+| **Refresh** (새로 고침) | Reads the history and the status again | Always |
 
-The graph tab has no actions that cannot be undone, such as reset, force push or branch deletion. Run them in a terminal when you need them.
+`↑N` and `↓N` are the commits ahead of and behind the upstream. While a command runs, a progress line shows under the toolbar and the window stays usable. On success a notification appears; on failure the error shows in that line.
+
+Commands run as normal `git`, so your hooks and credential helpers apply. cozzle never shows a password prompt: if Git needs to sign in, the error says to run the command in a terminal tab.
+
+## Right-click menus
+
+Right-click a commit row for:
+
+- **Check out this commit (detached HEAD)**, **Create Branch Here…**, **Create Tag Here…**
+- **Cherry-Pick**, **Revert** (merge commits use the first parent)
+- **Reset Current Branch to Here** → **Soft**, **Mixed** or **Hard**
+- **Copy Commit Hash**, **Copy Short Hash**, **Copy Message**, **Open on GitHub** (only when `origin` is on github.com), **Compare with Working Tree** (the details panel lists the files changed since that commit)
+- Check out or copy the name of the branches and tags on that row
+
+Right-click a branch or tag label for **Check out**, **Merge into** the current branch, **Rebase** the current branch onto it, **Rename…**, **Push to** the remote, **Track** `<remote>/<branch>` (set upstream), **Force Push (With Lease)…**, **Pull** (current branch), **Copy name**, **Delete…** and **Delete on** the remote.
+
+Names for new branches, tags and renames are typed in a line under the toolbar and checked with `git check-ref-format`. Names that start with `-` are refused.
+
+## Confirm before losing work
+
+These actions show a line under the toolbar that says what will be lost, and run only when you press the red button:
+
+- Check out a commit (detached HEAD), and any checkout while tracked files have uncommitted changes
+- **Reset … Hard**: uncommitted changes and the commits after the target are lost from the branch
+- **Delete…** a branch: if it has commits that are not in `HEAD`, it is deleted with `git branch -D` and the line says so
+- **Delete on** the remote, and deleting a tag
+- **Force Push (With Lease)…**: runs `git push --force-with-lease`. Plain `--force` is never used
 
 ## Search
 
@@ -54,17 +79,19 @@ The search covers the start of the hash, the subject, the author name, the autho
 
 ## Avatars
 
-Cozzle downloads each commit author's avatar once, in the background, and shows it on the commit dot. If it cannot get one, it shows initials.
+cozzle downloads each commit author's avatar once, in the background. If it cannot get one, it shows the author's initials on a color that stays the same for that author.
 
 | Author email | Asks | What is sent |
 |---|---|---|
-| Regular email | Gravatar | The MD5 hash of the email address |
+| Regular email, repository `origin` on github.com | GitHub API, then Gravatar | The repository name and commit hashes to GitHub; the MD5 hash of the email address to Gravatar |
+| Regular email, other repositories | Gravatar | The MD5 hash of the email address |
 | `<id>+<login>@users.noreply.github.com` | GitHub | The GitHub user ID, already in the address |
 | `<login>@users.noreply.github.com` | GitHub | The GitHub login, already in the address |
 
-Cozzle never sends the email address itself.[^avatar] Downloaded images are kept in `~/.cache/cozzle/avatars` (or `$XDG_CACHE_HOME/cozzle/avatars`) and are not downloaded again. Cozzle also remembers a "no image" answer and does not ask again. To see the avatar of someone who added a photo later, see [FAQ](FAQ#avatar-does-not-update).
+cozzle never sends the email address itself, and sends no sign-in token.[^avatar] For a github.com repository, one request reads the latest 100 commits of the default branch; authors not found there are looked up by their latest commit, up to 10 per graph. Downloaded images are kept in `~/.cache/cozzle/avatars` (or `$XDG_CACHE_HOME/cozzle/avatars`) and are not downloaded again. A "no image" answer is remembered for a day; when the network or the GitHub request limit fails, cozzle asks again next time. To see a new photo right away, see [FAQ](FAQ#avatar-does-not-update).
 
 Agents read the same history with `cozzle git log --limit 20`.
 
 [^graph]: [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
 [^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+[^ops]: [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)

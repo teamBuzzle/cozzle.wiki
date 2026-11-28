@@ -2,7 +2,7 @@ English | [한국어](시작하기)
 
 # Getting started
 
-Follow this page to install Cozzle, open your first workspace, and start an agent in a terminal.
+Follow this page to install cozzle, open your first workspace, and start an agent in a terminal.
 
 ## 1. Install
 
@@ -12,29 +12,47 @@ If [Releases](https://github.com/teamBuzzle/cozzle/releases) is empty, the first
 
 The release app is a universal app for Apple silicon and Intel. It needs macOS 12 or later.[^release]
 
-1. Download `Cozzle-<version>-macos-universal.dmg` (or the `.zip`) from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
-2. Open the dmg and drag Cozzle to the Applications folder.
-3. The first time, open Cozzle from Finder with **right-click → Open**. The app is not notarized yet, so a normal open shows a warning. You can also run:
+1. Download `cozzle-<version>-macos-universal.dmg` (or the `.zip`) from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
+2. Open the dmg and drag cozzle to the Applications folder.
+3. The first time, open cozzle from Finder with **right-click → Open**. The app is not notarized yet, so a normal open shows a warning. You can also run:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/Cozzle.app
+xattr -dr com.apple.quarantine /Applications/cozzle.app
 ```
 
 To check the download, compare it with `SHA256SUMS.txt` from the same release:
 
 ```sh
-shasum -a 256 Cozzle-*-macos-universal.dmg
+shasum -a 256 cozzle-*-macos-universal.dmg
 ```
 
-The release app includes the `cozzle` command (`cozzle-cli`). There are no Windows or Linux releases yet, so build from source on those systems. [Releases and versioning](Releases-and-Versioning) explains how releases are made.
+The release app includes the `cozzle` command (`cozzle-cli`). [Releases and versioning](Releases-and-Versioning) explains how releases are made.
+
+### Download from Releases (Linux)
+
+Releases have `cozzle-<version>-linux-x86_64.tar.gz` and `cozzle-<version>-linux-aarch64.tar.gz`. They are built on Ubuntu 24.04, so they need glibc 2.39 or later, and the browser tab needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian and Ubuntu).[^release]
+
+The install script picks the file for your CPU, checks it against `SHA256SUMS.txt`, puts `cozzle` and `cozzle-cli` in `~/.local/bin`, and adds a menu entry in `~/.local/share/applications`:[^install]
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh
+```
+
+To update, run the command again. On Linux the update card shows **Download**, which opens the new `.tar.gz`; cozzle does not replace its own files.
+
+### Download from Releases (Windows)
+
+Download `cozzle-<version>-windows-x86_64.zip`, unzip it anywhere and run `cozzle.exe`. Keep `cozzle-cli.exe` next to it so the `cozzle` command works in cozzle terminals. The binaries are not code-signed, so SmartScreen may warn on first launch: choose **More info → Run anyway**.[^release]
+
+These builds are not tested regularly yet, and some features are macOS-only, for example filling saved browser logins.
 
 ### Build from source
 
 You need:
 
-- A Rust toolchain. Cozzle uses edition 2024, so you need Rust 1.85 or later.
+- A Rust toolchain. cozzle uses edition 2024, so you need Rust 1.85 or later.
 - `git`. The Git graph, Source Control, Search and the file list colors all call `git`.
-- `curl`. Cozzle uses it to download commit author avatars and Claude usage. The app works without it.
+- `curl`. cozzle uses it to download commit author avatars and Claude usage. The app works without it.
 
 ```sh
 git clone https://github.com/teamBuzzle/cozzle.git
@@ -47,7 +65,7 @@ The build creates two binaries in `target/release/`:[^readme]
 | File | Purpose |
 |---|---|
 | `cozzle` | The app |
-| `cozzle-cli` | The `cozzle` command used in Cozzle terminals. It must be in the **same folder** as the app binary |
+| `cozzle-cli` | The `cozzle` command used in cozzle terminals. It must be in the **same folder** as the app binary |
 
 During development, run the app with `cargo run -- <folder>`. `cargo run` rebuilds only the app, so run `cargo build` again after you change the `cozzle` command.
 
@@ -56,16 +74,16 @@ To build a macOS app bundle:
 ```sh
 cargo install cargo-bundle
 cargo bundle --release
-cp target/release/cozzle-cli target/release/bundle/osx/Cozzle.app/Contents/MacOS/
+cp target/release/cozzle-cli target/release/bundle/osx/cozzle.app/Contents/MacOS/
 ```
 
 Without the last line, the `cozzle` command does not work in that app's terminals.
 
-Browser tabs use the operating system's web view: WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. Cozzle is developed and used daily on macOS. Windows and Linux builds are not tested regularly yet. See [FAQ](FAQ#known-limitations) for platform differences.
+Browser tabs use the operating system's web view: WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. cozzle is developed and used daily on macOS. Windows and Linux builds are not tested regularly yet. See [FAQ](FAQ#known-limitations) for platform differences.
 
 ## 2. Run
 
-Open Cozzle from the Applications folder. If you built it yourself, pass folders as arguments:
+Open cozzle from the Applications folder. If you built it yourself, pass folders as arguments:
 
 ```sh
 # One folder
@@ -76,17 +94,17 @@ Open Cozzle from the Applications folder. If you built it yourself, pass folders
 ```
 
 - Arguments that do not exist or are not folders are skipped.
-- With no folder, Cozzle restores the [last session](#session-restore). If there is no last session, it opens the current folder.
+- With no folder, cozzle restores the [last session](#session-restore). If there is no last session, it opens the current folder.
 
 ## 3. Open your first workspace
 
 1. Click **New workspace** (새 워크스페이스) in the left sidebar, or press `⌘N` (`Ctrl+Shift+N` outside macOS).
-2. Choose a folder. Cozzle creates the workspace and opens a terminal tab in that folder.
+2. Choose a folder. cozzle creates the workspace and opens a terminal tab in that folder.
 3. Run `claude` or `codex` in the terminal. The agent starts with knowledge of the `cozzle` command. See [AI agents](AI-Agents).
 
 ## Session restore
 
-Cozzle saves its state to `~/.config/cozzle/session.json` every 10 seconds and when it quits. When you start it again with no folder, it restores:[^session]
+cozzle saves its state to `~/.config/cozzle/session.json` every 10 seconds and when it quits. When you start it again with no folder, it restores:[^session]
 
 - Workspaces and whether they are collapsed, plus the last workspace and tab you viewed
 - Tab types, custom names and order
@@ -95,12 +113,28 @@ Cozzle saves its state to `~/.config/cozzle/session.json` every 10 seconds and w
 - The file of each editor tab
 - The split view: the two tabs, the direction and the ratio
 - The width and visibility of both sidebars
-- Claude Code and Codex sessions that were running in terminals. Cozzle runs `claude --resume <id>` or `codex resume <id>` in the same tab.
+- Claude Code and Codex sessions that were running in terminals. cozzle runs `claude --resume <id>` or `codex resume <id>` in the same tab.
 
-Cozzle skips workspaces whose folder was deleted and editor tabs whose file was deleted. It does not restore terminal screen contents or shell history. To learn how browser sign-ins are kept, see [Browser](Browser#staying-signed-in).
+cozzle skips workspaces whose folder was deleted and editor tabs whose file was deleted. Terminals reattach to the terminal host when it still runs them; otherwise cozzle starts a new shell. Shell history is not restored. To learn how browser sign-ins are kept, see [Browser](Browser#staying-signed-in).
+
+## Updating cozzle
+
+When a new version is out, the update card shows **Update Now** (지금 업데이트). The update does not interrupt your work:[^update]
+
+1. Click **Update Now**. cozzle downloads the release, checks it against `SHA256SUMS.txt` and its signature, and replaces the app in place while you keep working.
+2. The card then shows **Update ready · Restart** (업데이트 준비됨 · 다시 시작). Click **Restart** (다시 시작) now, or **Apply on Quit** (끌 때 적용) to get the new version the next time you start cozzle.
+3. On restart, cozzle opens the new version where you were: everything in [Session restore](#session-restore), plus unsaved editor text, the editor cursor, the right panel and settings tab, and the last 1,000 lines of each terminal, shown dimmed above the new prompt.
+
+Terminals keep running through the restart. Shells, dev servers and Claude Code or Codex sessions stay alive in a terminal host, and the new version reattaches to them. See [Terminal → Terminals survive restarts](Terminal#terminals-survive-restarts).
+
+If you turned the terminal host off, cozzle lists the programs that will stop before it restarts. Checked commands, such as `npm run dev`, run again in the same tab, and Claude Code and Codex sessions resume.
+
+A source build (`target/…`) does not update itself. Its card offers **Open Installed App** (설치된 앱 열기) when cozzle is installed, or **Install** (설치하기), which runs the install script in a new terminal tab.
 
 Next: [Workspaces and tabs](Workspaces-and-Tabs)
 
 [^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
 [^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+[^install]: [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
 [^session]: [src/session.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session.rs)
+[^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)

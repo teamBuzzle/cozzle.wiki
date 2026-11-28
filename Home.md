@@ -1,20 +1,20 @@
 English | [한국어](홈)
 
-# Cozzle
+# cozzle
 
-Cozzle is the Buzzle team's agent development environment (ADE, Agentic Development Environment). It puts terminals, a browser, a Git graph and a file editor in one window. When you start Claude Code or Codex in a Cozzle terminal, the agent can drive the same screen through the `cozzle` command.
+cozzle is the Buzzle team's agent development environment (ADE, Agentic Development Environment). It puts terminals, a browser, a Git graph and a file editor in one window. When you start Claude Code or Codex in a cozzle terminal, the agent can drive the same screen through the `cozzle` command.
 
-- Cozzle is a native app built in Rust with [gpui](https://www.gpui.rs/). Everything runs locally.[^readme]
+- cozzle is a native app built in Rust with [gpui](https://www.gpui.rs/). Everything runs locally.[^readme]
 - The interface is currently in Korean. This wiki gives the Korean label next to the English name, for example **New workspace** (새 워크스페이스), so you can find it on screen.
 - The [README](https://github.com/teamBuzzle/cozzle#readme) has an overview in English, 한국어, 日本語, 简体中文, Español, Français, Deutsch and Português (Brasil).
 
 ## Install
 
-1. Download `Cozzle-<version>-macos-universal.dmg` from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
-2. Open the dmg and drag Cozzle to the Applications folder.
-3. The first time, open Cozzle from Finder with **right-click → Open**.
+1. Download `cozzle-<version>-macos-universal.dmg` from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
+2. Open the dmg and drag cozzle to the Applications folder.
+3. The first time, open cozzle from Finder with **right-click → Open**.
 
-If Releases is empty, the first release has not been published yet, so build from source. To build and run Cozzle for the first time, see [Getting started](Getting-Started).
+If Releases is empty, the first release has not been published yet, so build from source. To build and run cozzle for the first time, see [Getting started](Getting-Started).
 
 ## The window
 
@@ -23,8 +23,8 @@ If Releases is empty, the first release has not been published yet, so build fro
 | Left sidebar | Workspaces (folders), their tabs, and the subagents of each tab. **New tab** (새 탭) and **New workspace** (새 워크스페이스) buttons |
 | Center | The tab bar and the current tab. You can split it to show two tabs side by side |
 | Right panel | Four icon tabs: Files, Source Control, Search, Agent. The bell button opens notifications and the gear button opens settings |
-| Status bar | Model, remaining plan limits and remaining context of Claude Code or Codex running in a Cozzle terminal. On the right, the working folder of the current tab |
-| Menu bar (macOS) | Cozzle, File, Edit, View, Go, Window and Help menus[^menubar] |
+| Status bar | Model, remaining plan limits and remaining context of Claude Code or Codex running in a cozzle terminal. On the right, the working folder of the current tab |
+| Menu bar (macOS) | cozzle, File, Edit, View, Go, Window and Help menus[^menubar] |
 
 Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 
@@ -43,7 +43,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 
 **Agents**
 - [AI agents](AI-Agents): Claude Code and Codex integration, subagents, permissions
-- [Cozzle CLI](Cozzle-CLI): `cozzle` command reference
+- [cozzle CLI](Cozzle-CLI): `cozzle` command reference
 
 **Reference**
 - [Keyboard shortcuts](Keyboard-Shortcuts)
