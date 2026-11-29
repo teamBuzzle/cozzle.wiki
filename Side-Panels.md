@@ -7,7 +7,7 @@ The right panel works on the current workspace. Choose a section with the icon t
 | Section | Shortcut | Contents |
 |---|---|---|
 | Files (파일) | `⇧⌘E` | Folder tree with Git status |
-| Source Control (소스 제어) | `⇧⌘G` | Commit and push, changed files |
+| Source Control (소스 제어) | `⇧⌘G` | Commit, sync, stage and discard per repository |
 | Search (검색) | `⇧⌘F` | Text search in the workspace |
 | Agent (에이전트) | `⇧⌘S` | Claude Code and Codex configuration and session history |
 | Notifications (bell button, 알림) | `⇧⌘N` | Notification list |
@@ -42,6 +42,7 @@ Right-click a file or folder to change it without a terminal.[^app] On a file, *
 | **Open** (열기) | Files only. Opens the file in an editor tab that stays open. |
 | **Open to the Side** (옆 칸에 열기) | Files only, while the workspace is in [split view](Workspaces-and-Tabs#split-view). Opens the file in the other pane. |
 | **Open in Default App** (기본 앱으로 열기) | Files only. |
+| **Find in Folder…** (폴더에서 찾기…) | Opens [Search](#search) with **Files to include** set to that folder. |
 | **Open Terminal Here** (여기서 터미널 열기) | Opens a terminal tab in that folder. |
 | **Cut** (잘라내기), **Copy** (복사), **Paste** (붙여넣기) | Moves or copies the item into another folder. **Paste** shows only after **Cut** or **Copy**. A cut item is pasted once. |
 | **Duplicate** (복제) | Copies the item next to itself. |
@@ -73,24 +74,81 @@ cozzle reads the agent's session record, so your own edits usually do not appear
 
 ## Source Control
 
-1. Type a commit message in the message box.
-2. Click **Commit** (커밋) or press `⌘↩`, or press Enter in the box. cozzle **stages all changes** (`git add --all`) and then commits. Commit hooks run as usual.
-3. Click **Push** (올리기) or press `⌥⌘P` to run `git push`.
+Source Control shows one block per Git repository in the workspace. Blocks with changes come first. With several repositories, click a block header to fold or unfold it.[^scm]
 
-The result appears in a line below the buttons and in [Notifications](#notifications). The **Changes** (변경 사항) list is the output of `git status`. Each file is marked as added, deleted, renamed, new or modified. Right-click a file to open it with the default app or copy its path.
+To commit:
 
-You cannot pick files to commit. To commit only some changes, choose them with `git add` in a terminal and run `git commit`.
+1. Type a message in the message box. The box grows to eight lines. Enter starts a new line.
+2. Press `⌘↩` or click **Commit** (커밋). If nothing is staged, cozzle stages all changes (`git add --all`) first. Commit hooks run as usual.
+
+The arrow next to **Commit** opens more ways to commit:
+
+| Item | What it does |
+|---|---|
+| Commit | Commit only |
+| Commit & Push (커밋하고 올리기) | Commit, then push |
+| Commit & Sync (커밋하고 동기화) | Commit, then pull and push |
+| Amend Last Commit (마지막 커밋 고쳐 쓰기) | Asks first, then replaces the last commit with the staged changes. An empty message keeps the old message. |
+
+The toolbar under the header has:
+
+- The branch button. Click it to switch to another local branch or pick **New Branch…** (새 브랜치…), type a name and press Enter.
+- **Sync** (동기화) with the number of commits to pull (`↓`) and push (`↑`). It pulls and then pushes. A branch without an upstream is published to `origin` (or the first remote).
+- **Fetch** (가져오기), **Pull** (당기기) and **Push** (올리기, `⌥⌘P`). Pull uses the repository's `pull.rebase` and `pull.ff` settings.
+- **⋯** with **Stash** (치워 두기) and **Pop** (꺼내기).
+
+Files are grouped as **Merge Changes** (병합 충돌), **Staged Changes** (커밋할 변경) and **Changes** (변경). Click a group header to fold it. Point at a header for **Stage All**, **Unstage All** and **Discard All Changes**.
+
+Each file row shows the file name, its folder and a status letter (`M` `A` `U` `R` `D` `C`, the same as the file list). A file with staged and unstaged edits appears in both groups.
+
+- Click a row to show its changes below it. Click again to hide them. Long changes stop after 2000 lines.
+- Point at a row for **Open File**, **Discard Changes**, **Stage** or **Unstage**.
+- Right-click a row for the same items, **Open Changes**, **Add to .gitignore** (new files only), copy path and reveal.
+
+Discard asks first and cannot be undone. Tracked files go back to their staged content, and new files go to the Trash.
+
+The list refreshes every few seconds and right after each action. Errors appear below the commit button and in [Notifications](#notifications). When the workspace has no repository, **Initialize Repository** (저장소 만들기) runs `git init` in the workspace folder.
 
 ## Search
 
-Type in the search box and press Enter. cozzle searches with `git grep`.
+Press `⇧⌘F` and type. cozzle searches the workspace 0.3 seconds after you stop typing, or right away when you press Enter.[^search] A new search stops the one still running, and the screen does not wait for it.
 
-- The search ignores case and matches the text literally (not a regular expression).
-- It covers files that Git tracks and new files that are not ignored. Binary files are skipped.
-- It shows up to 500 matching lines.
-- Right-click a result for **Open with default app**, **Copy file:line** (파일:줄 복사), **Copy line** (줄 내용 복사) and **Copy path**.
+The buttons in the search box change how the text matches:
 
-Agents run the same search with `cozzle search <query>`.
+| Button | What it does |
+|---|---|
+| **Match Case** (대소문자 구분) | Upper and lower case must match. |
+| **Match Whole Word** (단어 단위로) | Matches only whole words. |
+| **Use Regular Expression** (정규식 사용) | Reads the text as a regular expression. An invalid expression shows its error below the box. |
+
+Which files it searches:
+
+- Files that Git tracks, and new files that `.gitignore` does not ignore. This also works in a folder that is not a Git repository, and in a workspace that holds several repositories. Binary files, files over 16 MB and the `.git` folder are skipped.
+- Click **Include/Exclude Files** (`…`) to show **Files to include** (포함할 파일) and **Files to exclude** (제외할 파일). Write globs separated by commas, for example `src/**/*.rs, !*.min.js`. A `!` in the include box excludes. A folder name such as `docs` covers the files inside it.
+- The eye button in **Files to exclude** is **Search Ignored Files** (무시된 파일도 찾기). It also searches files that `.gitignore` ignores.
+
+Results:
+
+- Results are grouped by file, with the file icon, name, folder and number of matches. Click a file row to collapse or expand it. The line above the list reads, for example, `12 results in 3 files`, with buttons to **Collapse All**/**Expand All** (모두 접기/펼치기) and **Clear Results** (결과 지우기).
+- Each row shows the line with the match highlighted and the line number. Click a row to open the file at that line with the match selected. A single click opens a preview tab; a double click opens a tab that stays.
+- `F4` and `⇧F4` open the next and the previous match. In the result list, `↑` and `↓` move the selection and Enter opens it. `F4` does nothing while a terminal has focus, so terminal programs still get it.
+- cozzle collects at most 20,000 matches and then shows `showing first 20000`.
+- Right-click a match for **Open in Default App**, **Copy File:Line** (파일:줄 복사), **Copy Line Text** (줄 내용 복사) and **Copy Path**. Right-click a file row for **Open** and **Copy Path**.
+
+### Replace
+
+1. Click the arrow left of the search box to show the **Replace** (바꾸기) box, and type the new text. Each result shows the old text struck through and the new text next to it.
+2. Replace:
+   - **Replace All** (모두 바꾸기) in the replace box asks first, for example `Replace 12 occurrences in 3 files?`.
+   - Point at a file row and click **Replace in File** (이 파일에서 바꾸기), or point at a match and click **Replace** (바꾸기). These do not ask.
+3. cozzle searches again after it replaces.
+
+- With **Use Regular Expression**, `$1` and `${name}` in the new text insert the captured groups.
+- Line endings (`\n` or `\r\n`) stay as they were. A match never spans two lines.
+- cozzle writes only files inside the workspace folder, and skips binary files and files that are not UTF-8 text.
+- A file that is open in an editor tab with unsaved changes is not changed. cozzle lists it in [Notifications](#notifications). Editor tabs without unsaved changes load the new text.
+
+Agents search with `cozzle search <query>`. It runs `git grep`, ignores case and matches the text literally.
 
 ## Agent
 
@@ -145,10 +203,29 @@ cozzle creates a notification when:
 Operating system notifications:
 - Every notification also appears as an operating system notification, even when you are viewing its tab.
 - To turn them off, go to [Settings](Settings) → Agent → **System notifications** (시스템 알림). They are on by default. Click **Test notification** (알림 테스트) next to it to check that operating system notifications appear.
-- When cozzle runs as a macOS app bundle, it uses Notification Center, and clicking a notification takes you to its tab. cozzle asks for notification permission the first time it starts.
-- When cozzle is not a bundle, or Notification Center refuses (for example, for an unsigned build), macOS uses `osascript`. Linux uses `notify-send` and Windows uses a PowerShell toast.
+- When cozzle runs as a macOS app bundle, it uses Notification Center. If Notification Center refuses the signature (for example, for an ad-hoc signed build), cozzle uses the older notification center. cozzle asks for notification permission the first time it starts.
+- When cozzle runs as a plain executable on macOS (not an app bundle), it shows no operating system notification. The notification stays in the list.
+- Linux uses `notify-send` and Windows uses a PowerShell toast. Clicking these does not move you inside cozzle.
 
-Notifications that arrive while you are not viewing this section add to the unread count on the bell button. cozzle keeps the latest 100. Click **Clear all** (모두 지우기) or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** (내용 복사) and **Delete this notification** (이 알림 지우기).
+### Clicking a notification
+
+Click a notification in the list, or in macOS Notification Center, to go to the screen it came from. cozzle switches to its workspace, selects the tab (and shows its pane when the view is split), focuses it and marks the notification as read.
+
+| Notification | Click goes to |
+|---|---|
+| A terminal program, an agent waiting for input, `cozzle notify` from a terminal tab | That tab |
+| A file changed on disk, a file failed to open or save | The editor tab of that file, or the file list of its workspace |
+| A commit or push result | The Git graph tab of that repository, or Source Control |
+| A Git graph action | That Git graph tab |
+| A terminal that exited abnormally, a file action that failed | That workspace |
+| Project settings that cozzle ignored or could not save | Settings |
+| A new version, an update that failed | The update card |
+
+- A row you can click shows a pointer and a hover color. Other rows, such as **Test notification**, have neither.
+- If the tab or workspace is closed, the row shows **Tab closed** (탭이 닫혔습니다) or **Already closed** (이미 닫혔습니다) and you cannot click it.
+- Tab numbers start again each time cozzle starts. An operating system notification left from an earlier run only brings cozzle to the front, unless it points to a file, a repository or a workspace.
+
+Notifications that arrive while you are not viewing this section put an unread dot on the bell button. cozzle keeps the latest 100. Click **Clear all** (모두 지우기) or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** (내용 복사) and **Delete this notification** (이 알림 지우기).
 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
 [^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
@@ -157,3 +234,5 @@ Notifications that arrive while you are not viewing this section add to the unre
 [^sessions]: [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs)
 [^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
 [^file-ops]: [src/file_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/file_ops.rs)
+[^scm]: [src/scm_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm_view.rs), [src/scm.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm.rs)
+[^search]: [src/search.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/search.rs)

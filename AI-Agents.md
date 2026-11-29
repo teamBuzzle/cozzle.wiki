@@ -46,7 +46,7 @@ The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBu
 
 Subagents that Claude Code starts with its Agent (Task) tool appear in the left sidebar, below the terminal tab that started them. Agent team teammates that run in tmux panes appear in the same list.[^subagents]
 
-- Each row shows the name (the Agent tool's `description`, or the teammate name), the state and the elapsed time. The list shows only running subagents and the one you are viewing. A subagent counts as stopped (멈춤) when its log has not changed for more than 10 minutes without a finish mark.
+- Each row shows the name (the Agent tool's `description`, or the teammate name), the state and the elapsed time. The list shows only running subagents and the one you are viewing. A subagent started by the tab's running Claude Code process counts as running until it is marked finished, even when its log is quiet for a long time, as with background subagents. A subagent that Claude Code has not written a log for yet (for example one running in its own worktree) still shows, from its description file. A subagent from an earlier process of a resumed session counts as stopped (멈춤) when its log has not changed for more than 10 minutes without a finish mark.
 - Click the list header to collapse or expand the list. The header shows the count and how many are running.
 - Click a row to open it in a new tab next to the current tab. `⌘`-click opens it in the split pane instead. Clicking a row whose tab is already open goes to that tab.
 
@@ -98,6 +98,20 @@ While Claude Code or Codex runs in a cozzle terminal, the screen does not turn o
 
 When an agent runs `cozzle notify "title" "body"`, the notification goes to the cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step. To turn it off, see [Notifications](Side-Panels#notifications).[^notify]
 
+## See agent status in the sidebar
+
+Each sidebar tab row where Claude Code or Codex runs shows the Git branch of that terminal's working folder, such as `main`. A worktree shows its own branch. A detached HEAD shows the first 7 characters of the commit. Point at it to see the full text in a tooltip.[^agent-state]
+
+For Claude Code, the row also shows what the agent is doing:
+
+| Badge | Meaning |
+|---|---|
+| **Working** (작업 중) with a pulsing dot | The agent is working. With reduce motion on, the dot stays still |
+| **Needs Input** (입력 대기) in the Claude color | The agent waits for you, for example for a permission. The tooltip shows what it asks. cozzle also sends a notification after 1.5 seconds, unless Claude Code already sent one |
+| **Done** (마침) with a check | The agent finished while you looked at another tab. It goes away when you open the tab |
+
+cozzle reads the state from `<config folder>/sessions/<pid>.json` when Claude Code writes it. Otherwise it uses hooks: the same `--settings` that sets the [status line](#usage-and-context-display) also adds a `cozzle-cli agent-hook` hook for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart` and `SessionEnd`. Claude Code runs these together with your own hooks. The hook prints nothing and always succeeds, so it never changes what Claude Code does. A stop with `Esc` sends no hook, so cozzle also checks whether the last turn in the session log is an interruption. The status is checked every 2 seconds.[^cli]
+
 ## Usage and context display
 
 The status bar shows this only while an agent runs in a cozzle terminal. It refreshes every 15 seconds.[^usage]
@@ -146,3 +160,4 @@ Open the place you just changed in an editor tab.
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
 [^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
 [^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+[^agent-state]: [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs), [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
