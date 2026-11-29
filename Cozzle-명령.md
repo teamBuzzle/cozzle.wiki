@@ -11,7 +11,11 @@ cozzle status     # 워크스페이스와 탭 전체
 
 ## cozzle 터미널 안에서만 동작하는 이유
 
-앱이 켜질 때 `127.0.0.1`의 빈 포트와 무작위 토큰(48자리 16진수)을 정하고, 그 둘을 **cozzle이 연 터미널의 환경 변수로만** 넘깁니다(`COZZLE_ADDR`, `COZZLE_TOKEN`). 토큰은 파일에 쓰지 않습니다. 그래서 다른 터미널 앱이나 다른 사용자는 cozzle을 조작할 수 없습니다.[^ipc]
+앱이 켜질 때 `127.0.0.1`의 빈 포트와 무작위 토큰(48자리 16진수)을 정하고, 그 둘을 **cozzle이 연 터미널의 환경 변수로만** 넘깁니다(`COZZLE_ADDR`, `COZZLE_TOKEN`). 다른 사용자는 cozzle을 조작할 수 없습니다.[^ipc]
+
+터미널은 cozzle을 다시 켜도(업데이트·충돌) 살아 있어서, 그 환경에는 옛 포트와 토큰이 남습니다. 그래서 cozzle은 켤 때마다 지금 주소·토큰·프로세스 번호·켠 시각을 터미널 호스트 폴더(`$XDG_RUNTIME_DIR/cozzle` 또는 `~/Library/Caches/cozzle/pty`, 권한 700)의 `app.json`(권한 600)에도 적고, 끝낼 때 지웁니다. 옛 주소가 답하지 않거나 토큰이 거절되면 `cozzle`은 이 파일을 읽어 지금 켜진 앱에 명령을 한 번 더 보냅니다. 폴더와 파일이 본인 것이고 본인만 열 수 있으며 링크가 아니고, 주소가 이 컴퓨터 안이고, 앱 프로세스가 살아 있을 때만 이 파일을 씁니다. Windows에서는 이 파일을 쓰지 않습니다.[^cli]
+
+이어지는 터미널에는 터미널 호스트 안의 번호인 `COZZLE_TERM`도 들어갑니다. 앱은 이 번호로 지금 그 터미널을 보이는 탭을 찾으므로, 다시 켠 뒤에도 `self`는 맞는 탭을 가리킵니다. 다시 켜기 전에 받은 탭 번호는 바뀌니 `cozzle tab list`로 다시 확인하세요.
 
 `cozzle` 명령도 cozzle 터미널의 `PATH`에만 들어갑니다(`~/.cache/cozzle/bin-<프로세스 번호>/`, 권한 700). cozzle 밖에서 실행하면 이렇게 나옵니다.
 
@@ -58,7 +62,7 @@ cozzle tab rename <id> <이름>           # 이름을 비우면 원래 이름으
 `tab new`:
 - 종류를 빼면 터미널입니다. `shell`, `git`, `터미널`, `브라우저`, `그래프`도 받습니다.
 - `--cwd`를 빼면 워크스페이스 폴더에서 엽니다.
-- 탭만 만들고 사용자가 보는 화면은 바꾸지 않습니다. 보지 않는 탭도 바로 돌기 시작합니다.
+- 탭만 만들고 사용자가 보는 화면과 키 입력 자리는 바꾸지 않습니다. 보지 않는 탭도 바로 돌기 시작합니다.
 - `--name`을 주면 같은 이름·종류의 탭을 다시 씁니다. 터미널은 셸이 놀고 있을 때만 다시 쓰고, `--run`은 그 탭에서 돕니다.
 - `--new`는 같은 이름이 있어도 새로 만듭니다.
 - `--split`은 그 탭을 지금 화면 옆 칸에 보입니다. `--focus`는 그 탭으로 옮겨 갑니다.
@@ -93,7 +97,7 @@ cozzle workspace close <번호>    # 마지막 하나는 닫지 않습니다
 
 ```
 cozzle browser open <url> [--split] [--new] [--name 이름] [--focus]   # goto도 같음. 로드 완료까지 기다림
-cozzle browser info                     # tab, url, title, device
+cozzle browser info                     # tab, url(아직 여는 중이 아닌 보이는 페이지), title, device
 cozzle browser snapshot [--limit 300]   # 클릭·입력 가능한 요소와 ref(e1, e2…)
 cozzle browser click <ref|css>
 cozzle browser fill <ref|css> <text>    # input·textarea·select·contenteditable
@@ -102,13 +106,14 @@ cozzle browser scroll [up|down|top|bottom|ref]  # 기본 down
 cozzle browser wait <css|text:글자>
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
-cozzle browser back | forward | reload
+cozzle browser back | forward | reload  # open처럼 기다림
 cozzle browser device <fit|mobile|tablet|pc|tv>
 cozzle browser extensions               # 설치한 확장·사용자 스크립트 목록
 ```
 
 - `open`은 대상 탭을 다시 씁니다. `--new`면 새 탭에 엽니다. `--split`은 옆 칸에 보입니다.
 - 페이지를 기다리는 명령은 `--timeout <ms>`(기본 15000)를 받습니다.
+- `open`·`back`·`forward`·`reload`는 페이지를 다 열면 `tab`·`ok`·`url`·`title`을 답하고, 시간이 지나면 `ok: false`로 답합니다. 열기가 취소되거나(같은 탭에 뒤이은 `open` 등) 실패하거나, 페이지가 그대로면(204 응답, 내려받기, 떠나기를 막는 페이지) 까닭을 적고 실패합니다(종료 코드 1). `back`·`forward`는 방문 기록에 갈 페이지가 없으면 실패합니다.
 - 작업 순서: `open` → `snapshot` → ref로 `click`·`fill` → 다시 `snapshot`이나 `text`로 확인.
 - ref는 페이지가 바뀌면 다시 `snapshot`으로 받습니다.
 - `about:` 페이지처럼 cozzle 런타임이 없는 페이지에서는 페이지 명령이 실패합니다.
@@ -154,7 +159,7 @@ cozzle browser draw clear
   공통: --color '#FF2D55'   좌표는 문서 기준 CSS 픽셀
 ```
 
-그림은 클릭을 막지 않고 스크롤을 따라갑니다. 좌표를 짐작하기보다 `snapshot`의 ref로 `box`·`highlight`를 쓰는 편이 정확합니다.
+그림은 클릭을 막지 않고 스크롤을 따라갑니다. `box`·`highlight`는 안쪽 스크롤 상자·같은 origin iframe·고정 요소 안에서도, 확대나 기기 크기를 바꿔도 요소를 따라 붙습니다. 좌표를 짐작하기보다 `snapshot`의 ref로 `box`·`highlight`를 쓰는 편이 정확합니다.
 
 ### 개발자 도구
 

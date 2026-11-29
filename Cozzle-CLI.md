@@ -11,7 +11,11 @@ cozzle status     # all workspaces and tabs
 
 ## Why only cozzle terminals
 
-When the app starts, it picks a free port on `127.0.0.1` and a random token (48 hexadecimal characters). It passes both **only to terminals that cozzle opens**, through environment variables (`COZZLE_ADDR`, `COZZLE_TOKEN`). The token is never written to a file, so other terminal apps and other users cannot control cozzle.[^ipc]
+When the app starts, it picks a free port on `127.0.0.1` and a random token (48 hexadecimal characters). It passes both **only to terminals that cozzle opens**, through environment variables (`COZZLE_ADDR`, `COZZLE_TOKEN`). Other users cannot control cozzle.[^ipc]
+
+Terminals stay alive when cozzle restarts (after an update or a crash), so their environment still holds the old port and token. cozzle therefore also writes the current address, token, process ID and start time to `app.json` in the terminal host folder (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 700; the file is mode 600) each time it starts, and deletes the file when it quits. When the old address does not answer or the token is refused, `cozzle` reads that file and sends the command once more to the running app. It uses the file only if the folder and file belong to you, only you can open them, neither is a link, the address is on this computer, and the app process is alive. On Windows, the file is not written.[^cli]
+
+Each persistent terminal also gets `COZZLE_TERM`, its number in the terminal host. The app maps that number to the tab that shows the terminal now, so `self` still means the right tab after a restart. Tab IDs printed before a restart change; run `cozzle tab list` again.
 
 The `cozzle` command is also only on the `PATH` of cozzle terminals (`~/.cache/cozzle/bin-<process id>/`, mode 700). Outside cozzle, it prints:
 
@@ -60,7 +64,7 @@ cozzle tab rename <id> <name>          # an empty name restores the default
 `tab new`:
 - Without a type, it opens a terminal. It also accepts `shell`, `git`, `터미널`, `브라우저` and `그래프`.
 - Without `--cwd`, it opens in the workspace folder.
-- It only creates the tab and does not change what the user sees. A tab you do not view still starts running at once.
+- It only creates the tab and does not change what the user sees or where they type. A tab you do not view still starts running at once.
 - With `--name`, it reuses a tab of the same name and type. A terminal is reused only when its shell is idle, and `--run` runs in that tab.
 - `--new` creates a new tab even if one with the same name exists.
 - `--split` shows the tab in the pane next to the current one. `--focus` switches to the tab.
@@ -95,7 +99,7 @@ If there is no target, only `open` creates a new tab (with the `--name` name, if
 
 ```
 cozzle browser open <url> [--split] [--new] [--name name] [--focus]   # same as goto; waits for the load
-cozzle browser info                     # tab, url, title, device
+cozzle browser info                     # tab, url (the page shown, not one still loading), title, device
 cozzle browser snapshot [--limit 300]   # clickable and editable elements with refs (e1, e2...)
 cozzle browser click <ref|css>
 cozzle browser fill <ref|css> <text>    # input, textarea, select, contenteditable
@@ -104,13 +108,14 @@ cozzle browser scroll [up|down|top|bottom|ref]  # down by default
 cozzle browser wait <css|text:words>
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
-cozzle browser back | forward | reload
+cozzle browser back | forward | reload  # wait like open
 cozzle browser device <fit|mobile|tablet|pc|tv>
 cozzle browser extensions               # installed extensions and user scripts
 ```
 
 - `open` reuses the target tab. With `--new`, it opens a new tab. `--split` shows it in the next pane.
 - Commands that wait for the page take `--timeout <ms>` (15000 by default).
+- `open`, `back`, `forward` and `reload` answer `tab`, `ok`, `url` and `title` when the page has loaded, or with `ok: false` after the timeout. They fail with the reason (exit code 1) when the load is cancelled, for example by a later `open` on the same tab, when it fails, or when the page stays the same (a 204 answer, a download, or a page that blocks leaving). `back` and `forward` fail when there is no page in the history.
 - Typical order: `open` → `snapshot` → `click` or `fill` with a ref → `snapshot` or `text` again to check.
 - After the page changes, get new refs with `snapshot`.
 - Page commands fail on pages without the cozzle runtime, such as `about:` pages.
@@ -156,7 +161,7 @@ cozzle browser draw clear
   Common: --color '#FF2D55'   Coordinates are CSS pixels relative to the document
 ```
 
-Drawings do not block clicks and follow scrolling. `box` and `highlight` with a ref from `snapshot` are more accurate than guessed coordinates.
+Drawings do not block clicks and follow scrolling. `box` and `highlight` stay on their element as it moves, also inside scrolling boxes, same-origin iframes and fixed elements, and with page zoom or a device size. With a ref from `snapshot` are more accurate than guessed coordinates.
 
 ### Developer tools
 

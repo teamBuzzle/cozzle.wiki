@@ -11,9 +11,9 @@ A workspace is one folder. Tabs belong to a workspace, and a new tab starts in t
 | Open | Click **New workspace** (새 워크스페이스) in the sidebar or press `⌘N`, then choose a folder |
 | Switch | Click one of its tabs, or press `⌥1`…`⌥0` (1st to 10th) |
 | Collapse or expand | Click the workspace name in the sidebar, or press `⌥⌘[` (current workspace) |
-| Close | Point at the workspace name and click its ×, right-click → **Close workspace** (워크스페이스 닫기), or press `⇧⌘W` |
+| Close | Click the × next to the workspace name (always shown for the current workspace, on hover for the others), right-click → **Close workspace** (워크스페이스 닫기), or press `⇧⌘W` |
 
-You cannot close the last workspace. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.[^app]
+You cannot close the last workspace; its × is dimmed and its tooltip says so. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.[^app]
 
 Right-click a workspace name for **New terminal tab** (새 터미널 탭), **New browser tab** (새 브라우저 탭), **New Git graph tab** (새 Git 그래프 탭), **Copy path** (경로 복사) and **Show in Finder** (Finder에서 보기; Explorer on Windows, the file manager on Linux).
 
@@ -48,6 +48,14 @@ Tab icons follow the content. A browser tab shows the page favicon. A terminal t
 - An editor tab with unsaved changes has `●` before its name.
 - Editor tabs cannot be duplicated, because editing the same file in two tabs would overwrite one set of changes.
 
+When the tab bar gets crowded, tabs share its width evenly and shrink:
+
+1. Narrower tabs cut their name short with `…`.
+2. Below about 72 px, a tab shows only its icon. The × appears in place of the icon on the tab you are viewing and on the tab under the pointer.
+3. When even icon-only tabs (36 px) do not fit, the tab bar scrolls sideways. Scroll with the mouse wheel or the trackpad. Switching tabs scrolls the tab you switch to into view. No tab is hidden or overlapped.
+
+Dragging to reorder and the **+** button work the same in every case.[^app]
+
 The tab context menu has:
 
 - Rename, Duplicate
@@ -63,7 +71,7 @@ Split the center into two panes to see two tabs of the same workspace at once.[^
 
 1. Right-click the tab that you want in the second pane.
 2. Click **Split right** (오른쪽에 나눠 보기) or **Split down** (아래에 나눠 보기).
-3. Drag the border between the panes, either way, to change the ratio. Each pane keeps at least 15%.
+3. Drag the border between the panes, either way, to change the ratio. Each pane keeps at least 15%. The pointer becomes a resize cursor and the border turns blue on the handle. Double-click the border to go back to half and half.
 
 `⌘\` (`Ctrl+Shift+\` outside macOS) turns the split on and off. When it turns on, it shows the next tab (or the previous one, if there is no next tab) in the right pane.
 
