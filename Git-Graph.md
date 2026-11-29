@@ -16,7 +16,7 @@ Press `⇧⌘H` to open it. The tab shows the latest 1,000 commits of all branch
 | Author, date, hash | The date is relative, such as "3일 전" (3 days ago). The hash shows the first 7 characters |
 
 - Labels take the color of their lane. Icons distinguish local branches, remote branches and tags.
-- A local and a remote branch with the same name on the same commit share one label. Refs such as `origin/HEAD` and stash are hidden.
+- A local and a remote branch with the same name on the same commit share one label. Refs such as `origin/HEAD` are hidden. Each stash entry (`stash@{n}`) shows as a label with a box icon on the commit it was made on, instead of its own row.
 - With more than 8 lanes, the graph is cut so that the text does not shift.
 
 ## Details panel
@@ -59,7 +59,7 @@ Commands run as normal `git`, so your hooks and credential helpers apply. cozzle
 
 ## Right-click menus
 
-Menus are split into groups by lines. An item that the current state does not allow stays in the menu, dimmed (for example **Pull** without an upstream, or **Merge** and **Reset** while `HEAD` is detached). Use `↑`/`↓` to move, `Enter` to run and `Esc` to close.
+Menus are split into groups by lines. An item that the current state does not allow stays in the menu, dimmed, and pointing at it shows why (for example **Pull** shows "No upstream", **Merge** and **Reset** show "HEAD is detached"). Use `↑`/`↓` to move, `Enter` to run and `Esc` to close.
 
 Commit row:
 
@@ -67,6 +67,7 @@ Commit row:
 |---|---|
 | Check out and create | **Check Out This Commit (Detached HEAD)**, **Create Branch Here…**, **Create Tag Here…** (lightweight), **Create Annotated Tag Here…** (the tag message is the tag name, so no editor opens) |
 | Change the current branch | **Cherry-Pick**, **Revert** (merge commits use the first parent), **Merge `<branch>` into** the current branch (when the row is the tip of a branch that is not checked out), **Rebase** the current branch onto this commit, **Reset Current Branch to Here ▸** → **Soft**, **Mixed** or **Hard** (Hard asks first) |
+| Rewrite the current branch | **Edit Message…**, **Squash into Parent…**, **Drop Commit…** (see [Squash, drop and edit message](#squash-drop-and-edit-message)) |
 | Compare | **Compare with Working Tree**, **Select for Compare**, then on another row **Compare with `<hash>`**. The details panel lists the files that differ |
 | Copy and open | **Copy Commit Hash**, **Copy Short Hash**, **Copy Message**, **Copy Author** (`Name <email>`), **Open on GitHub** (`origin` on github.com only; opens `…/commit/<hash>` in a cozzle browser tab) |
 | Labels on the row | Check out or copy the name of each branch and tag on that row |
@@ -90,7 +91,29 @@ Label (only the items that fit the label kind are shown):
 | **Delete…** | ✓ (dimmed for the current branch) | | ✓ | `git branch -d`/`-D`, `git tag -d` |
 | **Delete on** the remote… | when on the remote | ✓ | ✓ | `git push <remote> --delete` |
 
-Not in the menus: squash and drop (they need an editor for the rebase todo list), patch files and stash entries (stashes are not drawn in the graph; use **Stash** and **Pop** on the toolbar).
+Stash label:
+
+| Item | Git command |
+|---|---|
+| **Apply Stash** | `git stash apply stash@{n}` |
+| **Pop Stash** | `git stash pop stash@{n}` |
+| **Show Changes** | Lists the stashed files in the details panel (`git diff <base> stash@{n}`) |
+| **Create Branch from Stash…** | `git stash branch <name> stash@{n}` |
+| **Copy Message** | |
+| **Drop Stash…** (asks first) | `git stash drop stash@{n}` |
+
+The toolbar **Stash** and **Pop** stay as they are. Patch files are not offered.
+
+### Squash, drop and edit message
+
+These rewrite commits on the current branch with `git rebase -i`, without opening an editor: cozzle sets `cozzle-cli` as the sequence editor and the message editor, and it changes only the one line for that commit. Hooks run as usual.
+
+- **Edit Message…** and **Squash into Parent…** open a message box under the toolbar. For a squash it starts with the parent's message, a blank line and this commit's message. `⌘↩` or the button runs it.
+- **Drop Commit…** asks first.
+- They are dimmed, with the reason, while `HEAD` is detached, for a commit that is not on the current branch, for a merge commit, for squashing the first commit, and while a rebase is stopped. Merge commits between the commit and `HEAD` are refused when you pick the item.
+- Uncommitted changes are put aside and restored (`--autostash`).
+- If the commit is already on a remote branch, the confirm line or the message box says that you will need to force push.
+- If a later commit conflicts, the rebase stops and a line under the toolbar offers **Continue** (`git rebase --continue`, after you resolve and stage the conflicts) and **Abort** (`git rebase --abort`).
 
 Names for new branches, tags and renames are typed in a line under the toolbar and checked with `git check-ref-format`. Names that start with `-` are refused.
 
@@ -103,6 +126,39 @@ These actions show a line under the toolbar that says what will be lost, and run
 - **Delete…** a branch: if it has commits that are not in `HEAD`, it is deleted with `git branch -D` and the line says so
 - **Delete on** the remote, and deleting a tag
 - **Force Push (With Lease)…**: runs `git push --force-with-lease`. Plain `--force` is never used
+- **Drop Commit…**, and **Drop Stash…**
+
+## Conflicts
+
+When a merge, rebase, cherry-pick, revert or **Pop** stops with conflicts, a bar under the toolbar shows the operation, the rebase step (`Step 2/5`), the number of conflicted files, and what cozzle already resolved.[^conflicts] Its buttons are **Continue**, **Skip** (rebase, cherry-pick, revert) and **Abort**, which asks once more because resolutions so far are lost. It also shows conflicts left by Git commands you ran in a terminal.
+
+Each conflicted file has a row:
+
+| Button | What it does |
+|---|---|
+| **Open** | Opens the file in an editor tab |
+| **Resolve** | Shows each conflict with its **Current**, **Base** and **Incoming** text |
+| **Accept Current**, **Accept Incoming**, **Accept Both** | Replaces every conflict in the file. Lines Git already merged stay |
+| **Accept Incoming and Regenerate** | Lock files only (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`): takes the incoming file and shows the command to run, such as `pnpm install`. cozzle does not run it |
+| **Undo Automatic Resolution** | Writes the conflicted file again (`git checkout --conflict=zdiff3`) |
+| **Mark Resolved** | `git add`. Refused while conflict markers remain |
+| **Keep File**, **Delete File** | When one side deleted the file. Delete moves it to the Trash |
+
+**Resolve** replaces the graph with the file's conflicts. Each one has **Accept Current**, **Accept Incoming**, **Accept Both**, **Both, Incoming First** and **Edit Manually**, which opens the editor at that line. File writes keep the line endings and replace the file in one step. When no markers are left, **Mark Resolved** appears. In a rebase, **Current** is the branch you rebase onto and **Incoming** is your commit being replayed.
+
+An editor tab with conflict markers shows a bar with **Resolve in Git Graph**.
+
+### Fewer conflicts without AI
+
+Merges, rebases, cherry-picks, reverts, pulls and **Pop** started from the graph add these settings for that command only (`-c`); your Git config does not change:
+
+- `merge.conflictStyle=zdiff3`: markers include the common ancestor, and lines both sides share move outside the markers.
+- `rerere.enabled=true` and `rerere.autoUpdate=true`: a conflict you resolved once is resolved and staged the same way next time. The bar says how many files were resolved from a previous resolution.
+- `-X diff-algorithm=histogram` (the `ort` default, set explicitly).
+
+When Git stops, cozzle resolves a conflict by itself only when the answer is certain: both sides made the same change, one side equals the base, one side changed only trailing spaces or line endings, or the two sides changed different lines. Lines both sides inserted at the same place are left alone, even in a different order. The bar and the file row show how many were resolved.
+
+If [`mergiraf`](https://mergiraf.org) is on your `PATH`, **Resolve** offers **Try Syntax-Aware Merge**. It shows the result first and applies it only if no conflicts remain. cozzle does not include it.
 
 ## Search
 
@@ -128,3 +184,4 @@ Agents read the same history with `cozzle git log --limit 20`.
 [^graph]: [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
 [^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
 [^ops]: [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)
+[^conflicts]: [src/conflicts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflicts.rs), [src/conflict_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflict_view.rs)
