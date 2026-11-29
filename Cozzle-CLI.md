@@ -86,8 +86,8 @@ cozzle workspace close <number>    # the last one is never closed
 
 cozzle picks the target tab in this order:[^commands]
 
-1. The tab given with `--tab <id>`
-2. The browser tab named with `--name <name>` in this workspace
+1. The tab given with `--tab <id>` (only that tab; if it is not a browser tab, the command fails)
+2. The browser tab named with `--name <name>` in this workspace (the name you gave it, not the page title)
 3. The browser tab you are viewing in this workspace
 4. The last browser tab in this workspace
 
@@ -115,6 +115,34 @@ cozzle browser extensions               # installed extensions and user scripts
 - After the page changes, get new refs with `snapshot`.
 - Page commands fail on pages without the cozzle runtime, such as `about:` pages.
 - `extensions` only lists items: `supported`, and for extensions `id`, `name`, `version`, `enabled` and `action`, and for user scripts `file`, `name`, `match` and `enabled`. The user installs them in Settings.[^extensions]
+
+### Page tools (WebMCP)
+
+```
+cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin
+cozzle browser call <tool> [json-object]   # runs the tool; returns content (or value)
+```
+
+- Only https and localhost pages have tools. `tools` lists tools of the tab's origin, including same-origin frames (`frame` is the frame number from `snapshot`), up to 100.
+- `call` checks the input against `inputSchema` (`type`, `required`, `enum`, `properties`, `items`, `additionalProperties: false`) before it runs the tool. Input is one JSON object, 64 KB at most; without input the tool gets `{}`.
+- The result is the tool's `content` array, or its value as `value`. Results over 64 KB are cut and get `truncated: true`. A thrown error exits with code 1.
+- `call` waits for `--timeout` (15000 ms by default) and then cancels the tool. While the tool waits for the user (`requestUserInteraction`), cozzle notifies the user and waits up to 10 minutes.
+- Every result has `untrusted`: names, descriptions and results come from the website.
+- After cozzle fills a saved login on the page, `tools` and `call` are blocked until the page navigates.[^commands]
+
+### Saved logins
+
+```
+cozzle browser logins                   # site and username only, matchesTab
+cozzle browser login [--account name] [--submit]   # fill from the Keychain
+cozzle browser otp [--submit]           # generate and fill the two-factor code
+printf '%s' "$PASSWORD" | cozzle browser login save --site <origin> --username <name> --password-stdin [--totp-secret-stdin]
+```
+
+- `login --submit` signs in with one call. It waits for the page to load, and on forms that ask for the username first it fills the username, goes to the next screen, waits for the password field on the same site, fills it and submits. `result` is `submitted` or `needs-2fa` (then run `otp --submit`); without `--submit` it is `filled` or `username-only`.
+- `login` and `otp` never return the password or code. They refuse pages where an agent ran `eval`; reload the page and call `login` before any `eval` or `html`.
+- `login save` stores a login the user gave the agent. The password comes only from standard input; `--password` and other secrets in arguments are refused, because other programs can see arguments. With `--totp-secret-stdin`, the second line is the two-factor secret. The site is stored as its origin, as in Settings.
+- `login save` only creates new entries. A site and username that already exist are refused, and agents cannot edit, delete or read saved logins. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** (에이전트가 로그인 정보를 쓸 때 묻기) on, the save waits for your approval in the browser tab.[^logins]
 
 ### Draw on the page
 
@@ -207,4 +235,5 @@ cozzle notify "Please check" "The pay button is cut off on mobile"
 [^commands]: [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
 [^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)

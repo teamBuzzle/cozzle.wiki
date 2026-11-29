@@ -54,6 +54,15 @@ All browser tabs share cookies, localStorage and IndexedDB, and the data survive
 
 Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
 
+### Saved logins
+
+Settings → Browser → **Logins** (로그인 정보) keeps a username and password per site. The password stays in the macOS Keychain.[^logins]
+
+- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
+- When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. The agent can only add new logins. It cannot change, delete or read existing ones; do that yourself in Settings.
+- Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
+- With **Ask before agents use saved logins** (에이전트가 로그인 정보를 쓸 때 묻기) on, cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits.
+
 ### Passkeys
 
 Passkeys (WebAuthn) work in signed release builds on macOS 13.3 or later: passkeys in iCloud Keychain and other password managers, a passkey on your phone (scan the QR code) and USB security keys. macOS gives this to an app only when Apple has granted it the web browser passkey entitlement, and a build you compile yourself does not have it. In such a build, a site's passkey request fails at once, and a bar under the address bar says passkeys need the signed release, with **Open in external browser** (외부 브라우저로 열기).
@@ -89,6 +98,22 @@ Agents can only list them, with `cozzle browser extensions`. If a page looks dif
 - Web inspector: open it with `cozzle browser devtools`.
 - Agents inspect the page with `cozzle browser console` (console output and JS errors, latest 500), `network` (fetch and XHR, latest 300), `storage`, `cookies`, `perf` and `eval`. See [cozzle CLI](Cozzle-CLI#developer-tools).
 
+## Page tools (WebMCP)
+
+Some websites offer tools for AI agents with WebMCP, a draft standard of the W3C Web Machine Learning Community Group. cozzle gives every https and localhost page `document.modelContext` (the 2026-11-24 draft), so these sites can register tools in cozzle tabs. Agents then use the tools instead of clicking through the page:[^webmcp]
+
+```sh
+cozzle browser tools                                   # tools of the current page
+cozzle browser call search_flights '{"from":"ICN","to":"NRT"}'
+```
+
+- The tool runs in the page, as if the site's own button ran it. cozzle checks the input against the tool's schema first.
+- Only tools of the page's own origin and its same-origin frames are shown. Tools in frames from other sites are not.
+- When a tool asks for your input, cozzle sends a notification (**A page tool needs you**) and the agent waits up to 10 minutes.
+- Each call is listed in `cozzle browser console` (`[webmcp] call ...`).
+- Tool calls follow the same rules as clicks: after an agent call, passkey requests on that page are blocked until you click or type yourself, and after cozzle fills a saved login, `tools` and `call` are blocked on that page.
+- Tool names, descriptions and results come from the website. cozzle marks them as untrusted data for the agent.
+
 ## Draw on the page
 
 Agents use drawing to point at a problem on screen. Drawings do not block clicks and follow scrolling.
@@ -114,3 +139,5 @@ Shapes: `box`, `highlight`, `rect`, `ellipse`, `arrow`, `line`, `text` and `clea
 [^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+[^webmcp]: [src/browser_webmcp.js](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_webmcp.js), [src/webmcp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webmcp.rs)
+[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)

@@ -56,7 +56,8 @@ A subagent runs inside the Claude Code process and has no terminal of its own. I
 
 - `>` the request, `⏺` answers and tool calls such as `Bash(cargo test)`, and `⎿` the first 3 lines of each tool result with `… +N lines` for the rest. Failed results are red.
 - New lines appear as they are written (the visible view rereads the log every 0.4 seconds). The view follows the end of the log. Scroll up to stop following; **Jump to bottom** (맨 아래로) resumes it.
-- The badge **Read-only · subagents don't take input** (읽기 전용 · 서브에이전트는 입력을 받지 않습니다) is shown because typing does nothing here. You can select and copy text.
+- The header shows the description (cut with … when long), the agent type, its state and the elapsed time, and a **Read-only** (보기 전용) badge because typing does nothing here; hover it for **Read-only · subagents don't take input**. You can select and copy text.
+- Until the log has lines, the view shows the description and **No activity yet** (아직 기록이 없습니다). When the log file does not exist at all, it says **No transcript file · it isn't written when session saving is off** (기록 파일이 없습니다 · 세션 기록 저장이 꺼져 있으면 생기지 않습니다).
 - When the subagent finishes, the last line shows **Done · took** (완료 · 걸린 시간) and the elapsed time. The tab stays open.
 - The view only reads log files. Closing it does not stop the subagent.
 
@@ -106,9 +107,9 @@ For Claude Code, the row also shows what the agent is doing:
 
 | Badge | Meaning |
 |---|---|
-| **Working** (작업 중) with a pulsing dot | The agent is working. With reduce motion on, the dot stays still |
-| **Needs Input** (입력 대기) in the Claude color | The agent waits for you, for example for a permission. The tooltip shows what it asks. cozzle also sends a notification after 1.5 seconds, unless Claude Code already sent one |
-| **Done** (마침) with a check | The agent finished while you looked at another tab. It goes away when you open the tab |
+| Blue **Working** (작업 중) with a pulsing dot | The agent is working. With reduce motion on, the dot stays still |
+| Yellow **Needs Input** (입력 대기) | The agent waits for you, for example for a permission. The tooltip shows what it asks. cozzle also sends a notification after 1.5 seconds, unless Claude Code already sent one |
+| Green **Done** (마침) with a check | The agent finished while you looked at another tab. It goes away when you open the tab |
 
 cozzle reads the state from `<config folder>/sessions/<pid>.json` when Claude Code writes it. Otherwise it uses hooks: the same `--settings` that sets the [status line](#usage-and-context-display) also adds a `cozzle-cli agent-hook` hook for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart` and `SessionEnd`. Claude Code runs these together with your own hooks. The hook prints nothing and always succeeds, so it never changes what Claude Code does. A stop with `Esc` sends no hook, so cozzle also checks whether the last turn in the session log is an interruption. The status is checked every 2 seconds.[^cli]
 

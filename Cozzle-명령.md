@@ -84,8 +84,8 @@ cozzle workspace close <번호>    # 마지막 하나는 닫지 않습니다
 
 대상 탭은 이 순서로 고릅니다.[^commands]
 
-1. `--tab <id>`를 주면 그 탭
-2. `--name <이름>`을 주면 이 워크스페이스에서 그 이름의 브라우저 탭
+1. `--tab <id>`를 주면 그 탭만(브라우저 탭이 아니면 오류)
+2. `--name <이름>`을 주면 이 워크스페이스에서 그 이름의 브라우저 탭(페이지 제목이 아니라 붙인 이름)
 3. 이 워크스페이스에서 보고 있는 브라우저 탭
 4. 이 워크스페이스의 마지막 브라우저 탭
 
@@ -113,6 +113,34 @@ cozzle browser extensions               # 설치한 확장·사용자 스크립�
 - ref는 페이지가 바뀌면 다시 `snapshot`으로 받습니다.
 - `about:` 페이지처럼 cozzle 런타임이 없는 페이지에서는 페이지 명령이 실패합니다.
 - `extensions`는 목록만 봅니다(`supported`, 확장의 `id`·`name`·`version`·`enabled`·`action`, 사용자 스크립트의 `file`·`name`·`match`·`enabled`). 설치는 사용자가 설정에서 합니다.[^extensions]
+
+### 페이지 도구 (WebMCP)
+
+```
+cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin
+cozzle browser call <도구> [JSON 객체]      # 도구를 돌리고 content(또는 value)를 돌려줌
+```
+
+- 도구는 https·localhost 페이지에만 있습니다. `tools`는 탭과 같은 origin의 도구를 같은 origin 프레임까지 100개까지 보입니다(`frame`은 `snapshot`의 프레임 번호).
+- `call`은 도구를 돌리기 전에 입력이 `inputSchema`(`type`, `required`, `enum`, `properties`, `items`, `additionalProperties: false`)에 맞는지 봅니다. 입력은 JSON 객체 하나, 64 KB까지이고, 없으면 `{}`를 넘깁니다.
+- 결과는 도구의 `content` 배열이고, 없으면 값을 `value`로 줍니다. 64 KB를 넘으면 잘리고 `truncated: true`가 붙습니다. 도구가 오류를 던지면 종료 코드 1입니다.
+- `call`은 `--timeout`(기본 15000ms)까지 기다린 뒤 도구를 취소합니다. 도구가 사용자 입력(`requestUserInteraction`)을 기다리면 사용자에게 알림을 보내고 10분까지 기다립니다.
+- 결과에는 늘 `untrusted`가 붙습니다. 이름·설명·결과는 웹사이트가 준 값입니다.
+- 그 페이지에 저장한 로그인을 채웠으면 다른 페이지로 옮길 때까지 `tools`·`call`이 막힙니다.[^commands]
+
+### 저장한 로그인
+
+```
+cozzle browser logins                   # 사이트·아이디만, matchesTab
+cozzle browser login [--account 아이디] [--submit]   # 키체인에서 채우기
+cozzle browser otp [--submit]           # 2단계 인증 코드를 만들어 채우기
+printf '%s' "$PASSWORD" | cozzle browser login save --site <origin> --username <아이디> --password-stdin [--totp-secret-stdin]
+```
+
+- `login --submit`은 한 번 불러 로그인을 끝냅니다. 페이지가 다 열리기를 기다리고, 아이디를 먼저 받는 폼이면 아이디를 넣고 다음 화면으로 넘긴 뒤 같은 사이트에 비밀번호 칸이 나오면 채워 제출합니다. `result`는 `submitted`나 `needs-2fa`(이때 `otp --submit`)이고, `--submit`이 없으면 `filled`나 `username-only`입니다.
+- `login`·`otp`는 비밀번호와 코드를 돌려주지 않습니다. 에이전트가 `eval`을 돌린 페이지에는 채우지 않으니, 다시 연 뒤 `eval`·`html`보다 먼저 `login`을 부릅니다.
+- `login save`는 사용자가 에이전트에게 준 로그인을 저장합니다. 비밀번호는 표준 입력으로만 받고, `--password`처럼 인자로 준 비밀값은 거절합니다(다른 프로그램이 인자를 볼 수 있습니다). `--totp-secret-stdin`이면 둘째 줄이 2단계 인증 비밀값입니다. 사이트는 설정 화면처럼 origin으로 저장합니다.
+- `login save`는 새 항목만 만듭니다. 같은 사이트·아이디가 있으면 거절하고, 에이전트는 저장한 로그인을 고치거나 지우거나 읽지 못합니다. 저장할 때마다 알림에 남고, 누르면 설정 → 브라우저 → **로그인 정보**가 열립니다. **에이전트가 로그인 정보를 쓸 때 묻기**가 켜져 있으면 브라우저 탭에서 허락을 받은 뒤 저장합니다.[^logins]
 
 ### 페이지 위에 그리기
 
@@ -205,4 +233,5 @@ cozzle notify "확인 부탁" "모바일 화면에서 결제 버튼이 잘립니
 [^commands]: [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
 [^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
