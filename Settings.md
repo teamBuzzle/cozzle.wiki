@@ -32,7 +32,7 @@ A project file comes with the repository, so someone else can write it. cozzle l
 
 | Kind | Settings |
 |---|---|
-| Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge |
+| Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
 | Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste and confirm close while running can only be turned on. Changing them the other way while saving to **This Project** saves to all projects, removes the project value, and shows **Saved to all projects** |
 | All projects only | Language, shell and shell arguments, new tab start page, new-window links, prevent sleep while working, system notifications, check for updates automatically, shortcuts, extensions |
 
@@ -48,6 +48,9 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Language | Use System Setting | The language of the cozzle window and menu bar: Use System Setting, 한국어, English, 日本語, 简体中文, Español, Português (Brasil), Deutsch or Français. Use System Setting picks the first of these in the macOS language order (System Settings > General > Language & Region), or English if none match. The change applies at once, without a restart. In other languages the title also contains "Language" (for example "Sprache / Language"), so you can find the row in any language. All projects only |
 | Usage gauge | Remaining | What the usage batteries in the status bar show: **Remaining** fills by the part left, **Used** fills by the part used. The tooltip says which one is shown. See [AI agents](AI-Agents#usage-and-context-display) |
 | Check for updates automatically | On | Checks GitHub Releases for a new version 10 seconds after launch and every 6 hours (ⓘ). **Check for Updates…** in the menu works even when this is off. See [Security and privacy](Security-and-Privacy#outbound-network-requests)[^update] |
+| Show commit info for the cursor line | On | In the **Editor** group. Shows the author, age and summary of the commit for the cursor line after the line in editor tabs. See [File editor](File-Editor#commit-info-for-the-cursor-line) |
+| Show problems at the end of the line | On | In the **Editor** group. Shows the first line of each line's most severe problem after the line. See [File editor](File-Editor#problems) |
+| Agent when none is running | Claude Code | In the **Editor** group. Which agent answers **Fix with Agent** and **Ask Agent** when no session runs in the workspace: Claude Code, Codex, or **Ask Each Time**. Falls back to whichever is installed. All projects only. See [File editor](File-Editor#fix-with-agent-and-ask-agent) |
 | System notifications | On | In the **Notifications** group. Also shows notifications in the operating system's notification center. Check it with **Send** on the **Test notification** row below. See [Notifications](Side-Panels#notifications) |
 
 ## Agent
@@ -100,6 +103,7 @@ To install a server:
 - Install commands come only from the table built into cozzle. Files in a workspace cannot change them.
 - The command runs from your home folder, so project files such as `.npmrc` do not affect it.
 - Language servers start only in folders you trust. The category lists **Trusted folders** with **Remove**, and **Use servers inside the workspace**, which is off by default.
+- cozzle looks for servers in the app's `PATH`, the `PATH` your login shell sets up (read once in the background, so servers installed through version managers are found even when cozzle starts from the Dock), and common places: `~/.cargo/bin`, `~/.local/bin`, `~/go/bin`, `~/.npm-global/bin`, `~/.bun/bin`, `~/.volta/bin`, `~/.deno/bin`, `~/Library/pnpm`, `~/.nvm/versions/node/*/bin` (newest first), fnm's default alias, `~/.asdf/shims`, mise shims, `/opt/homebrew/bin` and `/usr/local/bin`. A rustup `rust-analyzer` stand-in counts only when the component is installed.
 - To use a server at another path, set `"servers": {"rust": "/absolute/path"}` in `~/.config/cozzle/language.json`. The page shows this path at the bottom.
 
 ## Browser
