@@ -182,6 +182,7 @@ printf '%s' "$PASSWORD" | cozzle browser login save --site <origin> --username <
 
 - `login --submit` signs in with one call. It waits for the page to load, and on forms that ask for the username first it fills the username, goes to the next screen, waits for the password field on the same site, fills it and submits. `result` is `submitted` or `needs-2fa` (then run `otp --submit`); without `--submit` it is `filled` or `username-only`.
 - `login` and `otp` never return the password or code. They refuse pages where an agent ran `eval`; reload the page and call `login` before any `eval` or `html`.
+- After a fill, only `snapshot` (field values hidden), `text`, `wait`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused.
 - `login save` stores a login the user gave the agent. The password comes only from standard input; `--password` and other secrets in arguments are refused, because other programs can see arguments. With `--totp-secret-stdin`, the second line is the two-factor secret. The site is stored as its origin, as in Settings.
 - `login save` only creates new entries. A site and username that already exist are refused, and agents cannot edit, delete or read saved logins. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** on, the save waits for your approval in the browser tab. Approving a save does not approve filling: the first `login` with that account asks again.[^logins]
 
@@ -197,7 +198,7 @@ cozzle browser draw clear
   Common: --color '#FF2D55'   Coordinates are CSS pixels relative to the document
 ```
 
-Drawings do not block clicks and follow scrolling. `box` and `highlight` stay on their element as it moves, also inside scrolling boxes, same-origin iframes and fixed elements, and with page zoom or a device size. With a ref from `snapshot` are more accurate than guessed coordinates.
+Drawings do not block clicks and follow scrolling. `box` and `highlight` stay on their element as it moves, also inside scrolling boxes, same-origin iframes and fixed elements, and with page zoom or a device size. With a ref from `snapshot` are more accurate than guessed coordinates. When the element is gone, the drawing looks for it again about once a second and is removed after about 5 seconds.
 
 ### Developer tools
 

@@ -20,7 +20,7 @@ Press Enter to move focus to the page.
 
 - The address bar shows the address of the page you see. While a new page is still loading, it keeps the old address, and if the load is cancelled or fails, the old address stays.
 
-- cozzle navigates only to `http`, `https` and `about:blank`, and to `file:` addresses you or an agent opened. A local page can follow links to files in the same folder (and its subfolders). A web page cannot move to or open a `file:` address. No app links.
+- `file:` addresses open only when you or an agent opened them. A local page can follow links to files in the same folder (and its subfolders); a file opened alone (directly in `/`, a top-level folder or your home folder) allows only that exact file. A web page cannot move to or open a `file:` address. Besides `file:`, cozzle navigates only to `http`, `https`, `about:blank` and `about:srcdoc`; `data:` loads only inside a frame and `blob:` inside a frame or from a page of the blob's own site. No app links or other schemes.
 - Links that open a new window open in the same tab by default. A setting can open them in the default browser of the operating system instead.
 
 ## Buttons and keys
@@ -31,7 +31,7 @@ Press Enter to move focus to the page.
 | Reload | ⟳ | `⌘R` |
 | Change viewport size | Right of the address bar | `⇧⌘M` (next size) |
 
-cozzle shortcuts work even when the page has keyboard focus.
+cozzle shortcuts work even when the page has keyboard focus. On Linux and Windows, only tab and workspace switching and focusing the address bar work from inside the page, since a page there could fake those keys.
 
 ## Viewport sizes
 
@@ -61,7 +61,7 @@ Agents use the session you signed in with. The agent guide tells them not to ask
 
 Settings → Browser → **Logins** keeps a username and password per site. The password stays in the macOS Keychain.[^logins]
 
-- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
+- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
 - When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. The agent can only add new logins. It cannot change, delete or read existing ones; do that yourself in Settings.
 - Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
 - With **Ask before agents use saved logins** on, cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits.
@@ -88,7 +88,7 @@ Install, turn on, turn off and delete them in [Settings](Settings#extensions) �
 | Kind | Install | Where it applies |
 |---|---|---|
 | Extension | **Install extension** → choose an extension folder, `.zip` or `.crx` | Every browser tab. macOS 15.4 or later only |
-| User script | **Install script** → choose a `.user.js` file | Pages that match an `@match` line in the `// ==UserScript==` header. cozzle injects it after the document loads (DOMContentLoaded). All operating systems |
+| User script | **Install script** → choose a `.user.js` file | Pages that match an `@match` line in the `// ==UserScript==` header and no `@exclude` or `@exclude-match` line. cozzle injects it after the document loads (DOMContentLoaded), also when the page has changed its address within the same site by then. All operating systems |
 
 - An extension with a toolbar action shows its popup with the **Open** button.
 - Installing an extension with the same name replaces the old one.
