@@ -35,7 +35,7 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 | Item | Key | What it does |
 |---|---|---|
 | Copy (복사) | `⌘C` | Copies the selection. Dimmed when nothing is selected. |
-| Paste (붙여넣기) | `⌘V` | Same as `⌘V`: text is pasted (multi-line text asks first), an image sends `Ctrl+V` so the program can read it, files paste as quoted paths. |
+| Paste (붙여넣기) | `⌘V` | Same as `⌘V`: text is pasted (multi-line text asks first), an image sends `Ctrl+V` so Claude Code or Codex can read it (nothing is sent to a plain shell), files paste as quoted paths. |
 | Select All (모두 선택) | `⌘A` | Selects the screen. |
 | Clear (화면 지우기) | `⌘K` | Sends form feed, which clears the screen in most shells. |
 | Find… (찾기…) | `⌘F` | Opens the [find bar](#find-in-the-terminal). |
@@ -48,6 +48,8 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 Right-click a web address to put **Open in cozzle Browser**, **Open in Default Browser** and **Copy Link Address** at the top of the menu.
 
 Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.[^term-link]
+
+On macOS and Linux, cozzle terminals set `BROWSER` to a cozzle helper, so a program that opens a link through `$BROWSER` (Claude Code does, for example) shows the same menu instead of opening the default browser directly. The same address opened again within 1.5 seconds shows the menu only once.
 
 ## Scrolling
 
@@ -95,6 +97,8 @@ On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combi
 | Top or bottom | `Shift+Home`·`Shift+End` | Same |
 | One line up or down | `Shift+↑`·`Shift+↓` | Same |
 
+Input methods: `⌥1`…`⌥0` switch workspaces even while a Korean or other composing input method is on (but not in the middle of composing). When `⌫` removes the last letter being composed, it does not also delete the character before it.[^key-route]
+
 `⌘0` goes to the 10th tab, so it does not reset the text size. A size changed with the keys applies only to that terminal. Set the saved default size in Settings.
 
 Clicking a web address (http, https) opens a menu: Open in cozzle browser, Open in default browser, Copy address. ⌘-click opens it in the default browser right away. Dragging to select text over an address does not open the menu, and while a program uses the mouse (vim, tmux) a plain click goes to the program.
@@ -138,7 +142,9 @@ cozzle reads, in Ghostty's order, `config.ghostty` and `config` in `$XDG_CONFIG_
 cozzle runs terminal shells in a terminal host, a small background process (`cozzle-cli pty-host`). When cozzle restarts for an update or after a crash, the shells and the programs in them keep running, and cozzle reattaches each tab to its terminal. The screen comes back from the output the host kept, and full-screen programs redraw.[^host]
 
 - The host keeps the last 2 MB of each terminal's output in memory only. It never writes terminal output to disk.
-- When you quit cozzle normally, it closes all terminals and the host ends. The host also ends when its last terminal closes.
+- When you quit cozzle (`⌘Q`, menu or the window close button) while an agent is working or waiting for your answer, or a tab without an agent runs a program (a dev server, a build), cozzle lists those tabs and asks: **End All and Quit**, **Keep Running in Background** or **Cancel**. Agents sitting at their prompt and idle shells do not count. With nothing to lose it quits right away. Quitting from the Dock or logging out does not ask. **Confirm close while running** off also skips the question.
+- **End All and Quit** closes all terminals and the host ends. **Keep Running in Background** leaves the shells running in the host, as for an update, and the next cozzle reattaches. Tabs whose shells end while cozzle quits stay in the saved session. If the question cannot appear within 2 seconds (the window is stuck) and there is no unsaved text, cozzle quits.
+- The host also ends when its last terminal closes.
 - The host listens on a socket in a folder only you can open (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 0700) and accepts only connections that present the token in that folder (mode 0600). It uses no network. Both sides also check that the other end of the socket runs as you. If the folder is not private, or its path is too long for a socket, cozzle runs terminals inside the app instead.
 - If a terminal ended while cozzle was closed, cozzle opens a new shell in that tab with the last lines of the old screen and the restore steps from [Getting started → Updating cozzle](Getting-Started#updating-cozzle).
 - To run terminals inside the app instead, set `"persistentTerminals": false` in `~/.config/cozzle/settings.json`.
@@ -150,7 +156,10 @@ Only cozzle terminals get:
 - The `cozzle` command and the environment variables `COZZLE_ADDR`, `COZZLE_TOKEN`, `COZZLE_PID` (the app process), `COZZLE_TAB`, `COZZLE_CLI` and `COZZLE_WORKSPACE` (the workspace root), plus `COZZLE_TERM` (the terminal's number in the terminal host) in persistent terminals. See [cozzle CLI](Cozzle-CLI).
 - When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
-When the shell starts, cozzle types these function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
+- After your shell startup files run, cozzle's command folder (`COZZLE_BIN`) goes back to the front of `PATH`, even when your startup files put other folders first. Your startup files are not changed.
+- Outside a real tmux, in persistent terminals, `TMUX`, `TMUX_PANE` and `CLAUDE_CODE_TMUX_TRUECOLOR`, and a `tmux` command that opens agent team teammates as tabs. See [AI agents](AI-Agents#teammates-in-cozzle-tabs). Because they are set after your startup files, a startup file that starts tmux when `TMUX` is empty still does.
+
+When the shell starts, cozzle types these lines and function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
 
 [^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
 [^term-find]: [src/term_find.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs)
@@ -158,6 +167,7 @@ When the shell starts, cozzle types these function definitions and clears the sc
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 [^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
 [^ghostty]: [src/ghostty.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ghostty.rs)
+[^key-route]: [src/key_route.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/key_route.rs)
 [^host]: [src/pty_host.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_host.rs)
 [^term-link]: [src/term_link.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_link.rs)
 [^term-scroll]: [src/term_scroll.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_scroll.rs)

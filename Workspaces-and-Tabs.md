@@ -15,7 +15,22 @@ A workspace is one folder. Tabs belong to a workspace, and a new tab starts in t
 
 You cannot close the last workspace; its × is dimmed and its tooltip says so. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.[^app]
 
-Right-click a workspace name for **New terminal tab** (새 터미널 탭), **New browser tab** (새 브라우저 탭), **New Git graph tab** (새 Git 그래프 탭), **Copy path** (경로 복사) and **Show in Finder** (Finder에서 보기; Explorer on Windows, the file manager on Linux).
+Right-click a workspace name for **New terminal tab** (새 터미널 탭), **New browser tab** (새 브라우저 탭), **New Git graph tab** (새 Git 그래프 탭), **Copy path** (경로 복사) and **Show in Finder** (Finder에서 보기; Explorer on Windows, the file manager on Linux). In a Git repository it also has the worktree items below.
+
+### Worktree per agent
+
+To run several agents on one repository without them overwriting each other's files, give each its own git worktree. Right-click a repository workspace and choose **New Worktree: Claude Code**, **New Worktree: Codex** or **New Worktree: Terminal** (새 worktree에서 …). Type a branch name (an unused `agent-N` is filled in) and press `Enter`; `Esc` cancels. cozzle runs `git worktree add -b <branch>` into `<repo>.worktrees/<branch>` next to the repository, opens it as a workspace right under the repository, indented, and starts the agent in its first terminal. The workspace row shows the branch and the number of uncommitted changes.
+
+Right-click a worktree workspace for:
+
+| Item | What it does |
+|---|---|
+| **Merge and Close Worktree** (병합하고 worktree 닫기) | Merges the branch into the branch checked out in the repository (`git merge --no-edit`), removes the worktree, deletes the branch with `git branch -d` and closes the workspace. Uncommitted changes in the worktree stop it. On conflicts it stops and opens the repository's Git graph tab to resolve them; the worktree stays. |
+| **Close Worktree** (worktree 닫기) | Removes the worktree and closes the workspace; the branch stays. With uncommitted changes it asks first and moves the folder to the Trash. |
+
+cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents use the same flow through `cozzle worktree`.[^worktree]
+
+[^worktree]: `src/worktree.rs`, `src/worktree_view.rs`
 
 ## Tab types
 
@@ -61,26 +76,28 @@ The tab context menu has:
 - Rename, Duplicate
 - Reload (browser tabs)
 - Copy working folder path, Show in Finder
-- Split right (오른쪽에 나눠 보기), Split down (아래에 나눠 보기), when the workspace has two or more tabs
+- Split right (오른쪽에 나눠 보기), Split down (아래에 나눠 보기): moves the tab into a new pane beside or below its pane; when it is the only tab of its pane, opens a new terminal in the same folder there instead
 - Close split (나누기 닫기), while the view is split
 - Close tab, Close other tabs (다른 탭 모두 닫기), Close tabs to the right (오른쪽 탭 모두 닫기)
 
 ## Split view
 
-Split the center into two panes to see two tabs of the same workspace at once.[^split]
+Split the center into panes to see several tabs of the same workspace at once. Each workspace keeps its own panes, and each pane has its own tab bar.[^split]
 
-1. Right-click the tab that you want in the second pane.
-2. Click **Split right** (오른쪽에 나눠 보기) or **Split down** (아래에 나눠 보기).
-3. Drag the border between the panes, either way, to change the ratio. Each pane keeps at least 15%. The pointer becomes a resize cursor and the border turns blue on the handle. Double-click the border to go back to half and half.
+- `⌘D` opens a new terminal in a pane to the right of the active pane, `⇧⌘D` below it (`Ctrl+Shift+D` and `Ctrl+Alt+Shift+D` outside macOS). The new terminal starts in the folder of the active terminal. Splitting the same way again adds an equal pane next to it instead of halving one pane.
+- Right-click a tab → **Split right** (오른쪽에 나눠 보기) or **Split down** (아래에 나눠 보기).
+- Drag a tab onto the page of a pane. Near an edge (within 30% of the pane) it splits toward that edge, in the middle it moves into that pane; the outline and a label (**Split Left**, **Move to This Pane** …) show where it will go. Dropping on a tab bar adds the tab to that pane.
+- `⌘\` (`Ctrl+Shift+\` outside macOS) splits the next tab to the right, or, when the view is split, closes the split: all tabs go into one pane in reading order, with the active tab first. No tab is closed.
 
-`⌘\` (`Ctrl+Shift+\` outside macOS) turns the split on and off. When it turns on, it shows the next tab (or the previous one, if there is no next tab) in the right pane.
+Drag a border between panes, either way, to resize the two panes next to it. Each pane keeps at least 10% of its row or column. The pointer becomes a resize cursor and the border turns blue on the handle. Double-click a border to make its two panes equal.
 
-- The pane you click is highlighted. Shortcuts and closing a tab apply to that pane. Clicking a page in a browser pane makes that pane active and leaves typing in the page.
-- A browser pane works like any other: a border or a tab dragged over the page keeps following the pointer, and a tab dropped on the page moves to that pane (or, without a split, splits toward that edge).
-- Selecting another tab changes the tab in the active pane.
-- The split comes back with [session restore](Getting-Started#session-restore).
+- With two or more panes, the active pane's tab has a blue line on top. Shortcuts and closing a tab apply to that pane. Click a pane, or press `⌥⌘→` / `⌥⌘←` to go to the next or previous pane in reading order (left to right, top to bottom).
+- `⌘1`…`⌘9`, the next and previous tab shortcuts and the sidebar list tabs in the same reading order. Selecting a tab of another pane moves to that pane.
+- Closing a pane's last tab removes the pane; the pane before it becomes active.
+- Clicking a page in a browser pane makes that pane active and leaves typing in the page. Terminals and pages are not reloaded when their pane moves or resizes.
+- The panes come back with [session restore](Getting-Started#session-restore).
 
-Agents use `cozzle tab split <id>` or the `--split` option to show a result next to what you are looking at. See [cozzle CLI](Cozzle-CLI#tabs).
+Agents use `cozzle tab split <id>` or the `--split` option to show a result next to what you are looking at. They never change the pane you or the agent's terminal are in: the first time, the pane is cut once and keeps 60%; after that, the largest other pane is used. A pane is not cut below 440×280 points, and agents open at most 2 panes in a center narrower than 1600 points (3 from 1600, 4 from 2400 or 1800×1100). When nothing fits, the tab is only added to the tab bar. See [cozzle CLI](Cozzle-CLI#tabs).
 
 ## Sidebar width and visibility
 

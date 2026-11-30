@@ -10,9 +10,18 @@ cozzle is the Buzzle team's agent development environment (ADE, Agentic Developm
 
 ## Install
 
+Run this in a terminal (recommended). It installs the latest release in `/Applications` and macOS opens it without a warning:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh
+```
+
+Or use the dmg:
+
 1. Download `cozzle-<version>-macos-universal.dmg` from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
 2. Open the dmg and drag cozzle to the Applications folder.
-3. The first time, open cozzle from Finder with **right-click → Open**.
+3. Open cozzle once. macOS blocks it, because the app is not signed with an Apple Developer ID.
+4. Go to System Settings → Privacy & Security and click **Open Anyway**, or run `xattr -cr /Applications/cozzle.app`.
 
 If Releases is empty, the first release has not been published yet, so build from source. To build and run cozzle for the first time, see [Getting started](Getting-Started).
 
@@ -21,7 +30,7 @@ If Releases is empty, the first release has not been published yet, so build fro
 | Area | What it holds |
 |---|---|
 | Left sidebar | Workspaces (folders), their tabs, and the subagents of each tab. **New tab** (새 탭) and **New workspace** (새 워크스페이스) buttons |
-| Center | The tab bar and the current tab. You can split it to show two tabs side by side |
+| Center | The tab bar and the current tab. You can split it into panes to show several tabs at once |
 | Right panel | Four icon tabs: Files, Source Control, Search, Agent. The bell button opens notifications and the gear button opens settings |
 | Status bar | Model, remaining plan limits and remaining context of Claude Code or Codex running in a cozzle terminal. On the right, the working folder of the current tab |
 | Menu bar (macOS) | cozzle, File, Edit, View, Go, Window and Help menus[^menubar] |

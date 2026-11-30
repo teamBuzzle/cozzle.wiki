@@ -19,11 +19,13 @@ The `cozzle.app` from [Releases](https://github.com/teamBuzzle/cozzle/releases) 
 
 ### macOS blocks the app as from an unidentified developer
 
-The release app is not notarized yet. The first time, open cozzle from Finder with **right-click → Open**. You can also run:
+The release app is not signed with an Apple Developer ID, and on macOS 15 and later right-click → Open no longer gets past the warning. Try to open cozzle once, then go to System Settings → Privacy & Security and click **Open Anyway**. Or run:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/cozzle.app
+xattr -cr /Applications/cozzle.app
 ```
+
+The install script (`curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh`) clears the quarantine flag for you, so an app installed with it opens without this step.
 
 ### "cozzle 앱에서 연 터미널 안에서만 쓸 수 있습니다"
 
@@ -37,10 +39,11 @@ This message means "can be used only in a terminal opened by the cozzle app". Yo
 
 ### Claude limits are missing in the status bar
 
-cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The field stays empty when:
+cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The bar shows **Limits n/a** when:
 
 - You started Claude Code with `command claude` or with your own `--settings`, so cozzle did not set its status line command.
-- No Claude Code status line with limits was saved in the last hour.
+- No Claude Code status line with limits was saved in the last 5 minutes (no Claude Code session has redrawn its status line).
+- Claude Code has no plan limits to report: an API key or a cloud provider account, `claude -p`, or a version that does not send `rate_limits`.
 
 The model and context can also come from the session log, so they still appear. See [AI agents](AI-Agents#usage-and-context-display).
 
@@ -72,6 +75,14 @@ cozzle stops the first attempt and shows a notification. Press `⌘S` to save, o
 
 Git refuses a checkout that conflicts with uncommitted changes. Its message appears to the right of the search box. Commit the changes, or set them aside with `git stash` in a terminal, and try again.
 
+### macOS asks for permissions or the Keychain again after an update
+
+macOS ties privacy permissions (files and folders, camera, microphone and so on) and Keychain access to the app's code signature. A build without a Developer ID signature (one you compile, or an ad-hoc signed release) looks like a different app after each update, so:
+
+- Permissions you granted may be missing. Turn cozzle on again in System Settings → Privacy & Security.
+- The first fill of a saved browser login asks for your login Keychain password. Choose **Always Allow** to stop the question until the next update.
+- A program running in a cozzle terminal asks under the name of the process that holds the shell, the terminal host (`cozzle-cli`), not the program. A terminal host from before the update keeps the old signature, so its permissions can differ from what System Settings shows for the new app. Quit cozzle normally (`⌘Q`), which closes the terminals and ends the host, and open it again to start a new host.
+
 ## Known limitations
 
 **Operating systems**
@@ -83,7 +94,6 @@ Git refuses a checkout that conflicts with uncommitted changes. Its message appe
 
 **Screen and tabs**
 - Tabs can be dragged only within their workspace.
-- The split view shows at most two tabs of the workspace you are viewing.
 - Editor tabs cannot be duplicated.
 - The file tree shows at most 2,000 rows at a time.
 - The browser opens only `http` and `https`. New-window links open in the same tab (a setting can send them to the default browser).

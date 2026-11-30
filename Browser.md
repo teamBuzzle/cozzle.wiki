@@ -73,9 +73,10 @@ Only you can start a passkey request. cozzle lets a request through only after y
 
 ## JavaScript dialogs
 
-On macOS, a page's `alert`, `confirm` and `prompt` appear as a sheet on the window. The title shows the full origin of the site, such as `https://example.com:8443`.[^js-dialogs]
+On macOS, a page's `alert`, `confirm` and `prompt` appear as a card under the address bar of that tab, so other tabs and panes stay usable while the page waits for an answer. The card's first line shows the full origin of the site, such as `https://example.com:8443`. `Enter` answers **OK** and `Esc` answers **Cancel**; a `prompt` card has a text field.[^js-dialogs]
 
-- When the same origin opens a second dialog, the dialog shows **Don't show dialogs from this page again** (이 페이지의 대화상자 더 보지 않기). If you select it, dialogs from that origin get the default answer for the rest of the run.
+- When the same origin opens a second dialog, the card shows **Don't show dialogs from this page again** (이 페이지의 대화상자 더 보지 않기). Clicking it closes the dialog with the default answer, and later dialogs from that origin get the default answer for the rest of the run.
+- Closing the tab answers an open dialog with the default answer.
 - Dialogs from a tab you are not viewing are not shown. They get the default answer: `alert` is ignored, `confirm` returns `false` and `prompt` returns `null`.
 - On Windows and Linux, the web view engine shows its own dialogs.
 
@@ -132,7 +133,9 @@ Shapes: `box`, `highlight`, `rect`, `ellipse`, `arrow`, `line`, `text` and `clea
 
 ## Good to know
 
-- While you view another tab, the browser web view is hidden. The page stays open.
+- While you view another tab, the page stays open. On macOS it is moved outside the window instead of hidden, so its timers and animations keep full speed while an agent works on it in the background.
+- A page's `window.print()` opens the print sheet on macOS.[^js-dialogs]
+- Downloads go to your Downloads folder. When a file with the same name exists, the new one gets a number (`name (1).ext`), and `cozzle browser downloads` shows that final path.
 - A tab you can see in cozzle keeps running animations and transitions even when another window covers cozzle, so agents can work on it while you use another app.
 - After a restart, browser tabs restore their `http` and `https` addresses.
 - If cozzle cannot create the web view, the tab turns into a terminal tab and a notification gives the reason.
