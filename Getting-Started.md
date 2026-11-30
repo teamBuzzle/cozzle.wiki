@@ -18,6 +18,11 @@ The recommended way is the install script. It puts `cozzle.app` in `/Application
 curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh
 ```
 
+Or with Homebrew:
+```sh
+brew install --cask teambuzzle/cozzle/cozzle
+```
+
 To install from the dmg instead:
 
 1. Download `cozzle-<version>-macos-universal.dmg` (or the `.zip`) from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest).
@@ -26,7 +31,7 @@ To install from the dmg instead:
 4. Go to System Settings → Privacy & Security and click **Open Anyway**. Or run:
 
 ```sh
-xattr -cr /Applications/cozzle.app
+xattr -dr com.apple.quarantine /Applications/cozzle.app
 ```
 
 To check the download, compare it with `SHA256SUMS.txt` from the same release:
