@@ -11,20 +11,20 @@ Open Settings with the gear button at the top of the right panel, or press `⌘,
 - Point at the ⓘ icon next to a name for a longer explanation.
 - `Tab` and `Shift+Tab` move between controls. `Space` or `Enter` presses the focused one; on a pop-up button it opens the menu.
 
-## This project and all projects
+## Your settings and project overrides
 
-Settings live in two places. The value in effect is the default, overridden by **All Projects**, overridden by **This Project**.[^settings]
+Every change in Settings is your own setting, used in every project. A project can override some settings for itself. The value in effect is your organization's policy first, then the project's override, then your setting, then the default.[^settings]
 
-| In Settings | File | Applies to |
+| Who sets it | File | Applies to |
 |---|---|---|
-| **This Project** | `<project folder>/.cozzle/settings.json` | Only the project (workspace) open now. Only the keys in the file override |
-| **All Projects** | `~/.config/cozzle/settings.json` | Every project, for each setting that has no project value |
+| Your organization | Managed policy | Every project. See [For organizations](For-Organizations) |
+| The project | `<project folder>/.cozzle/settings.json` | Only the project (workspace) open now, and only the keys in the file |
+| You | `~/.config/cozzle/settings.json` | Every project, for each setting the project does not override |
 
-- Every setting shows the value in effect, whichever file you save to.
-- Choose where changes go with **All Projects | This Project** at the top of the General, Agent, Terminal and Browser categories. The line below it says what that means, such as **Changes apply only to demo-app**. When a project is open, it starts on **This Project**. With no project open, **This Project** is dimmed and only **All Projects** applies.
-- Choosing a target does not create a file. cozzle creates `.cozzle/settings.json` the first time a change gives the project a value, and shows **Created .cozzle/settings.json** with **Show**, which opens the file in an editor tab. cozzle does not add the file to `.gitignore`, so your team can share it.
-- A setting with a project value shows a blue dot and **This Project** under its name, with a reset button (↺, **Use All-Projects Value**) that removes the project value. While saving to **All Projects**, a change to that setting shows **This project's value wins** because the project value still applies.
-- While saving to **This Project**, a setting that a project file cannot hold shows a lock next to its name (**Saved for all projects**). It always saves to `~/.config/cozzle/settings.json`.
+- Each row shows the value in effect.
+- With a project open, the General, Agent, Terminal and Browser pages start with the project's name, **Overrides your settings**, and **Override…**. **Override…** lists the settings on that page a project file can hold; pick one to give the project its own value, starting from the value in use. Settings a project cannot override are not listed and have no project control.
+- An overridden row shows a blue dot with the project's name and **Revert**. Changing that row changes the project's value. **Revert** (**Use Your Setting**) removes the override.
+- cozzle creates `.cozzle/settings.json` with the project's first override and shows **Created .cozzle/settings.json** with **Show**, which opens the file in an editor tab. cozzle does not add the file to `.gitignore`, so your team can share it.
 - Open terminals and browser tabs use the values of their own project. When a file changes outside cozzle, cozzle reads it again within a few seconds.
 - Both files accept `//` and `/* */` comments and trailing commas.
 
@@ -32,10 +32,10 @@ A project file comes with the repository, so someone else can write it. cozzle l
 
 | Kind | Settings |
 |---|---|
-| Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
+| Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, scroll speed, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
 | Managed by your organization | A row your organization's policy fixes shows the enforced value, cannot be changed, and says **Managed by your organization**. The policy wins over both files. See [For organizations](For-Organizations) |
-| Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste and confirm close while running can only be turned on. Changing them the other way while saving to **This Project** saves to all projects, removes the project value, and shows **Saved to all projects** |
-| All projects only | Language, shell and shell arguments, new tab start page, new-window links, prevent sleep while working, system notifications, check for updates automatically, shortcuts, extensions |
+| Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste and confirm close while running can only be turned on. Changing an override the other way saves it as your setting, removes the override, and shows **Saved as your setting** |
+| Yours only (no override) | Language, shell and shell arguments, new tab start page, new-window links, prevent sleep while working, system notifications and their kinds and sound, check for updates automatically, shortcuts, extensions |
 
 - Keys that are not accepted are ignored, and a notification tells you. A file that cannot be read is ignored as a whole, and Settings does not overwrite it.
 - cozzle neither reads nor writes the `.cozzle` folder or the settings file if it is a symbolic link.
@@ -52,7 +52,12 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Show commit info for the cursor line | On | In the **Editor** group. Shows the author, age and summary of the commit for the cursor line after the line in editor tabs. See [File editor](File-Editor#commit-info-for-the-cursor-line) |
 | Show problems at the end of the line | On | In the **Editor** group. Shows the first line of each line's most severe problem after the line. See [File editor](File-Editor#problems) |
 | Agent when none is running | Claude Code | In the **Editor** group. Which agent answers **Fix with Agent** and **Ask Agent** when no session runs in the workspace: Claude Code, Codex, or **Ask Each Time**. Falls back to whichever is installed. All projects only. See [File editor](File-Editor#fix-with-agent-and-ask-agent) |
+| Agent time limit | 180 | File only, no row in Settings: key `editorAgentTimeout`, in seconds (30–1800). A one-shot **Fix with Agent** or **Ask Agent** run that takes longer is stopped. All projects only |
 | System notifications | On | In the **Notifications** group. Also shows notifications in the operating system's notification center. Check it with **Send** on the **Test notification** row below. See [Notifications](Side-Panels#notifications) |
+| Needs input | On | In the **Notifications** group. A system notification when an agent asks for permission or waits for your answer. Key `notifyNeedsInput` |
+| Turn done | On | A system notification when an agent finishes its turn. Key `notifyTurnDone` |
+| Failures | On | A system notification when something fails, such as a Git action or saving a file. Key `notifyFailed` |
+| Sound | On | Plays the notification sound with system notifications (macOS). Key `notificationSound` |
 
 ## Agent
 
@@ -83,6 +88,7 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Behavior | Confirm close while running | On | A tab with a running program closes only on the second try |
 | Behavior | New tab folder | Workspace root | Workspace root, current tab folder, home |
 | Behavior | Bell | Off | Off, Sound, Flash screen |
+| Behavior | Scroll speed | 1× | 0.25×, 0.5×, 0.75×, 1×, 1.5×, 2×, 3×, 5×. At 1× a trackpad scrolls as far as you move and a wheel notch scrolls three lines. Key `terminalScrollMultiplier`; the file accepts any value from 0.1 to 10 |
 | Advanced › Shell | Shell | Login shell | Login shell, or a shell from `/etc/shells`. Choosing one adds a **Shell arguments** field |
 | Advanced › Shell | Scrollback | Default (10 MB) | Default (10 MB), 1,000 lines, 10,000 lines, 100,000 lines |
 
@@ -161,7 +167,9 @@ User settings are in `~/.config/cozzle/settings.json` (`%USERPROFILE%\.config\co
 
 This is an excerpt. The file also holds every terminal setting: `terminalFont`, `terminalFontWeight`, `terminalLineHeight`, `terminalCursor`, `terminalCursorBlink`, `terminalCopyOnSelect`, `terminalPasteWarning`, `terminalConfirmClose`, `terminalBell`, `terminalShellArgs`, `terminalStartDir` and `terminalScrollback`.
 
-- If the file is missing or broken, cozzle uses the defaults.
+- If the file is missing, cozzle uses the defaults.
+- If a hand-edited file cannot be read (a JSON error, for example), cozzle keeps the settings it has and shows **Can't read settings.json; keeping current settings** once. Until the file reads again, changes in Settings are not written to it, so your edits are never overwritten.
+- cozzle writes the file to a temporary file in the same folder and then swaps it in, so a crash while saving never leaves half a file.
 - Unknown values become the default, and values out of range become the nearest limit.
 - If saving fails, the Settings panel shows "Couldn't save settings:" and the reason.
 
@@ -169,7 +177,7 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 
 | Path | Contents |
 |---|---|
-| `<workspace root>/.cozzle/settings.json` | This project's settings. See [above](#this-project-and-all-projects) |
+| `<workspace root>/.cozzle/settings.json` | This project's settings. See [above](#your-settings-and-project-overrides) |
 | `~/.config/cozzle/session.json` | Workspaces, tabs, split view and sidebars to restore. See [Session restore](Getting-Started#session-restore) |
 | `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS, mode 600) |
 | `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json` | Installed extensions and user scripts, and the list of turned-off items |

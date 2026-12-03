@@ -52,13 +52,13 @@ The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBu
 
 Subagents that Claude Code starts with its Agent (Task) tool, and sub-agents that Codex starts with `spawn_agent`, appear in the left sidebar, below the terminal tab that started them. Agent team teammates that run in tmux panes appear in the same list.[^subagents]
 
-- Each row shows the name (the Agent tool's `description`, the teammate name, or for Codex the agent's nickname, else the first line of its task) and, on the right, its state in the state's color. A running row adds the elapsed time. The tooltip shows the type (the Agent tool's agent type or the Codex role), what the state means, how long it took and how long ago it ended.
+- Each row shows the name (the Agent tool's `description`, the teammate name, or for Codex the agent's nickname, else the first line of its task) and, on the right, its state in the state's color. The tooltip shows the type (the Agent tool's agent type or the Codex role), what the state means, how long it took and how long ago it ended.
 - A subagent that another subagent started sits right below its parent, indented one step per level (up to 3). When the parent row is hidden because it finished, the child moves left. The list shows running and waiting subagents, the others for 5 minutes after their last activity, and those with an open log tab.
 - The state comes only from records that say so, never from a quiet log:
 
 | State | Mark | When |
 |---|---|---|
-| **Running** | breathing blue dot, elapsed time | No finish record yet, and the Claude Code or Codex process of the tab that owns it is alive. A background subagent keeps running after the parent's turn ends, however long its log is quiet. |
+| **Running** | breathing blue dot | No finish record yet, and the Claude Code or Codex process of the tab that owns it is alive. A background subagent keeps running after the parent's turn ends, however long its log is quiet. |
 | **Needs Input** | yellow dot | Running, and one of its permission requests or questions waits for you. |
 | **Done** | green check | The description file's finish mark, the `SubagentStop` hook, a `SubagentStop` hook line or a finished reply at the end of its log, once every background shell, agent or monitor it started has reported back. For Codex, the end of its turn. |
 | **Failed** | red circled cross | Its log ends on an API error (a rate limit, for example). For Codex, an error in its turn. |
@@ -76,7 +76,7 @@ A subagent runs inside the Claude Code or Codex process and has no terminal of i
 
 - `>` the request, `⏺` answers and tool calls such as `Bash(cargo test)`, and `⎿` the first 3 lines of each tool result with `… +N lines` for the rest. Failed results are red.
 - New lines appear as they are written (the visible view rereads the log every 0.4 seconds). The view follows the end of the log only while you are at the bottom. Scroll up to stop following; **Jump to bottom** resumes it. A long run shows its last 400 steps.
-- The header shows the description (cut with … when long), the agent type, its state and the elapsed time, and a **Read-only** badge because typing does nothing here; hover it for **Read-only · subagents don't take input**. You can select and copy text.
+- The header shows the description (cut with … when long), the agent type, its state, and a **Read-only** badge because typing does nothing here; hover it for **Read-only · subagents don't take input**. You can select and copy text.
 - Until the log has lines, the view shows the description and **No activity yet**. When the log file does not exist at all, it says **No transcript file · it isn't written when session saving is off**.
 - When the subagent is done, the last line shows **Done · took** and the elapsed time. Once it has ended (done, failed or cancelled), the tab stays open and the log is no longer reread.
 - Subagent view tabs are not restored when cozzle starts again.
@@ -100,7 +100,7 @@ With agent teams and `teammateMode` set to `tmux` (or `auto` inside tmux), each 
 
 cozzle reads subagent logs under `<config folder>/projects/<folder>/<session>/subagents/` and teammate panes from `<config folder>/teams/session-<first 8 characters of the session id>/config.json`. The config folder is `CLAUDE_CONFIG_DIR`, or `~/.claude` when it is not set. The view tab reads only `agent-*.jsonl` under a `subagents` folder in `<config folder>/projects`, or Codex `rollout-*.jsonl` under `<Codex folder>/sessions`; paths with `..` or links that lead outside those folders are refused.
 
-To find the session of a tab, cozzle uses the session file Claude Code writes for its process, the cozzle hook record, or `--resume`/`--session-id` in the command line. When several running Claude Code processes report the same session (the same `--resume` id typed in several terminals), only the one started last owns it: the other tabs show no subagents, and on restart only one tab resumes that session. A Claude Code process that left none of these (one started before cozzle 0.5.0, for example) gets the session log in its folder that was first written after the process started and before any other Claude Code process started in the same folder, but only when exactly one log matches and no other process uses it. Otherwise the tab shows no subagents rather than another tab's.
+To find the session of a tab, cozzle uses the session file Claude Code writes for its process, the cozzle hook record, or `--resume`/`--session-id` in the command line. When several running Claude Code processes report the same session (the same `--resume` id typed in several terminals), only the one started last owns it. The other tabs show no subagents, state, **Done** or notifications from that session, its AI edits and context usage show only for the owner's tab, a notification opens the tab whose process sent it, and on restart only one tab resumes that session. A Claude Code process that left none of these (one started before cozzle 0.5.0, for example) gets the session log in its folder that was first written after the process started and before any other Claude Code process started in the same folder, but only when exactly one log matches and no other process uses it. Otherwise the tab shows no subagents rather than another tab's.
 
 For Codex, cozzle finds the tab's session log from the file the Codex process keeps open, then looks in `$CODEX_HOME/sessions` (default `~/.codex/sessions`) for logs whose first line names that session (or one of its sub-agents) as `parent_thread_id`. Each sub-agent has its own log there.
 
