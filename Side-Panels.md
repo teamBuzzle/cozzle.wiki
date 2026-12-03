@@ -48,7 +48,7 @@ Right-click a file or folder to change it without a terminal.[^app] On a file, *
 | **Duplicate** | Copies the item next to itself. |
 | **Copy Path**, **Copy Relative Path**, **Show in Finder** | On Linux and Windows the last item opens the system file manager. |
 | **Rename…** | Turns the name into a field. Press `Enter` to rename, `Escape` to cancel. |
-| **Delete** | Asks first, then moves the item to the Trash. On Linux it uses `gio trash`. |
+| **Delete** | Asks first, then moves the item to the Trash. On Linux it uses `gio trash`, and on Windows the Recycle Bin. |
 
 - When a name is taken, a pasted or duplicated item gets ` copy`, ` copy 2` and so on before the extension, for example `main copy.rs`.[^file-ops]
 - A name cannot be empty, `.` or `..`, and cannot contain `/` or `\`.
@@ -71,6 +71,22 @@ cozzle reads what the agent reports, so your own edits usually do not appear:
 - Claude Code: the `Edit`, `MultiEdit`, `Write` and `NotebookEdit` tools, including those of subagents. cozzle reads them from two places: the `cozzle-cli agent-hook` hook that cozzle adds when it starts Claude Code, and the session record. The hook still works when the session record is not saved, appears late (subagents in their own worktree) or is hard to match to the tab. The same edit from both places shows as one row.
 - Codex: file changes from `apply_patch`. When several Codex sessions run in one folder, each tab follows the session record that its own process has open.
 - Shell commands (Claude Code `Bash`, Codex `exec_command`): files in the workspace whose modification time changed while the command ran. When a Claude Code command runs in a Git worktree inside the workspace, cozzle looks in that worktree. A file you save yourself during that time can appear too. `.git`, `node_modules`, `target`, `.next`, `dist` and `build` are skipped.
+
+### Checkpoints
+
+At the start of each agent turn, cozzle takes a checkpoint of the workspace files, apart from your Git history.[^checkpoints] **Checkpoints** below the tree lists the turns of the tab you are on, newest first.
+
+- Each row shows the first line of the prompt (or **Agent turn** when cozzle does not know it), how long ago, and how many files changed since.
+- **Changes Since** lists those files: `A` created, `D` deleted, `M` changed. Click one to open it.
+- **Restore Files to Here** asks **Restore N files?** in the row; click **Restore** to go on. cozzle first takes a **Before restore** checkpoint, so you can undo the restore the same way. Changed and deleted files come back, and files created since go to the Trash. Files that did not change are left alone.
+- Commits and branches are never rewritten. If you committed after the checkpoint, only the files go back and the notification says the commits were kept.
+- Only Git repositories get checkpoints. In other folders the section says so.
+- Ignored files and files over 5 MB are left out, and SSH workspaces have none.
+- Checkpoints follow the tab through restarts. Those of tabs that are gone (closed, or not restored) are listed under **Earlier sessions**, never under another tab.
+- When a turn starts: Claude Code's `UserPromptSubmit` hook, before the agent does anything. For Codex and other agents, when the tab turns to working, up to 2 seconds later.
+- cozzle keeps the newest 50 per workspace. Set `checkpointLimit` (1–1000) in `~/.config/cozzle/settings.json` to change it.
+- A checkpoint is a commit under `refs/cozzle/checkpoints/<tab key>/<time>`, made with a temporary index. Your index, branches, stash and reflog do not change, and the Git graph does not show these refs. `git log --all` does.
+- Agents can list, compare and restore them with [`cozzle checkpoint`](Cozzle-CLI); a restore from an agent waits for your **Allow** on the request card.
 
 ## Source Control
 
@@ -217,7 +233,7 @@ Operating system notifications:
 - When cozzle runs as a macOS app bundle, it uses Notification Center. The build scripts sign the app with the bundle ID as its signing identifier, which Notification Center needs to accept an ad-hoc signed build. If Notification Center still refuses the signature, cozzle uses the older notification center. cozzle asks for notification permission the first time it starts.
 - In Notification Center, notifications are grouped per tab. A permission notification has **Allow** and **Deny** buttons that answer without bringing cozzle to the front.
 - When cozzle runs as a plain executable on macOS (not an app bundle), it shows no operating system notification. The notification stays in the list.
-- Linux uses `notify-send` and Windows uses a PowerShell toast. Clicking these does not move you inside cozzle.
+- Linux uses `notify-send`: clicking a notification goes where it points, and a permission notification has **Allow** and **Deny**, as on macOS (a `notify-send` without actions shows a plain notification). Windows uses a PowerShell toast, which does not move you inside cozzle.
 
 ### Clicking a notification
 
@@ -244,6 +260,7 @@ Unread notifications have an accent bar at the left and a bold title. Read ones 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
 [^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
 [^ai-edits]: [src/ai_edits.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ai_edits.rs)
+[^checkpoints]: [src/checkpoints.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/checkpoints.rs)
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
 [^sessions]: [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs)
 [^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)

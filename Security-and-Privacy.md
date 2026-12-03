@@ -16,7 +16,7 @@ cozzle makes only two kinds of requests on its own: avatar images and the update
 | 〃 (when the author has a GitHub noreply address) | `avatars.githubusercontent.com`, `github.com` | The GitHub user ID or login that is already in the address |
 | 〃 (when the repository's `origin` is on github.com) | `GET https://api.github.com/repos/<owner>/<repo>/commits?per_page=100`, then `&sha=<hash>` for up to 10 authors it did not find; the answer's image from `avatars.githubusercontent.com` | The repository name and commit hashes. No email and no sign-in token |
 | 10 seconds after launch, then every 6 hours, and when you choose **Check for Updates…** in the menu | `GET https://api.github.com/repos/teamBuzzle/cozzle/releases/latest` | Nothing. The request has no sign-in and only the header `User-Agent: cozzle/<version>` |
-| You click **Update Now** on the update card | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Nothing. cozzle downloads the release zip, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` |
+| You click **Update Now** on the update card | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Nothing. cozzle downloads the release zip (`.tar.gz` on Linux), `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` |
 | You click **Install** on the update card of a build from source | `raw.githubusercontent.com`, then the release hosts above | Nothing. A visible terminal tab runs `curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh \| sh` |
 
 Avatar images are kept in `~/.cache/cozzle/avatars-v2/`. A "no image" answer is remembered for a day; network errors are not remembered.
@@ -33,6 +33,10 @@ All other network use comes from something you or an agent asked for:
 - Requests from browser extensions and user scripts that you installed.
 - **Push** in Source Control (`git push`), commands you run in terminals, and the traffic of Claude Code and Codex themselves.
 
+## No remote control from phones
+
+cozzle has no mobile app, relay server or device pairing for driving agents from a phone or another network. Such a feature needs a cloud relay or an open port that can type into terminals holding your code and credentials, so it is left out on purpose for enterprise use. The `cozzle` CLI reaches the app only on the same computer ([details](#the-cozzle-cli-channel)).
+
 ## Update signatures
 
 Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads the signature as `SHA256SUMS.txt.sig`. The release fails instead of publishing unsigned files when the key is missing.[^release]
@@ -40,6 +44,8 @@ Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads
 - **Update Now** downloads both files, checks the signature with the public key built into cozzle, and then checks the downloaded zip against the signed hash. If either check fails, it deletes the download, installs nothing and says why on the update card. A release without a signature is not installed either, and neither is an older signed release passed off as the latest: the signed file name must carry the advertised version, and that version must be newer than the running one.[^update]
 - The install script checks the signature too when `openssl` can read Ed25519 keys (OpenSSL 3, found on most Linux systems and in Homebrew). The `openssl` that comes with macOS cannot, so there the script checks only the SHA-256 checksum and says so.[^install]
 - Homebrew installs keep updating through `brew`, and winget installs through `winget`.
+- Every release file also has GitHub build provenance: a signed statement that it was built by this repository's release workflow from the tagged commit. Your security team can check any download with `gh attestation verify <file> -R teamBuzzle/cozzle`.
+- The binaries are not yet signed with an Apple Developer ID or a Windows code-signing certificate. If your organization blocks unsigned programs, the provenance and the signed checksums above give your security team what it needs to approve cozzle, or you can build and sign your own copy from source.
 
 ## How cozzle gets Claude usage
 
@@ -51,7 +57,9 @@ cozzle does not read the Claude Code sign-in token or the Keychain, and it does 
 
 This uses no network. Codex usage is read from the Codex session log.
 
-The cozzle Claude Code plugin (`${XDG_DATA_HOME:-~/.local/share}/cozzle/claude-plugin/<version>/`, folders mode 700, files mode 600; or the same `--settings` when the plugin cannot be written) adds a hook that runs `cozzle-cli agent-hook` (the quoted path of cozzle's own CLI) for the agent status in the sidebar. Claude Code passes it the hook JSON. The command keeps only the state (working, waiting, idle), the waiting message, the Claude Code process ids and the session log path, in `<session_id>.state` in the same folder (mode 600). For the AI Editing list it also appends to `<session_id>.edits` (mode 600) the paths that the edit tools changed and the start and end times and folder of each `Bash` command, never file contents or command text. That file keeps only its last 100 lines once it passes 16 KB. The command prints nothing, runs nothing else, and deletes both files when the session ends.
+The cozzle Claude Code plugin (`${XDG_DATA_HOME:-~/.local/share}/cozzle/claude-plugin/<version>/`, folders mode 700, files mode 600; or the same `--settings` when the plugin cannot be written) adds a hook that runs `cozzle-cli agent-hook` (the quoted path of cozzle's own CLI) for the agent status in the sidebar. Claude Code passes it the hook JSON. The command keeps only the state (working, waiting, idle), the waiting message, the Claude Code process ids and the session log path, in `<session_id>.state` in the same folder (mode 600). For the AI Editing list it also appends to `<session_id>.edits` (mode 600) the paths that the edit tools changed and the start and end times and folder of each `Bash` command, never file contents or command text. That file keeps only its last 100 lines once it passes 16 KB. The command prints nothing, runs nothing else, and deletes both files when the session ends. On `UserPromptSubmit` it sends the first line of your prompt (up to 200 characters) to the running app over its local connection, which takes a [checkpoint](Side-Panels#checkpoints) and keeps that line as the checkpoint commit message under `refs/cozzle/checkpoints/` in that repository. `git push` does not send these refs unless you push them by name or mirror the repository.
+
+Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode get the same kind of hook from files cozzle writes to `${XDG_DATA_HOME:-~/.local/share}/cozzle/agent-hooks/<agent>/<version>/` (folders mode 700, files mode 600) and names only for that launch: a settings file in the agent's system-defaults variable (Gemini CLI, Qwen Code; not when the machine has its own system defaults file), a plugin folder in `--plugin-dir` (GitHub Copilot CLI) or a plugin in `OPENCODE_CONFIG_DIR` (OpenCode). Your and the repository's configuration are not touched. They run `cozzle-cli agent-hook --agent <agent>`, which keeps in `<session_id>.state` only the state, the one-line waiting message, the first 200 characters of the last reply, the process ids, and the model name and context percent; for Gemini CLI it reads the end of the chat record that the hook names to find the last reply's model and token count. Records older than 7 days are removed. See [Agent support levels](AI-Agents#agent-support-levels).
 
 ## The cozzle CLI channel
 
@@ -121,7 +129,21 @@ cozzle never stores Claude or Codex tokens or keys. Like any browser, browser ta
 
 Saved browser logins keep their passwords and two-factor (TOTP) secrets only in the macOS Keychain, as cozzle's own generic password items with the service name `Cozzle Browser Login`. cozzle never reads Keychain items that other apps saved.[^logins]
 
-Saved logins work only on macOS. The macOS Keychain ties each item to the app that saved it. cozzle does not use the password stores of Linux and Windows, where any app that runs as the same user can read stored items; on those systems saving a login answers **Saving logins is supported only on macOS**.
+### Saved logins on Linux and Windows
+
+The Keychain lets only the app that created an item read it without asking. The Secret Service on Linux and Credential Manager on Windows have no such per-app control: any program running as you, including the agents in cozzle terminals, can read every item. So cozzle does not use them. It keeps passwords and two-factor secrets in its own vault file, `~/.config/cozzle/logins.vault`:[^vault]
+
+- The file is encrypted with ChaCha20-Poly1305 under a key derived from your master password with Argon2id (64 MiB, 3 passes). The cost and salt are bound into the ciphertext, so a changed file fails like a wrong password.
+- The master password is never stored. The key exists only in cozzle's memory while the vault is unlocked, and is wiped on **Lock**, after 15 minutes without use and when the computer wakes from sleep.
+- An agent reading the file gets only ciphertext; guessing the master password offline costs 64 MiB of memory per try.
+- Fills follow the same rules as on macOS: exact site, nothing for the agent to read, and `eval`, `html`, `storage` and the like refused on the filled page. Without a separate script world, cozzle keeps the filled and `eval` marks for each page itself, and refuses to fill a page where an agent already ran `eval`. A page counts as filled from the moment the fill starts, unless the fill clearly reports that it wrote nothing, and after a back or forward move in a tab that had a fill it stays filled until a new page loads, because a page restored from the back/forward cache sends no load event.
+
+What the vault cannot stop, because a program running as you can do it on these systems:
+
+- While unlocked, the key is in cozzle's memory. On Linux cozzle marks itself non-dumpable at startup (`PR_SET_DUMPABLE`), so other programs of yours cannot attach with ptrace or read `/proc/<pid>/mem`, whatever the Yama `ptrace_scope` setting; root and programs with `CAP_SYS_PTRACE` still can. On Windows a program running as you can open cozzle and read its memory; lock the vault when you leave agents running unattended.
+- A program that can watch your keyboard (any program on an X11 session, or a hook on Windows) can see the master password as you type it, and a program that can replace the cozzle binary can change what it does next time.
+
+On macOS the Keychain and the code signature cover these cases, which is why macOS keeps using the Keychain.
 
 When an agent saves a login you gave it (`cozzle browser login save`), the password travels only on the command's standard input and then over the local `cozzle` connection (127.0.0.1, with the per-run token that only cozzle terminals get) to the app, which writes it to the Keychain. cozzle refuses passwords given as command arguments, because other programs can see arguments. The password is not put in the command's output, notifications or error messages, and cozzle clears its copies from memory after the save. Agents can only add new logins: a site and username that already exist are refused, and there is no agent command to edit, delete or read saved passwords.
 
@@ -172,3 +194,4 @@ cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 [^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
 [^install]: [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
+[^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)

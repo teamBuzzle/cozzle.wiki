@@ -59,12 +59,22 @@ Agents use the session you signed in with. The agent guide tells them not to ask
 
 ### Saved logins
 
-Settings → Browser → **Logins** keeps a username and password per site. The password stays in the macOS Keychain.[^logins]
+Settings → Browser → **Logins** keeps a username and password per site. On macOS the password stays in the macOS Keychain. On Linux and Windows it stays in cozzle's encrypted vault:[^logins][^vault]
+
+1. The first time, choose a master password (at least 8 characters) and click **Create Vault**. It cannot be recovered; to start over, delete `~/.config/cozzle/logins.vault`.
+2. After each launch, enter it and click **Unlock**. Until then the logins are hidden, nothing is filled, and agent fills and saves answer that saved logins are locked.
+3. **Lock** closes it again. cozzle also locks it after 15 minutes without a fill or save, and when the computer wakes from sleep.
+
+[Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows) explains why cozzle does not use the system password store there.
 
 - An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
 - When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. The agent can only add new logins. It cannot change, delete or read existing ones; do that yourself in Settings.
 - Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
-- With **Ask before agents use saved logins** on (the default), cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits.
+- With **Ask before agents use saved logins** on (the default), cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits. Linux and Windows have no such request card yet, so there the agent is refused and told to ask you; fill with the key button in the address bar, or turn the setting off.
+- After you sign in by hand on an `https` page, a bar at the top of the tab asks **Save password for <site>?** with **Save**, **Not now** and **Never for this site**. If that username is saved with another password it asks **Update password for <username>?**; if the site has other saved accounts it offers to add this one. The site is the exact origin, like filling. Saving goes to the Keychain and shows in Notifications. **Never for this site** is kept in `~/.config/cozzle/logins-never.json`; remove a site from the **Never saved** list under Logins. macOS only.[^logins]
+  - cozzle reads the typed password in a separate script world that page scripts and agents cannot reach, and keeps it in memory only until you answer, the tab moves on or closes. It never goes to agents, logs or notifications.
+  - No bar when an agent clicked, typed, filled or pressed keys on that page, ran `eval`, `tools` or `call` there, or when a user script or extension runs on it. A password that a script put in the field does not count; only one you typed or pasted does.
+  - On Linux and Windows the webview has no separate script world, so the password could only be read in the page world, which page scripts and agent `eval` share. cozzle does not offer to save there; add logins in Settings.
 
 ### Passkeys
 
@@ -160,13 +170,27 @@ Everything from the page is cut to a fixed length and put between marker lines t
 - Downloads go to your Downloads folder. When a file with the same name exists, the new one gets a number (`name (1).ext`), and `cozzle browser downloads` shows that final path.
 - A tab you can see in cozzle keeps running animations and transitions even when another window covers cozzle, so agents can work on it while you use another app.
 - After a restart, browser tabs restore their `http` and `https` addresses.
-- If cozzle cannot create the web view, the tab turns into a terminal tab and a notification gives the reason.
+- If cozzle cannot create the web view, the tab stays a browser tab and shows the reason with **Retry**, and a notification says so. Terminals, files and Git keep working.
+
+## Linux rendering
+
+With some graphics drivers, most often the NVIDIA proprietary driver on Wayland, WebKitGTK shows blank pages or its page process crashes. Settings → Browser → Advanced → **Safe rendering** (`browserSafeRendering`, Linux only, user settings file only) turns on the known workaround at the next launch:[^webkit-env]
+
+| Value | What happens |
+|---|---|
+| **Automatic** (default) | On with the NVIDIA proprietary driver on Wayland, and after a launch that died or failed while making a web view. After such a launch it stays on until you choose **Off** |
+| **On** | Always on |
+| **Off** | Never on |
+
+Safe rendering sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`; after a failed launch also `WEBKIT_DISABLE_COMPOSITING_MODE=1`, which is slower. If you already set either variable yourself, cozzle leaves both alone. cozzle prints which choice it made when it starts.
 
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+[^webkit-env]: [src/webkit_env.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webkit_env.rs)
 [^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
 [^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
 [^webmcp]: [src/browser_webmcp.js](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_webmcp.js), [src/webmcp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webmcp.rs)
 [^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+[^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)
 [^browser-design]: [src/browser_design.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_design.rs)

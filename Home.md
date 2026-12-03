@@ -48,10 +48,12 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Terminal](Terminal): keys, find, terminal settings
 - [Browser](Browser): address bar, staying signed in, extensions, developer tools
 - [Git graph](Git-Graph)
+- [GitHub pull requests and issues](GitHub)
 - [File editor](File-Editor)
 
 **Agents**
 - [AI agents](AI-Agents): Claude Code and Codex integration, subagents, permissions
+- [Agents in containers](Agent-Containers): run an agent in docker or podman that sees only the workspace
 - [cozzle CLI](Cozzle-CLI): `cozzle` command reference
 
 **Reference**
@@ -59,6 +61,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Settings](Settings)
 - [Security and privacy](Security-and-Privacy)
 - [For organizations](For-Organizations): managed policy, audit log, proxy
+- [Platform support](Platform-Support)
 - [FAQ and troubleshooting](FAQ)
 - [Feedback and issues](Feedback-and-Issues)
 - [Releases and versioning](Releases-and-Versioning): for team members

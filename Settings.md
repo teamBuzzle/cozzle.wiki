@@ -36,7 +36,7 @@ A project file comes with the repository, so someone else can write it. cozzle l
 | Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, scroll speed, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
 | Managed by your organization | A row your organization's policy fixes shows the enforced value, cannot be changed, and says **Managed by your organization**. The policy wins over both files. See [For organizations](For-Organizations) |
 | Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste and confirm close while running can only be turned on. Changing them the other way with **Save to project** on saves for all projects, removes the project value, and shows **Saved for all projects** |
-| All projects only | Language, shell and shell arguments, new tab start page, new-window links, prevent sleep while working, system notifications and their kinds and sound, check for updates automatically, shortcuts, extensions |
+| All projects only | Language, shell and shell arguments, new tab start page, new-window links, safe rendering, prevent sleep while working, system notifications and their kinds and sound, check for updates automatically, shortcuts, extensions |
 
 - Keys that are not accepted are ignored, and a notification tells you. A file that cannot be read is ignored as a whole, and Settings does not overwrite it.
 - cozzle neither reads nor writes the `.cozzle` folder or the settings file if it is a symbolic link.
@@ -52,13 +52,16 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Check for updates automatically | On | Checks GitHub Releases for a new version 10 seconds after launch and every 6 hours (ⓘ). **Check for Updates…** in the menu works even when this is off. See [Security and privacy](Security-and-Privacy#outbound-network-requests)[^update] |
 | Show commit info for the cursor line | On | In the **Editor** group. Shows the author, age and summary of the commit for the cursor line after the line in editor tabs. See [File editor](File-Editor#commit-info-for-the-cursor-line) |
 | Show problems at the end of the line | On | In the **Editor** group. Shows the first line of each line's most severe problem after the line. See [File editor](File-Editor#problems) |
+| Format on save | Off | In the **Editor** group. Saving first asks the file's language server to format it, then saves. Without a server it saves as is. Only the user settings file sets it |
+| Vim keys | Off | In the **Editor** group. Vim keys in file editor tabs; the status bar shows the mode. See [File editor](File-Editor#vim-keys) |
 | Agent when none is running | Claude Code | In the **Editor** group. Which agent answers **Fix with Agent** and **Ask Agent** when no session runs in the workspace: Claude Code, Codex, or **Ask Each Time**. Falls back to whichever is installed. All projects only. See [File editor](File-Editor#fix-with-agent-and-ask-agent) |
+| Checkpoints kept | 50 | File only, no row in Settings: key `checkpointLimit` (1–1000). Agent turn [checkpoints](Side-Panels#checkpoints) kept per workspace; older ones are removed. All projects only |
 | Agent time limit | 180 | File only, no row in Settings: key `editorAgentTimeout`, in seconds (30–1800). A one-shot **Fix with Agent** or **Ask Agent** run that takes longer is stopped. All projects only |
 | System notifications | On | In the **Notifications** group. Also shows notifications in the operating system's notification center. Check it with **Send** on the **Test notification** row below. See [Notifications](Side-Panels#notifications) |
 | Needs input | On | In the **Notifications** group. A system notification when an agent asks for permission or waits for your answer. Key `notifyNeedsInput` |
 | Turn done | On | A system notification when an agent finishes its turn. Key `notifyTurnDone` |
 | Failures | On | A system notification when something fails, such as a Git action or saving a file. Key `notifyFailed` |
-| Sound | On | Plays the notification sound with system notifications (macOS). Key `notificationSound` |
+| Sound | On | Plays the notification sound with system notifications. Shown only on macOS; elsewhere the system's own notification settings decide. Key `notificationSound` |
 
 ## Agent
 
@@ -69,7 +72,7 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Gemini CLI extension | — | **Install**, **Update** or **Remove** the cozzle note in `~/.gemini/extensions/cozzle`. Only a folder cozzle created is changed. See [AI agents](AI-Agents#other-terminal-agents) |
 | Agents | — | Each agent cozzle recognizes, what it supports for it (Status, Notifications, Resume, cozzle guide, Skip prompts) and whether it is installed. See [AI agents](AI-Agents#other-terminal-agents) |
 | Audit log | Off | Writes agent actions on this computer to `~/.config/cozzle/audit.jsonl` (one JSON event per line). Key `auditLog`, file `auditLogPath`. See [For organizations](For-Organizations#audit-log) |
-| Prevent sleep while agents work | On | Keeps the screen on and the computer awake while Claude Code or Codex works (not while it waits for you), until 30 seconds after it stops. macOS and Linux only. See [AI agents](AI-Agents#prevent-sleep-while-working) |
+| Prevent sleep while agents work | On | Keeps the screen on and the computer awake while Claude Code or Codex works (not while it waits for you), until 30 seconds after it stops. See [AI agents](AI-Agents#prevent-sleep-while-working) |
 
 ## Terminal
 
@@ -126,9 +129,10 @@ To install a server:
 | New tab screen size | Fit | Fit, mobile, tablet, PC, TV |
 | Zoom | 100% | 75%, 90%, 100%, 110%, 125%, 150%, 175% |
 | Open new-window links in default browser | Off | When off, new-window links open in the same tab |
-| Logins | | Saved logins, with **Add**. See [Browser](Browser#saved-logins) |
+| Logins | | Saved logins, with **Add**. On Linux and Windows, first the vault's master password with **Create Vault** or **Unlock**, and **Lock**. See [Browser](Browser#saved-logins) |
 | Ask before agents use saved logins | On | ⓘ explains what on and off do |
 | Advanced › Site data | | **Clear…** → **Clear All**. This signs you out of every site |
+| Advanced › Safe rendering | Automatic | Linux only. Turns on a WebKitGTK workaround for blank or crashing pages at the next launch: Automatic, On, Off. Key `browserSafeRendering`. See [Browser](Browser#linux-rendering). All projects only |
 
 The search engine, start page, viewport size and zoom are pop-up buttons.
 
@@ -137,6 +141,20 @@ How sign-ins are kept is described in [Browser](Browser#staying-signed-in).
 ## Shortcuts
 
 Lists every shortcut with the keys of your operating system. You cannot change keys here. See [Keyboard shortcuts](Keyboard-Shortcuts).
+
+## What you can add
+
+cozzle has no plug-in system for its own code. You can add these three kinds of things; everything else is built in or goes through the agent.
+
+| You add | Where | How |
+|---|---|---|
+| A language server for a built-in language | **Language Servers** | **Install**, or point to your own build with `"servers": {"<id>": "/absolute/path"}` in `~/.config/cozzle/language.json`. Ids: `rust`, `typescript`, `python`, `go`, `c`, `java`, `kotlin`, `php`, `html`, `css`, `json`, `yaml`, `bash` |
+| A browser extension or user script | **Extensions** | See below and [Browser](Browser#extensions-and-user-scripts) |
+| Snippets | `~/.config/cozzle/snippets/<language>.json` (yours), `<workspace>/.cozzle/snippets/<language>.json` (the project's) | Same file name as the language, such as `rust.json`; a later file wins for the same prefix |
+
+- Syntax highlighting (35 languages) and the language server table are built into the app. A language server for another language, or a new highlighting grammar, needs a change in cozzle: open an issue (see [Feedback and issues](Feedback-and-Issues)).
+- Workspace files can add snippets (text only) but not servers, commands or extensions, so opening a repository never runs its code.
+- Debug adapter commands (debugpy, lldb-dap) come from `~/.config/cozzle/debug.json` or your PATH, never from the repository; a repository's `.cozzle/launch.json` runs only after you approve it. See [File Editor](File-Editor#debugger).
 
 ## Extensions
 

@@ -122,13 +122,13 @@ When it is on, the agent does not ask before each file change or command. For Co
 
 While Claude Code or Codex is working in a cozzle terminal, the screen does not turn off and the computer does not sleep. An agent that waits for your answer is not working. It ends 30 seconds after the last agent stops working, or right away when you turn the setting off.
 
-If you quit with **Keep Running in Background** (see [Terminal](Terminal#terminals-survive-restarts)), the terminal host takes over: while no cozzle app is attached and an agent is working, it runs `caffeinate -i -w <host pid>` (the system stays awake, the screen may turn off). macOS only.
+If you quit with **Keep Running in Background** (see [Terminal](Terminal#terminals-survive-restarts)), the terminal host takes over: while no cozzle app is attached and an agent is working, it runs `caffeinate -i -w <host pid>` on macOS or `systemd-inhibit --what=sleep` on Linux (the system stays awake, the screen may turn off). Windows has no terminal host.
 
 | Operating system | Method |
 |---|---|
 | macOS | `caffeinate -dims` |
-| Linux | `systemd-inhibit --what=idle:sleep` |
-| Windows | Not supported yet |
+| Linux | `systemd-inhibit --what=idle:sleep`, ending when cozzle exits |
+| Windows | A PowerShell helper that calls `SetThreadExecutionState` until cozzle exits |
 
 ## Get notified when work is done
 
@@ -141,9 +141,11 @@ When Claude Code asks for a permission, a question (`AskUserQuestion`) or a plan
 - **Allow**, **Allow for Session** (when Claude Code offers a rule), **Deny**, or an option row. In a multiple-choice question the rows toggle a check and **Submit** sends the checked ones. After clicking the card, `1`–`9` pick (or toggle) an option, `↑` `↓` move, `Space` toggles and `Enter` picks or submits. cozzle answers by typing in that terminal, one key every 0.15 seconds: `1`, `2`, `Esc`, or the option numbers. Claude Code ignores a hook's answer while its own prompt is shown. Questions with several parts, options without a number (10 or more) and a request behind an older prompt in the same terminal list the options in the card and offer only **Go to Terminal**.
 - **Go to Terminal** shows the tab that asked, switching workspace if needed. **×** (or `Esc` after clicking the card) hides the card without answering; Claude Code keeps waiting in its terminal and the request stays in **Needs You**.
 - The card and the update card stack in one column at the bottom right, requests on top, so they never overlap.
+- The card and notification name the agent running in the tab that asked (Claude Code, Codex and so on), or say **The agent** when cozzle cannot tell. A [checkpoint restore](Side-Panels#checkpoints) an agent asks for with `cozzle checkpoint restore` uses the same card.
 - Subagents running in the background ask only through the hook; there is no prompt in the terminal and keys would land in your input box. cozzle answers those through the hook, and shows their card even while you look at the tab.
 - The card goes away as soon as the request is no longer pending: you answered in the terminal or the turn ended (Claude Code's next hook event for that tool, `Stop`, `UserPromptSubmit` or `SessionEnd`, or OSC 7501 saying it waits no more), the hook ended or its connection closed, or the tab closed. Its notification goes from the list too. A hook still running for a request that went away is told to stop, and asking again with the same request within about 30 seconds shows no new card. The hook waits up to 20 seconds at a time and asks again with the same request; a card that is not asked again within 8 seconds goes away. Between those, the buttons are off and the card says **Answer in the terminal**, since the prompt may have changed; they come back when the hook asks again. cozzle also types nothing when Claude Code has reported (OSC 7501) that it is no longer waiting. The notification buttons follow the same checks.
 - When cozzle is not running, is an older version or the input is not understood, the hook prints nothing and exits 0, so Claude Code asks as usual. It does nothing for `claude -p` and the SDK.
+- Qwen Code, GitHub Copilot CLI and OpenCode: their permission requests show the same card with **Allow** and **Deny**, and cozzle answers through the agent's own hook as its decision (see [Agent support levels](#agent-support-levels)); nothing is typed. The card shows even while you look at that tab, because Qwen Code and GitHub Copilot CLI wait for the hook before their own prompt. **Go to Terminal** ends the hook without a decision, so the agent asks in its terminal as usual. A request not answered within 15 minutes is denied; cozzle never allows one by itself. When cozzle is not running, the hook prints nothing and the agent asks in its terminal. Their questions stay in the terminal.
 
 ## See agent status in the sidebar
 
@@ -154,12 +156,14 @@ The row also shows what the agent is doing:
 | Badge | Meaning |
 |---|---|
 | Blue **Working** that pulses | The agent is working. With reduce motion on, the text stays still |
-| Yellow **Needs Input** | The agent waits for you, for example for a permission. The tooltip shows what it asks, in the cozzle UI language when cozzle knows the text. When it asks for a permission or an answer, cozzle also sends a notification after 1.5 seconds, unless a card already announced it. An idle prompt after a finished turn is not a wait. The notification is removed when the wait ends, and a notification for a closed tab no longer counts as unread. Until you look at the tab, its sidebar row, its tab and the pane that shows it get a yellow border. Claude Code, and [other agents](#other-terminal-agents) that send a notification or ring the bell |
+| Yellow **Needs Input** | The agent waits for you, for example for a permission. The tooltip shows what it asks, in the cozzle UI language when cozzle knows the text. When it asks for a permission or an answer, cozzle also sends a notification after 1.5 seconds, unless a card already announced it. An idle prompt after a finished turn is not a wait. The notification is removed when the wait ends, and a notification for a closed tab no longer counts as unread. Until you look at the tab, its sidebar row, its tab and the pane that shows it get a yellow border. Claude Code, the [agents with cozzle hooks](#agent-support-levels), and [other agents](#other-terminal-agents) that send a notification or ring the bell |
 | Green **Done** with a check | The agent finished while you looked at another tab. It goes away when you open the tab |
+
+An idle tab raises no alert. A notification or **Done** comes only from something that happened in that tab's own Claude Code: a permission or question, a turn that ends after you sent a prompt since cozzle started, or a failure. These never raise one: Claude Code's reminder after a minute at the prompt ("waiting for your input"), a dialog such as a picker (it is not a request), a turn that ends in a session you resumed or that a background agent woke before you sent a prompt (the hook records your last prompt), and output the terminal redraws while the agent is quiet. A **Done** mark needs a **Working** state that a hook or the terminal state reported, not output alone.
 
 Claude Code 2.1.295 and later report their state with a terminal sequence (OSC 7501) to terminals that answer its query. The cozzle terminal host answers it, so this state comes first when it is there. Otherwise cozzle uses hooks: the cozzle plugin (or, when the plugin cannot be written, the same `--settings` that sets the [status line](#usage-and-context-display)) adds a `cozzle-cli agent-hook` hook for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart`, `SessionEnd`, `SubagentStop` and `PermissionRequest`. Claude Code runs these together with your own hooks. Except for answers to permission requests from a background subagent, the hook prints nothing and always succeeds, so it never changes what Claude Code does. The hook state comes before `<config folder>/sessions/<pid>.json`, which stays busy while teammates are alive, with two exceptions: a turn stopped with `Esc` sends no hook, so a session file that turns idle ends it (cozzle also checks whether the last turn in the session log is an interruption), and a session file that turns busy after a question means you answered in the terminal. `shell` in the session file (only background commands left) counts as idle. A `SessionStart` after a compaction keeps the current state. The status is checked every 2 seconds.[^cli]
 
-When neither is there, for example a Claude Code started before cozzle 0.5.0 or with `--resume` outside cozzle, and for Codex, cozzle watches the terminal output instead. An agent redraws its screen many times a second while it works and is quiet at the prompt, so the tab shows **Working** after output in two checks in a row and goes back after 3 seconds of quiet. Output within 0.3 seconds after you type, resize or focus the terminal does not count. When a hook says Claude Code is idle but output keeps coming for more than 5 seconds, the tab shows **Working**, in case a hook was missed. **Needs Input** comes only from Claude Code's own state, or from [another agent](#other-terminal-agents)'s own notification or bell.
+When neither is there, for example a Claude Code started before cozzle 0.5.0 or with `--resume` outside cozzle, and for Codex, cozzle watches the terminal output instead. An agent redraws its screen many times a second while it works and is quiet at the prompt, so the tab shows **Working** after output in two checks in a row and goes back after 3 seconds of quiet. Output within 0.3 seconds after you type, resize or focus the terminal does not count. When a hook says Claude Code is idle but output keeps coming for more than 5 seconds, the tab shows **Working**, in case a hook was missed. **Needs Input** comes only from Claude Code's own state, from the hooks of an [agent with cozzle hooks](#agent-support-levels), or from [another agent](#other-terminal-agents)'s own notification or bell.
 
 ## Usage and context display
 
@@ -182,6 +186,8 @@ Claude shows every limit the status line has: 5-hour, weekly, a weekly limit per
 
 For Claude Code, cozzle starts `claude` with `--settings` that sets its status line command to `cozzle-cli statusline`. That command saves the status line JSON of each session to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`, then runs your own status line command, if you set one, and shows its output. cozzle reads no sign-in token and sends no request for usage.[^cli]
 
+Gemini CLI, Qwen Code and OpenCode show their model and context left from their [cozzle hooks](#agent-support-levels) after each finished reply, next to the Claude and Codex entries, without plan limits.
+
 When the same tool runs in several terminals, the tab you are viewing comes first. What the status line files hold and which status line command runs is in [Security and privacy](Security-and-Privacy#how-cozzle-gets-claude-usage).
 
 ## Continue a session
@@ -194,6 +200,33 @@ When the same tool runs in several terminals, the tab you are viewing comes firs
 
 **Fix with Agent** on a problem and **Ask Agent** on a selection send code to the session running in this workspace, or to a one-off read-only run when none runs. See [File editor](File-Editor#fix-with-agent-and-ask-agent).
 
+## Agent support levels
+
+What cozzle can show for an agent depends on what the agent documents. cozzle uses an agent's hooks or plugins only through files of its own that it hands over at launch, with a documented flag or environment variable; it never edits your configuration or the repository's.[^agent-cli]
+
+| Agent | Working / Needs Input / Done | Model and context in the status bar | Permission requests | Subagents in the sidebar | Restored after restart |
+|---|---|---|---|---|---|
+| Claude Code | Exact (OSC 7501 and hooks) | Model, context, plan limits | Card with **Allow** / **Deny** / options | Yes | Its session ID |
+| Codex | Output and its notifications | Model, context, limits | Notification, **Go to Terminal** | Yes | Its session ID |
+| Gemini CLI | Exact (hooks) | Model, context | Notification, **Go to Terminal** | No | Latest session |
+| Qwen Code | Exact (hooks) | Context | Card with **Allow** / **Deny** (questions in the terminal) | No | Latest session |
+| GitHub Copilot CLI | Exact (hooks, plugin) | No | Card with **Allow** / **Deny** in its default mode (questions in the terminal) | No | Latest session |
+| OpenCode | Exact (plugin) | Model, context | Card with **Allow** / **Deny** (questions in the terminal) | No | Latest session |
+| Goose, Amp, Aider | Output and the bell | No | Bell only | No | Goose, Aider: latest session |
+| Cursor CLI, Kiro CLI, Crush | Output and their notifications, when you turn them on | No | Notification only | No | Cursor CLI, Kiro CLI: latest session |
+
+How cozzle hands over its hooks, and why the others stay on the estimate:
+
+- **Gemini CLI**: `GEMINI_CLI_SYSTEM_DEFAULTS_PATH` names a cozzle settings file with hooks for `BeforeAgent`, `BeforeTool`, `AfterTool`, `Notification` (`ToolPermission`), `AfterAgent`, `SessionStart` and `SessionEnd`. Gemini CLI adds hook lists from every settings layer together, so your own hooks still run. The model and token count come from the last reply in the chat record that `AfterAgent` names; the context window is taken from the model name (1M for Gemini 2.x and 3). No Gemini CLI hook can approve a tool: `BeforeTool` can only deny or force a prompt, and runs before Gemini CLI's own policy decides whether to ask, and the `Notification` hook only observes. So the request stays in the terminal. When the machine has its own system defaults file (`/Library/Application Support/GeminiCli/system-defaults.json`, `/etc/gemini-cli/system-defaults.json`), cozzle leaves it in effect and the tab uses notifications as before.
+- **Qwen Code**: `QWEN_CODE_SYSTEM_DEFAULTS_PATH`, the same way, with `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `Stop`, `StopFailure`, `SessionStart` and `SessionEnd`. Context left comes from `context_usage` in `Stop`; Qwen Code does not put the model there. A `PermissionRequest` hook (timeout 960 seconds) gets the requests Qwen Code would ask you about; cozzle shows the card and prints `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}` (or `"deny"`). Qwen Code then shows no prompt of its own. Questions (`ask_user_question`) are left to the terminal.
+- **GitHub Copilot CLI**: `--plugin-dir` with a cozzle plugin whose `hooks.json` covers `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification` (`permission_prompt`, `elicitation_dialog`), `Stop`, `SessionStart` and `SessionEnd`, only for an interactive start and only on macOS and Linux (the hooks are shell commands). Model and context are only offered to a status line command in your own settings, so cozzle shows none. A `PermissionRequest` hook (timeout 960 seconds) gets each request before Copilot's own rules and prompt; cozzle shows the card and prints `{"behavior":"allow"}` (or `"deny"`, together with the same answer in the `hookSpecificOutput` form). Because the hook runs before Copilot's rules, cozzle does not ask when Copilot was started with `--allow-all`, `--yolo`, `--allow-all-tools`, `--allow-tool`, `--allow-all-paths`, `--allow-url` or `--allow-all-urls`; approvals you give inside a session (**approve for session**, `/allow-all`) are not visible to cozzle, so the card can still ask for those calls, and **Go to Terminal** hands them back to Copilot. Requests to leave the sandbox (`requestSandboxBypass`), which a hook cannot approve, and questions (`ask_user`) stay in the terminal.
+- **OpenCode**: `OPENCODE_CONFIG_DIR` names a cozzle folder whose `plugins/cozzle.js` forwards `session.status`, `session.idle`, `permission.asked`/`replied`, `question.asked`/`replied`/`rejected` and finished replies of the top-level session (subagent sessions are skipped). The context window comes from the provider list OpenCode reports. For `permission.asked` the plugin waits for the hook's answer and passes it to the reply call of the SDK client OpenCode gives plugins (`postSessionIdPermissionsPermissionId`, `once` or `reject`). OpenCode keeps its own prompt up meanwhile; when you answer there, the plugin stops the hook and the card goes. An OpenCode whose plugin client lacks that call gets no card and asks in the terminal. Questions (`question.asked`) stay in the terminal.
+- **Codex**: Codex has a `PermissionRequest` hook that can answer, but it runs only hooks you have reviewed and trusted in its `/hooks` view (or managed hooks); cozzle would have to add itself to your trusted list. Requests stay in the terminal.
+- **Aider**: no hooks. cozzle sets `AIDER_NOTIFICATIONS=true` and a `AIDER_NOTIFICATIONS_COMMAND` that rings the terminal bell, which Aider runs whenever it waits for you (a finished reply or a yes/no question).
+- **Cursor CLI, Kiro CLI, Amp, Goose, Crush**: they read hooks or plugins only from your user folder or the repository (`~/.cursor/hooks.json`, `~/.kiro/hooks/`, `~/.config/amp/plugins/`, `~/.config/goose/hooks.json`, `crush.json`), with no launch flag or variable for an extra file, so cozzle would have to write into your configuration. They stay on the output and notification estimate, and their requests stay in the terminal, even where a hook or plugin could answer (Amp's `tool.call`, Cursor's `beforeShellExecution`).
+- A turn stopped with `Esc` may send no end event. When a hooked agent other than Claude Code still reads **Working** but its terminal has been quiet for 20 seconds, the tab goes idle; these agents animate while they work.
+- Not wired yet: subagent logs for these agents (their subagent records have other formats) and resuming a specific session ID.
+
 ## Other terminal agents
 
 cozzle also recognizes these agents when you run them in a cozzle terminal. You install and sign in to them yourself.[^agent-cli]
@@ -201,27 +234,27 @@ cozzle also recognizes these agents when you run them in a cozzle terminal. You 
 Every agent below gets:
 
 - **Tab**: its name and icon on the tab, and **Working** while it writes output (see [See agent status in the sidebar](#see-agent-status-in-the-sidebar)).
-- **Needs Input** and the yellow border when the agent itself asks for you: a terminal notification (OSC 9 or OSC 777) or the terminal bell. The tab keeps it until you type in that tab. A notification goes to the list and, for tabs you are not looking at, to the system. Without such a signal cozzle shows nothing rather than guess; it never marks these agents **Done** from quiet output.
+- **Needs Input** and the yellow border when the agent itself asks for you: its cozzle hooks (see [Agent support levels](#agent-support-levels)), a terminal notification (OSC 9 or OSC 777) or the terminal bell. The tab keeps it until you type in that tab. A notification goes to the list and, for tabs you are not looking at, to the system. Without such a signal cozzle shows nothing rather than guess; it never marks these agents **Done** from quiet output.
 - **Prevent sleep while working** while it shows **Working**.
 
 | Agent | Command | Attention signal | cozzle note | Skip permission prompts | Restored with |
 |---|---|---|---|---|---|
-| Gemini CLI | `gemini` | Notifications after you turn on `general.enableNotifications` in its settings | **Settings → Agent → Gemini CLI extension** | `--approval-mode=yolo` | `gemini --resume latest` |
-| GitHub Copilot CLI | `copilot` | Notifications after you turn on `terminalNotifications` | — | `--allow-all` | `copilot --continue` |
-| Qwen Code | `qwen` | Bell (`general.terminalBell`, on by default) | `--append-system-prompt <short note>` | `--approval-mode=yolo` | `qwen --continue` |
+| Gemini CLI | `gemini` | cozzle hooks ([support levels](#agent-support-levels)) | **Settings → Agent → Gemini CLI extension** | `--approval-mode=yolo` | `gemini --resume latest` |
+| GitHub Copilot CLI | `copilot` | cozzle hooks | — | `--allow-all` | `copilot --continue` |
+| Qwen Code | `qwen` | cozzle hooks | `--append-system-prompt <short note>` | `--approval-mode=yolo` | `qwen --continue` |
 | Goose | `goose` | Bell (cozzle sets `GOOSE_CLI_BELL=true`) | `GOOSE_MOIM_MESSAGE_FILE=<short note file>` | — (autonomous by default) | `goose session -r` |
 | Amp | `amp` | Bell (cozzle sets `AMP_FORCE_BEL=1`) | — | — (no prompts by default) | — |
 | Cursor CLI | `cursor-agent` | Notifications after you turn on `notifications` in `~/.cursor/cli-config.json` | — | `--force` | `cursor-agent resume` |
 | Kiro CLI | `kiro-cli` | Notifications after you set `chat.enableNotifications` (`bel` or `osc9`) | — | — | `kiro-cli chat --resume` |
-| Aider | `aider` | Output only | — | `--yes-always` | `aider --restore-chat-history` |
+| Aider | `aider` | Bell (cozzle sets `AIDER_NOTIFICATIONS` and a bell command) | — | `--yes-always` | `aider --restore-chat-history` |
 | Crush | `crush` | Output only, unless you set `option notifications osc` or `bell` | — | `--yolo` | — |
-| OpenCode | `opencode` | Output only | — | — | `opencode --continue` |
+| OpenCode | `opencode` | cozzle plugin | — | — | `opencode --continue` |
 
 - **Command**: cozzle recognizes the program by this name, or by the script an interpreter (`node`, `python`, a shell) runs, so npm installs count too. The same word in another command's arguments does not. Cursor's shorter `agent` command is too common a name to recognize.
 - **cozzle note** and **Skip permission prompts**: cozzle wraps a command in a shell function like `claude` only when it adds something in this table, and adds the flag only to an interactive start (no subcommand or prompt first) that does not choose a permission mode itself. A variable you already set wins. `command <name>` runs the original.
 - **Gemini CLI extension**: Gemini CLI reads only a system prompt that replaces its own, or files in its user folder, so cozzle does not pass anything at launch. **Install** writes `~/.gemini/extensions/cozzle/` (`gemini-extension.json`, `GEMINI.md` with the short note that applies only when `COZZLE_ADDR` is set, and a `.cozzle-managed` mark). **Remove** deletes only those files, and a folder that cozzle did not create is never changed.
 - **Restored with**: when cozzle restarts without the terminal host, it types this documented command in the same tab. These continue the latest session for that folder or repository, not a session ID, so two tabs of the same agent in one folder both open the latest one.
-- Not used: agents' own hooks, plugin folders and user instruction files (`AGENTS.md` and the like), because using them means writing into your global configuration or repository.
+- Not used: hooks and plugins in your own or the repository's configuration folders, and user instruction files (`AGENTS.md` and the like). cozzle's own hook files go to `${XDG_DATA_HOME:-~/.local/share}/cozzle/agent-hooks/<agent>/<version>/` and are named only for that launch.
 
 
 ## Things to ask an agent

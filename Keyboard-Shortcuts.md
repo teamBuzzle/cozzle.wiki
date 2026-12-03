@@ -25,6 +25,7 @@ Number keys (`⌘1` → `Ctrl+1`) and `⌘↩` (`Ctrl+Enter`) only swap `⌘` fo
 | Action | macOS | Windows and Linux |
 |---|---|---|
 | Command palette | `⇧⌘P` | `Ctrl+Alt+Shift+P` |
+| Go to file | `⌘P` | `Ctrl+Shift+P` |
 | New tab (terminal) | `⌘T` | `Ctrl+Shift+T` |
 | New browser tab | `⇧⌘B` | `Ctrl+Alt+Shift+B` |
 | New Git graph tab | `⇧⌘H` | `Ctrl+Alt+Shift+H` |
@@ -91,13 +92,29 @@ See [Terminal](Terminal#line-editing-keys-macos): line editing (`⌘←`, `⌘�
 
 ## In the file editor
 
-These work while an editor tab has focus. See [File editor](File-Editor).
+These work while an editor tab has focus. In an editor, `F2` renames the symbol instead of the tab. See [File editor](File-Editor).
 
 | Action | macOS | Windows and Linux |
 |---|---|---|
 | Go to definition | `F12` or `⌘`-click | `F12` |
+| Go to implementation | `⌘F12` | `Ctrl+F12` |
+| Find references | `⇧F12` | `Shift+F12` |
+| Rename symbol | `F2` | `F2` |
+| Format document | `⇧⌥F` | `Shift+Alt+F` |
+| Go to symbol in workspace | `⌥⌘O` | `Ctrl+Alt+O` |
+| Add next match | `⌘D` | `Ctrl+D` |
+| Add cursor above or below | `⌥⌘↑`, `⌥⌘↓` | `Ctrl+Alt+↑`, `Ctrl+Alt+↓` |
+| Expand or shrink selection | `⌃⇧→`, `⌃⇧←` | `Ctrl+Alt+Shift+→`, `Ctrl+Alt+Shift+←` |
+| Toggle soft wrap | `⌥Z` | `Alt+Z` |
+| Go to symbol in file | `⇧⌘O` | `Ctrl+Shift+O` |
+| Go back, go forward | `⌃-`, `⌃⇧-` | `Alt+←`, `Alt+→` |
 | Open completions | `⌃Space` | `Ctrl+Space` |
 | Next or previous problem | `F8`, `⇧F8` | `F8`, `Shift+F8` |
+| Toggle breakpoint | `F9` | `F9` |
+| Start or continue debugging | `F5` | `F5` |
+| Stop, restart debugging | `⇧F5`, `⇧⌘F5` | `Shift+F5`, `Ctrl+Shift+F5` |
+| Pause | `F6` | `F6` |
+| Step over, into, out | `F10`, `F11`, `⇧F11` | `F10`, `F11`, `Shift+F11` |
 | Quick fixes at the cursor | `⌘.` | `Ctrl+.` |
 | Ask Agent | `⇧⌘I` | `Ctrl+Shift+I` |
 

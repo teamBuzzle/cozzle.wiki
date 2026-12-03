@@ -4,11 +4,12 @@ English | [한국어](파일-편집기)
 
 Use an editor tab to open, edit and save one file. Code locations that an agent shows you also open in this tab.
 
-cozzle picks the syntax highlighting language from the file extension.[^app] Highlighting covers Rust, TypeScript and TSX, JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`), JSON, HTML, CSS, Markdown, Python, Go, TOML, YAML and Bash (`.sh`, `.zsh` and similar).
+cozzle picks the syntax highlighting language from the file extension.[^app] Highlighting covers 35 languages: TypeScript and TSX, JavaScript and JSX, Python, Go, Rust, Java, Kotlin, Swift, C, C++, C#, Ruby, PHP, shell scripts (`.sh`, `.zsh`, `.bashrc` and similar), HTML, CSS (Less uses CSS colors), SCSS, JSON, YAML, TOML, Markdown, SQL, Dockerfile (`Dockerfile`, `Containerfile`, `*.dockerfile`), Lua, Dart, Scala, Elixir, Zig, Vue, Svelte, Makefile, CMake, GraphQL, Protocol Buffers and diff/patch files. Other files open as plain text.
 
 ## Open a file
 
 - Click a file in the [Files panel](Side-Panels#files) on the right.
+- Press `⌘P` (`Ctrl+Shift+P` outside macOS) and type part of the name: **Go to File** lists the workspace's files, best match first. Letters only need to come in order (`apvi` finds `app_view.rs`). Files that `.gitignore` leaves out are not listed.
 - Run `cozzle open` in a terminal, or let an agent run it.
 
 ```sh
@@ -18,7 +19,22 @@ cozzle open src/app.rs --line 120 # cursor on line 120
 
 - If the file is already open, cozzle switches to that tab instead of opening a new one.
 - The tab opens in the workspace that contains the file. If no workspace contains it, it opens in the current workspace.
-- Files over 2 MB and files that are not UTF-8 text (images, binaries) do not open. A notification gives the reason.[^readme]
+- Files up to 20 MB open for editing. Files from 20 MB to 50 MB open read-only, with a bar above the text that says so; language servers do not start for them. Bigger files and files that are not UTF-8 text (images, binaries) do not open. A notification gives the reason.[^readme]
+- Files over 1 MB open with soft wrap off, so they show at once; turn it on with `⌥Z` (`Alt+Z`) if you need it.
+
+## Move around
+
+| Action | Key |
+|---|---|
+| Go to File | `⌘P` (`Ctrl+Shift+P`) |
+| Go to Symbol in File: functions, types and other definitions of this file, nested ones indented | `⇧⌘O` (`Ctrl+Shift+O`) |
+| Go to line | Command palette, type `:` and the line number |
+| Go Back, Go Forward | `⌃-`, `⌃⇧-` (`Alt+←`, `Alt+→`) |
+
+- **Go to Symbol in File** reads the file's syntax, so it works without a language server.
+- Go Back returns to where you were before a jump from the palette (a file, a symbol, a reference or a definition in another file). Go Forward undoes it.
+- To see two files side by side, split the tab area (`⌘\`); see [Workspaces and tabs](Workspaces-and-Tabs).
+- Files opened from Go to File, search results or references open as a preview tab, which the next preview replaces until you edit it.
 
 ## Save
 
@@ -27,9 +43,62 @@ cozzle open src/app.rs --line 120 # cursor on line 120
 - If you close a tab with unsaved changes, cozzle stops the first attempt and shows a notification. **Close it again** to discard the changes.
 - Saving refreshes the change list in Source Control.
 
+## Editing
+
+Keys outside macOS are in parentheses. All of these are also in the command palette while an editor tab is in front.
+
+| Action | Key |
+|---|---|
+| Add the next match of the selection or word | `⌘D` (`Ctrl+D`) |
+| Add a cursor above or below | `⌥⌘↑`, `⌥⌘↓` (`Ctrl+Alt+↑`, `Ctrl+Alt+↓`) |
+| Column selection | `⌥`-drag (`Alt`-drag) |
+| Expand or shrink the selection by syntax (word, expression, statement, block…) | `⌃⇧→`, `⌃⇧←` (`Ctrl+Alt+Shift+→`, `Ctrl+Alt+Shift+←`) |
+| Move the line up or down | `⌥↑`, `⌥↓` |
+| Duplicate the line up or down | `⇧⌥↑`, `⇧⌥↓` |
+| Toggle line comment | `⌘/` (`Ctrl+/`) |
+| Toggle soft wrap | `⌥Z` (`Alt+Z`) |
+| Toggle whitespace marks | Command palette |
+
+- Brackets and quotes close as you type them, except inside strings and comments. Return between a pair of brackets puts the cursor on its own indented line, and a new line keeps the indentation of the line above.
+- The bracket next to the cursor and its partner get a thin frame.
+- Click the arrow in the gutter next to a block to fold or unfold it.
+- Indent guides show each indentation level.
+- Soft wrap starts on; the toggle applies to that tab until it closes.
+
+## Vim keys
+
+Turn them on with **Settings → General → Editor → Vim keys**. They are off by default. The status bar shows the mode (**NORMAL**, **INSERT**, **VISUAL**, **VISUAL LINE**) and the keys typed so far.
+
+- Moves: `h` `j` `k` `l`, `w` `b` `e`, `W` `B` `E`, `0` `^` `$`, `gg` `G`, `f` `t` `F` `T` with `;` and `,`, `%`, `{` `}`.
+- Operators `d`, `c`, `y`, `>`, `<` take a move or a text object: `iw` `aw`, `i"` `a"`, `i(` `a(`, `i{` `a{`, `i[` `a[`. Double them (`dd`, `cc`, `yy`, `>>`) for whole lines.
+- `x` `X`, `p` `P`, `u` and `Ctrl+R`, `o` `O`, `a` `A` `i` `I`, `r`, `J`, `~`, `D` `C` `Y` `s` `S`.
+- `v` and `V` start visual and visual line mode; an operator then works on the selection.
+- A number before a command repeats it (`3dw`, `2dd`). `.` repeats the last change, including the text typed with it.
+- Registers: yanks and deletes go to the unnamed register, `"0` keeps the last yank, and `"+` is the system clipboard (`"+yy`, `"+p`).
+- `:w` saves, `:q` closes the tab, `:wq` and `:x` do both, and `:{number}` goes to that line.
+- Keys with `⌘`, `Ctrl` or `Alt` (except `Ctrl+R`) still run cozzle's shortcuts, so the command palette and the other shortcuts work in every mode.
+- In normal mode `Esc` stays in the editor and does not close a panel.
+
 ## Language features
 
-With a language server for the file's language, the editor shows completions, a card with the type and documentation when you hover over a name, and error and warning underlines. To go to a definition, hold `⌘` and click a name, press `F12`, or right-click it. `⌃Space` opens completions. See [Settings → Language servers](Settings#language-servers) for installing servers.[^lsp]
+With a language server for the file's language, the editor shows completions, a card with the type and documentation when you hover over a name, and error and warning underlines. `⌃Space` opens completions. See [Settings → Language servers](Settings#language-servers) for installing servers.[^lsp]
+
+The editor is for reading, reviewing and quick edits. These commands cover the everyday refactoring and navigation; larger refactors go faster through the agent in a terminal tab. Each command is in the editor's right-click menu and in the command palette (`⇧⌘P`) while an editor tab is in front. Keys outside macOS are in parentheses.
+
+| Command | Key | What it does |
+|---|---|---|
+| **Go to Definition** | `F12`, or `⌘`-click | Moves to the definition. A definition in another file opens that file in a tab |
+| **Go to Implementation** | `⌘F12` (`Ctrl+F12`) | Lists the implementations in the palette |
+| **Find References** | `⇧F12` | Lists every use in the palette, with the file, line and the line's code |
+| **Rename Symbol** | `F2` | Asks for the new name, then previews every change in the palette (first row **Apply: … changes in … files**) |
+| **Quick Fix** | `⌘.` (`Ctrl+.`) | The server's fixes and refactorings at the cursor |
+| **Format Document** | `⇧⌥F` (`Shift+Alt+F`) | Formats the file with the server, as one undo step |
+| **Go to Symbol in Workspace** | `⌥⌘O` (`Ctrl+Alt+O`) | Searches the server's symbols as you type |
+
+- In the palette, type to filter the rows, move with `↑` `↓`, and press Return or click a row to open the file at that line.
+- Rename changes open tabs as one undo step each, without saving them. Files that are not open are rewritten on disk, only inside the workspace. Files that cannot be changed are listed in a notification.
+- In an editor, `F2` renames the symbol. Rename a tab from its menu or the command palette.
+- Without a ready server, the commands say **No language server for this file**.
 
 When a server needs you, a bar appears above the editor:
 
@@ -48,6 +117,7 @@ When a server needs you, a bar appears above the editor:
 - Problems are underlined by severity: errors red, warnings yellow, information blue (wavy), hints with a thin gray line. A dot in the gutter marks each line with a problem.
 - The first line of the most severe problem shows dimmed after the end of its line. Turn it off with **Settings → General → Editor → Show problems at the end of the line**. On that line the commit note gives way to the problem.
 - The bottom right of the editor counts errors (✕) and warnings (⚠). Click it, or press `F8`, for the next problem; `⇧F8` goes back. Both wrap around.
+- **Show Problems** in the command palette lists the problems of every open file in this workspace, errors first. Pick one to go there.
 
 ## Hover card
 
@@ -56,8 +126,9 @@ Rest the pointer on a name or an underline for about a third of a second. One ca
 - Problems under the pointer come first: a severity dot, the message with its line breaks and code in a code style, the severity with the source and code (such as `Error · rustc E0308`), and **Quick Fix** (when the server offers fixes) and **Copy**.
 - Then the symbol: the signature in the code font with syntax colors, then its documentation, separated by thin lines. Long cards scroll.
 - Answers that say nothing more than the name show no card.
+- Typing `(` or `,` in a call shows the signature being filled in, with its documentation; `)` closes it.
 - The card stays open while the pointer is on it, so you can select and scroll its text. It closes when the pointer leaves the editor and the card, or with `Esc`.
-- `⌘.` (`Ctrl+.` outside macOS) opens the fixes at the cursor; choosing one changes this file in one undo step. Fixes that would edit other files are not listed.
+- `⌘.` (`Ctrl+.` outside macOS) opens the fixes at the cursor; choosing one changes this file in one undo step. Fixes that would edit other files are not listed; use **Rename Symbol** or the agent for those.
 
 ## Fix with Agent and Ask Agent
 
@@ -82,6 +153,13 @@ Where it goes:
 
 Reasons are short: the file or its folder no longer exists, no permission for this file, the disk is full, the disk is read-only, a folder and not a file. Other errors show the system message in parentheses. Tabs without unsaved changes reload by themselves when the file changes on disk.
 
+## Changes since the last commit
+
+In a Git repository, a thin bar at the left edge of the gutter marks lines that differ from the last commit: green for added lines, yellow for changed lines, and a short red mark where lines were deleted. Unsaved edits count. The bars update shortly after you stop typing.
+
+- **Revert Change** in the command palette puts the change at the cursor back to the committed lines, as one undo step. It changes the editor only; save to write it.
+- New files that Git does not track show no bars.
+
 ## Commit info for the cursor line
 
 In a Git repository, the line with the cursor shows a dim note after its end: the author, how long ago, and the commit summary, such as `Jane Doe, 3 days ago • fix: keep scroll`.[^blame]
@@ -92,6 +170,41 @@ In a Git repository, the line with the cursor shows a dim note after its end: th
 - Files outside a repository and files Git does not track show nothing.
 - Turn it off with **Settings → General → Editor → Show commit info for the cursor line**.
 
+## Debugger
+
+Debug Python with debugpy and C, C++, Rust and Swift with lldb-dap, in the **Debug** panel (the bug icon on the right).
+
+1. Put the cursor on a line and press `F9` (or **Toggle Breakpoint** in the right-click menu or command palette). A red dot marks the line; a grey dot means the debugger could not place it there.
+2. Press `F5`. With no launch file, an open Python file runs as is. Otherwise cozzle reads `.cozzle/launch.json`:
+
+   ```json
+   {"configurations": [
+     {"name": "app", "type": "lldb", "program": "${workspaceFolder}/target/debug/app", "args": ["--port", "8080"]},
+     {"name": "script", "type": "python", "program": "${workspaceFolder}/main.py", "cwd": "${workspaceFolder}", "env": {"DEBUG": "1"}},
+     {"name": "server", "type": "python", "request": "attach", "connect": {"port": 5678}}
+   ]}
+   ```
+
+   `type` is `python` or `lldb`. A launch takes `program`, `args`, `cwd`, `env` and `stopOnEntry`; an attach takes `pid`, or `connect` with a port on this computer. Other fields are ignored. With several configurations, pick one in the panel first.
+3. The first time a configuration runs, the panel shows the exact program, arguments, folder and environment and asks **Run this program?**. Your answer is remembered for that configuration in that folder; if the file changes what runs, it asks again.
+4. When the program stops, the file opens at the paused line, which is highlighted. The panel shows the call stack (click a frame to see its variables), the variables (click to expand), watch expressions, breakpoints and the debug console. Type an expression in the console to evaluate it in the selected frame.
+5. Pick a breakpoint in the list to give it a condition (press `Enter`); it stops only when the condition is true.
+
+| Key | Action |
+|---|---|
+| `F5` | Start, or continue when paused |
+| `⇧F5` | Stop |
+| `⇧⌘F5` | Restart |
+| `F6` | Pause |
+| `F10` | Step over |
+| `F11` / `⇧F11` | Step into / out |
+| `F9` | Toggle breakpoint |
+
+- Function keys go to the program in a focused terminal, so press them in the editor or the panel.
+- cozzle finds debugpy (`python3 -m pip install debugpy`) and lldb-dap (the command line tools on macOS, LLVM elsewhere) on your PATH and shows how to install a missing one. To use another build, put its command in `~/.config/cozzle/debug.json`: `{"adapters": {"python": ["/abs/python3", "-I", "-m", "debugpy.adapter"], "lldb": ["/abs/lldb-dap"]}}`. Adapter commands come only from that file, never from the repository.
+- Debugging works in local folders, not in SSH workspaces.
+- Agents can read the session with `cozzle debug status`, `stack` and `vars`. `cozzle debug eval <expression>` asks you first, and what it runs shows in the debug console.[^debug]
+
 ## Good to know
 
 - Editor tabs cannot be duplicated.
@@ -99,6 +212,7 @@ In a Git repository, the line with the cursor shows a dim note after its end: th
 - After a restart, editor tabs reopen their files. Tabs whose file was deleted are not restored.
 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+[^debug]: [src/dap/](https://github.com/teamBuzzle/cozzle/blob/main/src/dap/mod.rs), [src/debug_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/debug_view.rs)
 [^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
 [^lsp]: [src/lsp/mod.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/mod.rs)
 [^blame]: [src/blame.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/blame.rs)

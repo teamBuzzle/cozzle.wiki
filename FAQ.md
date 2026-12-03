@@ -86,11 +86,12 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 ## Known limitations
 
 **Operating systems**
-- On Windows, [Prevent sleep while working](AI-Agents#prevent-sleep-while-working) does not work yet.
+- On Linux and Windows, saved browser logins live in an encrypted vault you unlock with a master password, not in the system password store; see [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows). The request card before agents use them is macOS-only, so there agents are refused while that setting is on.
 - Only on macOS does cozzle show browser JS dialogs (`alert`, `confirm`, `prompt`) itself. Other systems use the web view engine's default behavior.
 - Browser extensions need macOS 15.4 or later.
 - The info panel (About cozzle) and the menu bar exist only on macOS.
-- Windows and Linux builds are not tested regularly yet.
+- Linux and Windows builds are built and tested on every push to `main`, on pull requests and every week, but cozzle is used daily only on macOS. On Windows, terminals do not survive a restart, because there is no terminal host. Every difference is in [Platform support](Platform-Support).
+- On Linux, a browser tab that stays blank or crashes: set Settings → Browser → Advanced → **Safe rendering** to **On** and restart. See [Browser](Browser#linux-rendering).
 
 **Screen and tabs**
 - Tabs can be dragged only within their workspace.
@@ -104,7 +105,7 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 - Avatars are downloaded one author at a time. In a repository with many authors, it takes a while until all appear.
 
 **Editor**
-- Files over 2 MB and files that are not UTF-8 do not open.
+- Files up to 20 MB open for editing, files up to 50 MB open read-only, and bigger files and files that are not UTF-8 do not open.
 - An open tab does not reload a file that changed outside cozzle.
 
 **Agents**
