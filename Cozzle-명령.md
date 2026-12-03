@@ -208,6 +208,7 @@ cozzle browser storage             # localStorage·sessionStorage
 cozzle browser cookies             # 지금 주소의 쿠키(HttpOnly 포함)
 cozzle browser perf                # 로드 시간·리소스 수
 cozzle browser devtools            # 사용자에게 웹 검사기를 엽니다
+cozzle browser design [on|off]     # 디자인 모드: 사용자가 요소를 눌러 에이전트에게 메모를 보냅니다(macOS)
 ```
 
 ## 파일 열기
@@ -221,7 +222,7 @@ cozzle open <파일> [--line N]
 ## 에이전트
 
 ```
-cozzle agents [id|self]     # 그 탭 Claude Code·Codex가 띄운 서브에이전트: id, name, kind, state, elapsed, parent
+cozzle agents [id|self]     # 그 탭 Claude Code·Codex가 띄운 서브에이전트: id, name, kind, state(running, waiting, done, failed, cancelled, unknown), elapsed, parent
 cozzle agent config         # 이 워크스페이스의 Claude Code·Codex 구성
 ```
 
@@ -230,10 +231,11 @@ cozzle agent config         # 이 워크스페이스의 Claude Code·Codex 구�
 ## 설정 읽기
 
 ```
-cozzle settings [list|get <키>] [--scope user|workspace]
+cozzle settings [list|get <키>] [--scope user|workspace|policy]
 ```
 
-- 범위를 빼면 실제 값(기본값 ← 사용자 ← 워크스페이스)을 보입니다.
+- 범위를 빼면 실제 값(기본값 ← 사용자 ← 워크스페이스 ← 조직 정책)을 보입니다. 정책이 있으면 목록 끝의 `managed`에 조직이 정한 키와 값이 나옵니다.
+- `--scope policy`는 조직 정책만 보입니다. [조직에서 쓰기](조직에서-쓰기)를 보세요.
 - `--scope user`는 사용자 파일 값, `--scope workspace`는 `.cozzle/settings.json`이 덮어쓰는 키만 보입니다.
 - 키는 `settings.json`의 이름 그대로입니다(`terminalFontSize`, `browser.zoom` 등).
 - 읽기만 합니다. 앱에 묻지 않고 설정 파일을 직접 읽으며, 워크스페이스는 터미널의 `COZZLE_WORKSPACE`(없으면 지금 폴더)로 정합니다.[^cli]

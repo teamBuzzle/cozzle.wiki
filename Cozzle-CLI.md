@@ -210,6 +210,7 @@ cozzle browser storage             # localStorage and sessionStorage
 cozzle browser cookies             # cookies for the current address (including HttpOnly)
 cozzle browser perf                # load time and resource count
 cozzle browser devtools            # opens the web inspector for the user
+cozzle browser design [on|off]     # Design Mode: the user clicks an element to send the agent a note (macOS)
 ```
 
 ## Open a file
@@ -223,7 +224,7 @@ Relative paths start from the working folder of the shell that ran the command. 
 ## Agents
 
 ```
-cozzle agents [id|self]     # subagents started by that tab's Claude Code or Codex: id, name, kind, state, elapsed, parent
+cozzle agents [id|self]     # subagents started by that tab's Claude Code or Codex: id, name, kind, state (running, waiting, done, failed, cancelled, unknown), elapsed, parent
 cozzle agent config         # Claude Code and Codex configuration of this workspace
 ```
 
@@ -232,10 +233,11 @@ Columns of `agent config`: `tool` (claude, codex), `kind` (instructions, setting
 ## Read settings
 
 ```
-cozzle settings [list|get <key>] [--scope user|workspace]
+cozzle settings [list|get <key>] [--scope user|workspace|policy]
 ```
 
-- Without a scope, it shows the values in effect (default ← user ← workspace).
+- Without a scope, it shows the values in effect (default ← user ← workspace ← organization policy). When a policy is set, the list ends with `managed`: the keys and values your organization fixed.
+- `--scope policy` shows only the organization policy. See [For organizations](For-Organizations).
 - `--scope user` shows the user file values. `--scope workspace` shows only the keys that `.cozzle/settings.json` overrides.
 - Keys are the names in `settings.json`, such as `terminalFontSize` and `browser.zoom`.
 - It only reads. It reads the settings files directly instead of asking the app, and finds the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).[^cli]

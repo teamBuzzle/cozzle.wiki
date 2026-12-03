@@ -16,12 +16,14 @@ cozzle makes only two kinds of requests on its own: avatar images and the update
 | 〃 (when the author has a GitHub noreply address) | `avatars.githubusercontent.com`, `github.com` | The GitHub user ID or login that is already in the address |
 | 〃 (when the repository's `origin` is on github.com) | `GET https://api.github.com/repos/<owner>/<repo>/commits?per_page=100`, then `&sha=<hash>` for up to 10 authors it did not find; the answer's image from `avatars.githubusercontent.com` | The repository name and commit hashes. No email and no sign-in token |
 | 10 seconds after launch, then every 6 hours, and when you choose **Check for Updates…** in the menu | `GET https://api.github.com/repos/teamBuzzle/cozzle/releases/latest` | Nothing. The request has no sign-in and only the header `User-Agent: cozzle/<version>` |
-| You click **Update Now** on the update card | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Nothing. cozzle downloads the release zip and `SHA256SUMS.txt` |
+| You click **Update Now** on the update card | `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | Nothing. cozzle downloads the release zip, `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` |
 | You click **Install** on the update card of a build from source | `raw.githubusercontent.com`, then the release hosts above | Nothing. A visible terminal tab runs `curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh \| sh` |
 
 Avatar images are kept in `~/.cache/cozzle/avatars-v2/`. A "no image" answer is remembered for a day; network errors are not remembered.
 
-To turn off the automatic update check, turn off Settings → General → **Check for updates automatically**, or set `"updateCheck": false` in `~/.config/cozzle/settings.json`. A workspace `.cozzle/settings.json` cannot turn it off or on. **Check for Updates…** in the menu still works when the setting is off.[^update][^settings]
+To turn off the automatic update check, turn off Settings → General → **Check for updates automatically**, or set `"updateCheck": false` in `~/.config/cozzle/settings.json`. A workspace `.cozzle/settings.json` cannot turn it off or on. **Check for Updates…** in the menu still works when the setting is off. An organization policy `updateCheck` blocks both.[^update][^settings]
+
+Both requests follow `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`. On macOS, when the app was opened without them (from the Dock), cozzle passes the system proxy to `curl`. Terminals get proxy and certificate variables unchanged. See [For organizations](For-Organizations#proxy-and-company-root-certificates).
 
 cozzle sends no request to get Claude usage. See [How cozzle gets Claude usage](#how-cozzle-gets-claude-usage).
 
@@ -30,6 +32,14 @@ All other network use comes from something you or an agent asked for:
 - Pages that browser tabs open. When you type text that is not an address in the address bar, cozzle searches for it with the search engine chosen in Settings (Google by default).
 - Requests from browser extensions and user scripts that you installed.
 - **Push** in Source Control (`git push`), commands you run in terminals, and the traffic of Claude Code and Codex themselves.
+
+## Update signatures
+
+Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads the signature as `SHA256SUMS.txt.sig`. The release fails instead of publishing unsigned files when the key is missing.[^release]
+
+- **Update Now** downloads both files, checks the signature with the public key built into cozzle, and then checks the downloaded zip against the signed hash. If either check fails, it deletes the download, installs nothing and says why on the update card. A release without a signature is not installed either, and neither is an older signed release passed off as the latest: the signed file name must carry the advertised version, and that version must be newer than the running one.[^update]
+- The install script checks the signature too when `openssl` can read Ed25519 keys (OpenSSL 3, found on most Linux systems and in Homebrew). The `openssl` that comes with macOS cannot, so there the script checks only the SHA-256 checksum and says so.[^install]
+- Homebrew installs keep updating through `brew`, and winget installs through `winget`.
 
 ## How cozzle gets Claude usage
 
@@ -160,3 +170,5 @@ cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 [^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
 [^license]: [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+[^install]: [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)

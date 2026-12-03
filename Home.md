@@ -58,6 +58,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Keyboard shortcuts](Keyboard-Shortcuts)
 - [Settings](Settings)
 - [Security and privacy](Security-and-Privacy)
+- [For organizations](For-Organizations): managed policy, audit log, proxy
 - [FAQ and troubleshooting](FAQ)
 - [Feedback and issues](Feedback-and-Issues)
 - [Releases and versioning](Releases-and-Versioning): for team members

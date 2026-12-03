@@ -102,6 +102,8 @@ Files are grouped as **Merge Changes**, **Staged Changes** and **Changes**. Clic
 Each file row shows the file name, its folder and a status letter (`M` `A` `U` `R` `D` `C`, the same as the file list). A file with staged and unstaged edits appears in both groups.
 
 - Click a row to show its changes below it. Click again to hide them. Long changes stop after 2000 lines.
+- Click a line number in the changes to comment on that line; `⇧`-click another line number to cover the lines in between. Type and press Return or **Add**. Comments stay under their lines, also after you hide the changes, until you remove them (**×**) or click **Send**. They are kept in memory only and are gone when cozzle quits.
+- **Send** sends every comment on that file as one message to an agent terminal tab: the tab whose agent last edited the file (as in **AI Editing**), otherwise the focused agent tab of the workspace. Each comment carries the file path, line numbers, the quoted diff lines and your text, and cozzle switches to that tab. The quoted lines are marked as file content, not instructions. Nothing is sent before you click **Send**.
 - Point at a row for **Open File**, **Discard Changes**, **Stage** or **Unstage**.
 - Right-click a row for the same items, **Open Changes**, **Add to .gitignore** (new files only), copy path and reveal.
 
@@ -201,6 +203,8 @@ cozzle creates a notification when:
 - a terminal exits abnormally,
 - a commit or push finishes, or a file fails to open or save,
 - an agent runs `cozzle notify "title" "body"`.
+
+Agent and terminal notifications end their title with the name of the tab they came from, as the tab strip shows it, with the workspace in parentheses when more than one workspace is open. Clicking one goes to that tab.
 
 Notification language:
 - Claude Code and Codex send their notifications in English only. cozzle shows the ones it knows, such as "Claude needs your permission to use Bash" or Codex's "Approval requested: …", in the cozzle UI language, with the tool name or command kept as sent. Text it does not know stays as sent.[^agent-state]
