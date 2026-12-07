@@ -151,7 +151,7 @@ Several agents on one task (see [Workspaces and tabs](Workspaces-and-Tabs#severa
 
 ## GitHub
 
-Read the calling terminal's branch's pull request and the repository's issues through the user's `gh` (see [GitHub pull requests and issues](GitHub)). Errors from `gh` come back as they are.
+Read the calling terminal's branch's pull request (merge request on GitLab) and the repository's issues through the user's `gh`, `glab` or `tea` (see [Pull requests and issues](GitHub)). Errors from the tool come back as they are.
 
 ```
 cozzle pr status                    # number, title, url, state (open|draft|merged|closed), base, review, unresolved, checks (passed, failed, pending, failed_names); pr: null when none
@@ -162,7 +162,7 @@ cozzle issue start <number>         # worktree and branch issue-<n>-<title>, tab
 cozzle issue queue                  # running (issue, tab), waiting and done issue numbers
 ```
 
-`pr status` answers from what the Git panel read in the last minute when it can, so it does not always ask GitHub.
+`pr status` answers from what the Git panel read in the last minute when it can, so it does not always ask the host. `pr checks` has logs on GitHub and GitLab only.
 
 ## Browser
 

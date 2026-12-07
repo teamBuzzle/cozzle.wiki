@@ -48,7 +48,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Terminal](Terminal): keys, find, terminal settings
 - [Browser](Browser): address bar, staying signed in, extensions, developer tools
 - [Git graph](Git-Graph)
-- [GitHub pull requests and issues](GitHub)
+- [Pull requests and issues (GitHub, GitLab, Gitea)](GitHub)
 - [File editor](File-Editor)
 
 **Agents**
