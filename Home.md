@@ -60,6 +60,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Keyboard shortcuts](Keyboard-Shortcuts)
 - [Settings](Settings)
 - [Security and privacy](Security-and-Privacy)
+- [Reliability and supply chain](Reliability-and-Supply-Chain): CI, dependency and release checks
 - [For organizations](For-Organizations): managed policy, audit log, proxy
 - [Platform support](Platform-Support)
 - [FAQ and troubleshooting](FAQ)
