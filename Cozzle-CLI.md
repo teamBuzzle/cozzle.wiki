@@ -13,11 +13,11 @@ cozzle status     # all workspaces and tabs
 
 When the app starts, it picks a free port on `127.0.0.1` and a random token (48 hexadecimal characters). It passes both **only to terminals that cozzle opens**, through environment variables (`COZZLE_ADDR`, `COZZLE_TOKEN`). Other users cannot control cozzle.[^ipc]
 
-Terminals stay alive when cozzle restarts (after an update or a crash), so their environment still holds the old port and token. cozzle therefore also writes the current address, token, process ID and start time to `app.json` in the terminal host folder (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 700; the file is mode 600) each time it starts, and deletes the file when it quits. When the old address does not answer or the token is refused, `cozzle` reads that file and sends the command once more to the running app. It uses the file only if the folder and file belong to you, only you can open them, neither is a link, the address is on this computer, and the app process is alive. On Windows the folder is `%LOCALAPPDATA%\cozzle\pty`, which only you and administrators can open, and cozzle uses the file only if neither it nor the folder is a link.[^cli]
+Terminals stay alive when cozzle restarts (after an update or a crash), so their environment still holds the old port and token. cozzle therefore also writes the current address, token, process ID and start time to its own file, `app-<process id>.json`, in the terminal host folder (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 700; the file is mode 600) each time it starts, and deletes that file when it quits. Each running cozzle has its own file, so a second cozzle (a development build, say) that starts and ends does not leave the others unreachable. When the old address does not answer, the token is refused, or the app that opened the terminal has ended, `cozzle` sends the command once more to the most recently started cozzle that is still running. The token is still required. It uses a file only if the folder and file belong to you, only you can open them, neither is a link, the process ID in the name matches the file, the address is on this computer, and the app process is alive. On Windows the folder is `%LOCALAPPDATA%\cozzle\pty`, which only you and administrators can open, and cozzle uses the file only if neither it nor the folder is a link.[^cli]
 
 Each persistent terminal also gets `COZZLE_TERM`, its number in the terminal host. The app maps that number to the tab that shows the terminal now, so `self` still means the right tab after a restart. Tab IDs printed before a restart change; run `cozzle tab list` again.
 
-The `cozzle` command is also only on the `PATH` of cozzle terminals (`~/.cache/cozzle/bin-<process id>/`, mode 700). Outside cozzle, it prints:
+The `cozzle` command is also only on the `PATH` of cozzle terminals (`~/.cache/cozzle/bin-<process id>/`, mode 700). While the terminal host runs, a new cozzle keeps the folders of ended ones, so `cozzle` still works in terminals that outlived a restart. Outside cozzle, it prints:
 
 ```
 cozzle: Works only in a terminal opened in the cozzle app
@@ -82,7 +82,7 @@ Terminal tabs:
 Typing into a terminal can run any command as you, so cozzle checks who types where (`tab run`, `tab send`, `tab clear`):
 - An agent types without asking into its own tab and into tabs it created with `tab new` in the same workspace.
 - Any other tab (yours, one another agent created or runs in, or one in another workspace) needs your answer on a request card: "*agent* wants to type into tab 3 · *title*", showing what it would type. **Allow** types it once, **Allow for This Tab** also lets that agent type into that tab again until the tab closes, **Deny** refuses. The command waits for your answer.
-- An agent proves which tab it runs in with `COZZLE_TAB_KEY`, a secret cozzle gives each terminal; `COZZLE_TAB` alone only names a tab. A call without the matching key counts as an unknown agent and always gets the card. Terminals that kept running through a cozzle restart keep their old key, so after a restart their agents get the card for their own tabs too.
+- An agent proves which tab it runs in with `COZZLE_TAB_KEY`, a secret cozzle gives each terminal; `COZZLE_TAB` alone only names a tab. A call without the matching key counts as an unknown agent and always gets the card. A terminal that keeps running through a cozzle restart keeps its key: the terminal host remembers it and hands it back to cozzle, so after a restart its agent still types without a card into its own tab and the tabs it created, and cozzle remembers which tabs those are. A terminal host that has kept running since an older cozzle does not remember keys, so its terminals still get the card until the host restarts (it stops when its last terminal closes).
 - `tab new --run` reruns the command in an idle terminal only when the agent may type there without asking (see above); otherwise it opens a new tab, so it never types into your tab with the same name or command.
 - Organizations can forbid typing into tabs an agent did not create with the policy key `agentTabInput` ([For organizations](For-Organizations)).
 - Reading (`tab read`, `tab status`) needs no approval. A screen can show secrets, so the agent guide tells agents not to repeat them.
@@ -113,7 +113,7 @@ cozzle tab run 7 "pnpm test" && cozzle tab read 7 --until "(?m)^(PASS|FAIL)" --t
 cozzle tab send 7 --keys ctrl-c
 ```
 
-Tab fields in `tab list` and `status`: `id`, `workspace` (from 1), `kind` (terminal, browser, graph, editor, subagent), `title`, `cwd`, `active`, `visible`. `visible` is `main` (shown in the pane the user types in), `split` (shown in another pane) or `hidden`. `pane` is the pane number in reading order (from 1), or null when the view is not split.
+Tab fields in `tab list` and `status`: `id`, `workspace` (from 1), `kind` (terminal, browser, graph, editor, subagent), `title`, `cwd`, `active`, `visible`. `visible` is `main` (shown in the pane the user types in), `split` (shown in another pane) or `hidden`. `pane` is the pane number in reading order (from 1), or null when the view is not split. `owner` is the id of the agent terminal tab that last opened or used the tab through `cozzle`, or null.
 
 ## Workspaces
 
