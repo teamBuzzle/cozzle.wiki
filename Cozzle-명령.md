@@ -13,7 +13,7 @@ cozzle status     # 워크스페이스와 탭 전체
 
 앱이 켜질 때 `127.0.0.1`의 빈 포트와 무작위 토큰(48자리 16진수)을 정하고, 그 둘을 **cozzle이 연 터미널의 환경 변수로만** 넘깁니다(`COZZLE_ADDR`, `COZZLE_TOKEN`). 다른 사용자는 cozzle을 조작할 수 없습니다.[^ipc]
 
-터미널은 cozzle을 다시 켜도(업데이트·충돌) 살아 있어서, 그 환경에는 옛 포트와 토큰이 남습니다. 그래서 cozzle은 켤 때마다 지금 주소·토큰·프로세스 번호·켠 시각을 터미널 호스트 폴더(`$XDG_RUNTIME_DIR/cozzle` 또는 `~/Library/Caches/cozzle/pty`, 권한 700)의 `app.json`(권한 600)에도 적고, 끝낼 때 지웁니다. 옛 주소가 답하지 않거나 토큰이 거절되면 `cozzle`은 이 파일을 읽어 지금 켜진 앱에 명령을 한 번 더 보냅니다. 폴더와 파일이 본인 것이고 본인만 열 수 있으며 링크가 아니고, 주소가 이 컴퓨터 안이고, 앱 프로세스가 살아 있을 때만 이 파일을 씁니다. Windows에서는 이 파일을 쓰지 않습니다.[^cli]
+터미널은 cozzle을 다시 켜도(업데이트·충돌) 살아 있어서, 그 환경에는 옛 포트와 토큰이 남습니다. 그래서 cozzle은 켤 때마다 지금 주소·토큰·프로세스 번호·켠 시각을 터미널 호스트 폴더(`$XDG_RUNTIME_DIR/cozzle` 또는 `~/Library/Caches/cozzle/pty`, 권한 700)의 `app.json`(권한 600)에도 적고, 끝낼 때 지웁니다. 옛 주소가 답하지 않거나 토큰이 거절되면 `cozzle`은 이 파일을 읽어 지금 켜진 앱에 명령을 한 번 더 보냅니다. 폴더와 파일이 본인 것이고 본인만 열 수 있으며 링크가 아니고, 주소가 이 컴퓨터 안이고, 앱 프로세스가 살아 있을 때만 이 파일을 씁니다. Windows에서는 나와 관리자만 열 수 있는 `%LOCALAPPDATA%\cozzle\pty` 폴더에 두고, 폴더와 파일이 링크가 아닐 때만 씁니다.[^cli]
 
 이어지는 터미널에는 터미널 호스트 안의 번호인 `COZZLE_TERM`도 들어갑니다. 앱은 이 번호로 지금 그 터미널을 보이는 탭을 찾으므로, 다시 켠 뒤에도 `self`는 맞는 탭을 가리킵니다. 다시 켜기 전에 받은 탭 번호는 바뀌니 `cozzle tab list`로 다시 확인하세요.
 
@@ -71,8 +71,9 @@ cozzle tab rename <id> <이름>           # 이름을 비우면 원래 이름으
 - `--keys` 이름: `enter`, `tab`, `esc`, `backspace`, `space`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `delete`, `ctrl-a`~`ctrl-z`(`ctrl+c`도 됩니다). 모르는 이름이면 실패하고 아무것도 보내지 않습니다.
 - `tab read`는 화면 끝 `--lines`줄을 찍습니다. `--scrollback`은 화면 위 줄까지 읽습니다(탭이 위로 굴렀다 돌아옵니다). `--until <정규식>`은 화면이 맞을 때까지(0.2초마다, `--timeout` ms까지, 기본 10000, 최대 600000) 기다렸다 찍고, 시간이 지나면 화면을 담아 실패합니다. 한 줄 전체는 `(?m)^…$`로 맞춥니다.
 - `tab status`는 탭 항목에 더해 `program`(셸 앞에서 도는 명령, 프롬프트면 null), `agent`(Claude Code, Codex 등 아는 에이전트), `agent_state`(에이전트가 알린 상태: working, blocked, idle…), `input`(`allowed`, `ask`, `blocked`)을 줍니다. 프로그램이 끝나면 탭이 닫히므로 종료 코드는 없습니다.
-- 편집 탭: `tab read`는 저장하지 않은 편집까지 담아 `{ file, dirty, text }`를 줍니다. `tab reload`는 저장하지 않은 편집이 있으면 거절합니다(사라지기 때문입니다). 파일을 줄에 맞춰 열려면 `cozzle open <파일> --line N`.
+- 편집 탭: `tab read`는 저장하지 않은 편집까지 담아 `{ file, dirty, text }`를 줍니다. `tab reload`와 `tab close`는 저장하지 않은 편집이 있으면 거절합니다(사라지기 때문입니다). 파일을 줄에 맞춰 열려면 `cozzle open <파일> --line N`.
 - 브라우저 탭: `browser` 명령은 `--tab <id>`를 받습니다. `tab reload`, `tab status`(`url` 포함), `tab move`, `tab select`, `tab close`도 됩니다.
+- `tab close`는 프로그램이 도는 탭이어도 사용자에게 묻지 않습니다. 닫기 확인은 사용자가 직접 닫는 탭에만 뜹니다.
 
 ### 다른 탭에 입력하기
 
@@ -93,7 +94,7 @@ cozzle tab rename <id> <이름>           # 이름을 비우면 원래 이름으
 - `--name`을 주면 같은 이름·종류의 탭을 다시 씁니다. 터미널은 셸이 놀고 있을 때만 다시 쓰고, `--run`은 그 탭에서 돕니다(`rerun`, `--run`이 없으면 `idle`). `--run`을 주면 에이전트가 묻지 않고 입력할 수 있는 터미널만 다시 치고, 아니면 새 탭을 엽니다.
 - 새 탭이면 `reused`는 `false`입니다.
 - `--new`는 같은 이름이 있어도 새로 만듭니다.
-- `--split`은 그 탭을 사용자 화면 옆 칸에 보입니다. `--focus`는 그 탭으로 옮겨 갑니다.
+- `--split`은 그 탭을 사용자 화면 옆 칸에 보입니다. `--focus`는 그 탭으로 옮겨 갑니다. 사용자의 키보드 입력 자리는 `--focus`일 때만 옮겨 가고, 에이전트가 열거나 불러온 탭이 가져가지 않습니다.
 - 결과: `{ id, kind, reused, visible, pane }`. `--split`이 자리를 못 찾아 탭 줄에만 넣었으면 `listed: true`가 붙습니다.[^commands]
 
 `--split`, `tab split`, `browser open --split`, `open`이 탭을 두는 자리:
@@ -182,15 +183,17 @@ cozzle browser fill <ref|css> <text>    # input·textarea·select·contenteditab
 cozzle browser press [key]              # 기본 Enter. Tab, Escape …
 cozzle browser scroll [up|down|top|bottom|ref]  # 기본 down
 cozzle browser wait <css|text:글자>
+cozzle browser ask "<할 일>" [--until <css|ref|text:글자> | --url <패턴> | --gone <대상>] [--timeout 600000]
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
 cozzle browser back | forward | reload  # open처럼 기다림
-cozzle browser device <fit|mobile|tablet|pc|tv>
+cozzle browser device <fit|mobile|tablet|pc|tv>  # 페이지의 CSS 너비를 찍음
 cozzle browser extensions               # 설치한 확장·사용자 스크립트 목록
 ```
 
 - `open`은 대상 탭을 다시 씁니다. `--new`면 새 탭에 엽니다. `--split`은 사용자 화면 옆 칸에 보입니다([탭](#탭) 참고). `--split` 없이 만든 새 탭은 탭 줄에만 들어갑니다.
 - 페이지를 기다리는 명령은 `--timeout <ms>`(기본 15000)를 받습니다.
+- `ask`는 사용자에게 탭에서 할 일(로그인, 인증 코드, 캡차)을 부탁합니다. 페이지 위에 **완료했어요**·**못 해요** 단추가 있는 줄을 띄우고, 탭에 표시를 하고, 알림을 보냅니다([브라우저](브라우저#에이전트가-도움을-청할-때)). `--until`·`--url`·`--gone` 조건이 맞거나 사용자가 답할 때까지(기본 10분) 기다리고 `result`를 찍습니다: `met`·`done`(종료 코드 0), `reason`이 붙은 `skipped`(1), `timeout`(2).
 - `open`·`back`·`forward`·`reload`는 페이지를 다 열면 `tab`·`ok`·`url`·`title`을 답하고, 시간이 지나면 `ok: false`로 답합니다. 열기가 취소되거나(같은 탭에 뒤이은 `open` 등) 실패하거나, 페이지가 그대로면(204 응답, 내려받기, 떠나기를 막는 페이지) 까닭을 적고 실패합니다(종료 코드 1). `back`·`forward`는 방문 기록에 갈 페이지가 없으면 실패합니다.
 - 작업 순서: `open` → `snapshot` → ref로 `click`·`fill` → 다시 `snapshot`이나 `text`로 확인.
 - ref는 페이지가 바뀌면 다시 `snapshot`으로 받습니다.
@@ -240,6 +243,12 @@ cozzle browser draw clear
 
 그림은 클릭을 막지 않고 스크롤을 따라갑니다. `box`·`highlight`는 안쪽 스크롤 상자·같은 origin iframe·고정 요소 안에서도, 확대나 기기 크기를 바꿔도 요소를 따라 붙습니다. 좌표를 짐작하기보다 `snapshot`의 ref로 `box`·`highlight`를 쓰는 편이 정확합니다. 요소가 사라지면 1초쯤마다 다시 찾고, 5초쯤 지나면 그림을 지웁니다.
 
+`--label` 이름표는 글자를 끝까지 다 보여 줍니다. 길면 여러 줄로 접고(상자 너비, 적어도 280px, 창 너비를 넘지 않음), 띄어쓰기 없는 한국어도 글자 사이에서 접습니다. 자리는 상자 위, 아래, 상자 안 왼쪽 위, 오른쪽, 왼쪽 가운데 화면 안에 있으면서 다른 상자나 이름표를 가리지 않는 첫 자리입니다. 빈자리가 없으면 가장 가까운 빈 줄로 옮기고 상자까지 가는 가는 선을 긋습니다. 페이지를 스크롤하거나 창 크기가 바뀌면 다시 자리를 잡습니다.
+
+그림은 그린 탭에만 있습니다. 보고 있지 않은 탭(`--tab`)에 그린 그림은 그 탭을 열 때 나타나고, 다른 탭 위에는 보이지 않습니다.
+
+그림은 탭에 남습니다. 새로 고침하거나 같은 주소로 돌아오거나 cozzle을 닫았다 다시 열면 페이지가 뜬 뒤 다시 그립니다. 요소에 그린 그림은 CSS 경로로 요소를 다시 찾고, 요소가 없으면 그 요소가 있던 자리에 그립니다. 다른 주소로 가거나 `draw clear`를 하면 지워집니다.
+
 ### 개발자 도구
 
 ```
@@ -250,13 +259,13 @@ cozzle browser storage             # localStorage·sessionStorage
 cozzle browser cookies             # 지금 주소의 쿠키(HttpOnly 포함)
 cozzle browser perf                # 로드 시간·리소스 수
 cozzle browser devtools            # 사용자에게 웹 검사기를 엽니다
-cozzle browser design [on|off]     # 디자인 모드: 사용자가 요소를 눌러 에이전트에게 메모를 보냅니다(macOS)
+cozzle browser design [on|off]     # 디자인 모드: 사용자가 요소를 눌러 에이전트에게 메모를 보냅니다
 ```
 
 ## 파일 열기
 
 ```
-cozzle open <파일> [--line N]
+cozzle open <파일> [--line N] [--focus]
 ```
 
 상대 경로는 명령을 친 셸의 작업 폴더 기준입니다. 결과: `{ id, kind: editor }`. 자세한 동작은 [파일 편집기](파일-편집기)에 있습니다.

@@ -39,10 +39,9 @@ You are in a terminal outside cozzle, or in a shell that lost the `COZZLE_ADDR` 
 
 ### Claude limits are missing in the status bar
 
-cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves.[^usage] The bar shows **Limits n/a** when:
+cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves, and keeps the last reported value.[^usage] No limit batteries show (hold the pointer on **Claude** to see why) when no status line with limits was ever saved in the last 7 days:
 
 - You started Claude Code with `command claude` or with your own `--settings`, so cozzle did not set its status line command.
-- No Claude Code status line with limits was saved in the last 5 minutes (no Claude Code session has redrawn its status line).
 - Claude Code has no plan limits to report: an API key or a cloud provider account, `claude -p`, or a version that does not send `rate_limits`.
 
 The model and context can also come from the session log, so they still appear. See [AI agents](AI-Agents#usage-and-context-display).
@@ -86,7 +85,7 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 ## Known limitations
 
 **Operating systems**
-- On Linux and Windows, saved browser logins live in an encrypted vault you unlock with a master password, not in the system password store; see [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows). The request card before agents use them is macOS-only, so there agents are refused while that setting is on.
+- On Linux and Windows, saved browser logins live in an encrypted vault you unlock with a master password, not in the system password store; see [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows).
 - Only on macOS does cozzle show browser JS dialogs (`alert`, `confirm`, `prompt`) itself. Other systems use the web view engine's default behavior.
 - Browser extensions need macOS 15.4 or later.
 - The info panel (About cozzle) and the menu bar exist only on macOS.
@@ -119,10 +118,10 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 
 cozzle has no account, server or telemetry. Every outbound request is listed in [Security and privacy](Security-and-Privacy#outbound-network-requests).
 
-### Outside pull requests are not accepted
+### Can I send a pull request?
 
-Pull requests from outside the team are closed automatically.[^close-prs] Send bugs, ideas and questions as [issues](Feedback-and-Issues).
+Yes. Anyone can open a pull request.[^close-prs] For a bigger change, open an [issue](Feedback-and-Issues) first to agree on the approach. A team member reviews every outside pull request, and only team members merge.
 
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^close-prs]: [.github/workflows/close-external-prs.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml)
+[^close-prs]: [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
 [^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)

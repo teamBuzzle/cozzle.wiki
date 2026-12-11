@@ -178,7 +178,7 @@ This tab shows what Claude Code or Codex loads in the workspace.[^agent-config]
 
 1. Pick **Claude Code** or **Codex** at the top.
 2. Click a group to expand it. Groups start collapsed, and empty groups are hidden.
-3. Click an item to open its file in an editor tab. Markdown files open in the view mode, with the frontmatter as a table.
+3. Click an item, or move to it with Tab and press Enter, to open its file in an editor tab. Markdown files open in the view mode, with the frontmatter as a table.
 
 | Group | What it lists |
 |---|---|
@@ -200,9 +200,9 @@ Agents read the full list, including settings summaries and plugins, with `cozzl
 
 ### Sessions
 
-This tab lists up to 50 recent Claude Code and Codex sessions that ran in the open workspace folders, newest first.[^sessions] Each row shows the title, tool, workspace, branch and message count.
+This tab lists up to 50 recent Claude Code and Codex sessions that ran in the open workspace folders, newest first.[^sessions] Each row shows the tool's icon, the title and a ▷ mark, and below them the time, workspace, branch and message count.
 
-To continue an earlier session, right-click its row and click **Resume this session**. cozzle opens a terminal tab in the session's folder and runs `claude --resume <id>` or `codex resume <id>`. The same menu has **Copy title** and **Copy session ID**.
+To continue an earlier session, click its row (or move to it with Tab and press Enter). cozzle opens a terminal tab in the session's folder and runs `claude --resume <id>` or `codex resume <id>`. Right-click a row for **Resume this session**, **Copy title** and **Copy session ID**.
 
 cozzle reads:
 - Claude Code: `~/.claude/projects/<folder path>/<session>.jsonl`
@@ -233,7 +233,7 @@ Operating system notifications:
 - When cozzle runs as a macOS app bundle, it uses Notification Center. The build scripts sign the app with the bundle ID as its signing identifier, which Notification Center needs to accept an ad-hoc signed build. If Notification Center still refuses the signature, cozzle uses the older notification center. cozzle asks for notification permission the first time it starts.
 - In Notification Center, notifications are grouped per tab. A permission notification has **Allow** and **Deny** buttons that answer without bringing cozzle to the front.
 - When cozzle runs as a plain executable on macOS (not an app bundle), it shows no operating system notification. The notification stays in the list.
-- Linux uses `notify-send`: clicking a notification goes where it points, and a permission notification has **Allow** and **Deny**, as on macOS (a `notify-send` without actions shows a plain notification). Windows uses a PowerShell toast, which does not move you inside cozzle.
+- Linux uses `notify-send`: clicking a notification goes where it points, and a permission notification has **Allow** and **Deny**, as on macOS (a `notify-send` without actions shows a plain notification). On Windows, clicking a toast goes where it points and a permission toast has **Allow** and **Deny** too. The toast opens a `cozzle:` link, which cozzle registers for your user each time it starts (`HKEY_CURRENT_USER\Software\Classes\cozzle`, no administrator needed); Windows starts `cozzle.exe` with the link, which hands it to the running cozzle. Each link carries a secret of that cozzle run, so a web page or another link cannot click or answer for you, and a toast from an earlier run only opens cozzle. Removing cozzle leaves that registry key; delete it to remove the link.
 
 ### Clicking a notification
 

@@ -2,7 +2,7 @@ English | [한국어](제보와-이슈)
 
 # Feedback and issues
 
-This page explains how to send bugs, feature requests and questions to the team. cozzle is built by the Buzzle team. **Pull requests from outside the team are not accepted and are closed automatically.**[^close-prs] Open an issue instead, and the team will look at it.
+This page explains how to send bugs, feature requests and questions to the team. cozzle is built by the Buzzle team. Anyone can also open a pull request; for a bigger change, open an issue first to agree on the approach.[^close-prs] A team member reviews every outside pull request, and only team members merge.
 
 **Open an issue: https://github.com/teamBuzzle/cozzle/issues/new/choose**
 
@@ -89,7 +89,7 @@ A report holds the time, cozzle version, operating system, which part failed, an
 | `wontfix` | Not planned this time |
 | `platform: macOS` · `platform: Linux` · `platform: Windows` | Happens only on that operating system |
 
-[^close-prs]: [.github/workflows/close-external-prs.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/close-external-prs.yml)
+[^close-prs]: [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
 [^templates]: [.github/ISSUE_TEMPLATE/](https://github.com/teamBuzzle/cozzle/blob/main/.github/ISSUE_TEMPLATE)
 [^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
 [^security]: [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)
