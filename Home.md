@@ -27,7 +27,7 @@ Or use the dmg:
 3. Open cozzle once. macOS blocks it, because the app is not signed with an Apple Developer ID.
 4. Go to System Settings → Privacy & Security and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/cozzle.app`.
 
-If Releases is empty, the first release has not been published yet, so build from source. To build and run cozzle for the first time, see [Getting started](Getting-Started).
+To build cozzle from source or run it for the first time, see [Getting started](Getting-Started).
 
 ## The window
 
@@ -35,7 +35,7 @@ If Releases is empty, the first release has not been published yet, so build fro
 |---|---|
 | Left sidebar | Workspaces (folders), their tabs, and the subagents of each tab. **New tab** and **New workspace** buttons |
 | Center | The tab bar and the current tab. You can split it into panes to show several tabs at once |
-| Right panel | Four icon tabs: Files, Source Control, Search, Agent. The bell button opens notifications and the gear button opens settings |
+| Right panel | Four icons: Files, Source Control, Search, Agent. **⋯** opens Problems and Debug. The bell button opens notifications and the gear button opens settings |
 | Status bar | Model, remaining plan limits and remaining context of Claude Code or Codex running in a cozzle terminal. On the right, the working folder of the current tab |
 | Menu bar (macOS) | cozzle, File, Edit, View, Go, Window and Help menus[^menubar] |
 

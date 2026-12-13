@@ -205,9 +205,13 @@ cozzle browser extensions               # installed extensions and user scripts
 ### Page tools (WebMCP)
 
 ```
-cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin
+cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin; warnings
 cozzle browser call <tool> [json-object] [--max 65536]   # runs the tool; returns content (or value)
 ```
+
+- Form tools (`<form toolname tooldescription>`) are listed after registered tools with `form: true` and `autosubmit`. Their `inputSchema` comes from the form's named, enabled fields as a browser derives it (text, date and time, number and range, select, checkbox, radio, color; `required`, `min`, `max`, `step`, `pattern`, options). A name already taken or against the name rules is skipped.
+- `call` on a form tool fills the fields (firing `input` and `change`) and returns `submitted: false` with a `note`; the user submits. With `toolautosubmit` it checks the form's validation, submits it (`SubmitEvent.agentInvoked` is `true`) and returns `submitted: true`, plus the value the page passes to `SubmitEvent.respondWith()`. An unknown field or a value the field does not take fails without changing the form.
+- `warnings` lists schema problems of the tab's origin, up to 50, each with `severity` (`error` or `warning`), `code`, `message`, and `tool` and `element` when known: `missing-tool-name`, `missing-tool-description`, `required-param-missing-name` (errors), `param-missing-name`, `param-missing-description` (warnings), `invalid-pattern` and `invalid-schema` (a `registerTool` schema that does not serialize to a JSON object; the call throws a `TypeError`). Each is also written once to the page console as `WebMCP: ...`.
 
 - Only https and localhost pages have tools. `tools` lists tools of the tab's origin, including same-origin frames (`frame` is the frame number from `snapshot`), up to 100.
 - `call` checks the input against `inputSchema` (`type`, `required`, `enum`, `properties`, `items`, `additionalProperties: false`) before it runs the tool. Input is one JSON object, 64 KB at most; without input the tool gets `{}`.
@@ -317,7 +321,7 @@ cozzle notify <title> [body]           # cozzle notification + operating system 
 cozzle guide                           # same as help, --help, -h
 ```
 
-- `panel` also accepts `파일`, `소스`, `git`, `source-control`, `검색`, `에이전트`, `알림` and `설정`. `sessions` and `세션` open the Sessions tab of the Agent section.
+- `panel` also accepts `파일`, `소스`, `git`, `source-control`, `검색`, `에이전트`, `알림` and `설정`. `sessions` and `세션` open Sessions in the Agent section.
 - `debug status`, `debug stack` and `debug vars` read your debug session (state, stopped place, frames, the selected frame's variables). `debug eval <expression>` asks you on the request card first; **Allow for This Tab** lets that agent tab evaluate until the tab closes or a new debug session starts; each evaluation shows in the debug console, and the audit log records the decision without the expression.
 - `diagnostics` lists what the language servers and linters report, the same list as the **Problems** panel. Lines and columns count from 1. `--severity warning` lists warnings and errors, `error` only errors. Only files open in an editor tab are checked, so `--file` with a file that is not open fails and says to `cozzle open` it first.
 - `notify` also shows an operating system notification unless the user turned off system notifications in Settings.

@@ -203,9 +203,13 @@ cozzle browser extensions               # 설치한 확장·사용자 스크립�
 ### 페이지 도구 (WebMCP)
 
 ```
-cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin
+cozzle browser tools                       # name, title, description, inputSchema, annotations, frame, origin; warnings
 cozzle browser call <도구> [JSON 객체] [--max 65536]      # 도구를 돌리고 content(또는 value)를 돌려줌
 ```
+
+- 폼 도구(`<form toolname tooldescription>`)는 등록한 도구 뒤에 `form: true`, `autosubmit`과 함께 보여요. `inputSchema`는 폼에서 이름이 있고 켜진 칸으로 브라우저와 같은 방식으로 만들어요(텍스트, 날짜·시간, 숫자·범위, select, 체크박스, 라디오, 색, 그리고 `required`·`min`·`max`·`step`·`pattern`·선택지). 이미 쓴 이름이나 이름 규칙에 안 맞는 폼은 빠져요.
+- 폼 도구를 `call`하면 칸을 채우고(`input`·`change` 이벤트) `submitted: false`와 `note`를 돌려줘요. 제출은 사용자가 해요. `toolautosubmit`이 있으면 폼 검사를 거쳐 제출하고(`SubmitEvent.agentInvoked`가 `true`) `submitted: true`와 함께 페이지가 `SubmitEvent.respondWith()`로 넘긴 값을 돌려줘요. 없는 칸이나 칸이 받지 않는 값이면 폼을 바꾸지 않고 실패해요.
+- `warnings`는 탭 origin의 스키마 문제를 50개까지 보여요. 항목마다 `severity`(`error`·`warning`), `code`, `message`, 알 때는 `tool`·`element`가 있어요. `missing-tool-name`, `missing-tool-description`, `required-param-missing-name`은 오류, `param-missing-name`, `param-missing-description`은 경고이고, `invalid-pattern`과 `invalid-schema`(JSON 객체로 바뀌지 않는 `registerTool` 스키마, 호출은 `TypeError`를 던짐)도 있어요. 같은 내용이 페이지 콘솔에 `WebMCP: ...`로 한 번씩 남아요.
 
 - 도구는 https·localhost 페이지에만 있어요. `tools`는 탭과 같은 origin의 도구를 같은 origin 프레임까지 100개까지 보여요(`frame`은 `snapshot`의 프레임 번호).
 - `call`은 도구를 돌리기 전에 입력이 `inputSchema`(`type`, `required`, `enum`, `properties`, `items`, `additionalProperties: false`)에 맞는지 봐요. 입력은 JSON 객체 하나, 64 KB까지이고, 없으면 `{}`를 넘겨요.
@@ -315,7 +319,7 @@ cozzle notify <제목> [내용]            # cozzle 알림 + 운영체제 알림
 cozzle guide                           # help, --help, -h도 같음
 ```
 
-- `panel`은 `파일`, `소스`, `git`, `source-control`, `검색`, `에이전트`, `알림`, `설정`도 받아요. `sessions`·`세션`은 에이전트 구역의 세션 탭을 열어요.
+- `panel`은 `파일`, `소스`, `git`, `source-control`, `검색`, `에이전트`, `알림`, `설정`도 받아요. `sessions`·`세션`은 에이전트 구역의 세션을 열어요.
 - `debug status`, `debug stack`, `debug vars`는 사용자의 디버그 세션(상태, 멈춘 자리, 프레임, 고른 프레임의 변수)을 읽어요. `debug eval <식>`은 먼저 요청 카드로 묻고, **이 탭에서 허용**하면 그 탭이 닫히거나 새 디버그 세션이 시작될 때까지 묻지 않고 실행해요. 실행한 식은 디버그 콘솔에 보이고, 감사 기록에는 식 없이 결정만 남아요.
 - `diagnostics`는 언어 서버와 린터가 알린 문제를 **문제** 패널과 같은 목록으로 돌려줘요. 줄과 칸은 1부터 세어요. `--severity warning`은 경고와 오류를, `error`는 오류만 보여요. 편집 탭에 열린 파일만 검사하므로, 열리지 않은 파일을 `--file`로 주면 먼저 `cozzle open` 하라는 오류가 나요.
 - `notify`는 설정에서 시스템 알림을 끄지 않았다면 운영체제 알림으로도 떠요.
