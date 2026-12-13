@@ -176,8 +176,10 @@ cozzle picks the target tab in this order:[^commands]
 
 If there is no target, only `open` creates a new tab (with the `--name` name, if given). Other commands fail.
 
+Without `--tab`, only tabs of the `--session <name>` given count (tabs without a session when it is not given), so a command for a test account never lands in your own tabs. `open --session <name>` creates the tab in that session, with its own cookies and storage.
+
 ```
-cozzle browser open <url> [--split] [--new] [--name name] [--focus]   # same as goto; waits for the load. url may be file:///… or an absolute path (reads only that file's folder)
+cozzle browser open <url> [--split] [--new] [--name name] [--session name] [--focus]   # same as goto; waits for the load. url may be file:///… or an absolute path (reads only that file's folder)
 cozzle browser info                     # tab, url (the page shown, not one still loading), title, device
 cozzle browser snapshot [--limit 300]   # clickable and editable elements with refs (e1, e2...)
 cozzle browser click <ref|css>
@@ -185,7 +187,9 @@ cozzle browser fill <ref|css> <text>    # input, textarea, select, contenteditab
 cozzle browser press [key]              # Enter by default. Tab, Escape ...
 cozzle browser scroll [up|down|top|bottom|ref]  # down by default
 cozzle browser wait <css|text:words>
-cozzle browser ask "<what to do>" [--until <css|ref|text:words> | --url <pattern> | --gone <target>] [--timeout 600000]
+cozzle browser ask "<what to do>" [--until <css|ref|text:words> | --url <pattern> | --gone <target>] [--timeout 600000]  # a condition already true fails at once
+cozzle browser ask --tab <id> --done | --cancel  # end that tab's pending request
+cozzle browser session delete <name>    # delete a separate session's cookies and storage (close its tabs first)
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
 cozzle browser back | forward | reload  # wait like open
@@ -195,7 +199,7 @@ cozzle browser extensions               # installed extensions and user scripts
 
 - `open` reuses the target tab. With `--new`, it opens a new tab. `--split` shows it beside the user's view (see [Tabs](#tabs)); a new tab without `--split` only goes into a tab bar.
 - Commands that wait for the page take `--timeout <ms>` (15000 by default).
-- `ask` asks the user to do a step in the tab (sign in, a verification code, a captcha): a bar above the page with **Done** and **Can't do it**, a mark on the tab and a notification (see [Browser](Browser#when-an-agent-needs-you)). It waits until the `--until`, `--url` or `--gone` condition holds or the user answers, up to 10 minutes by default, and prints `result`: `met` or `done` (exit code 0), `skipped` with a `reason` (1) or `timeout` (2).
+- `ask` asks the user to do a step in the tab (sign in, a verification code, a captcha): a bar above the page with **Not now** and **I've done it**, a hand icon on the tab and a notification titled **Request from <agent>** (see [Browser](Browser#when-an-agent-needs-you)). It waits until the `--until`, `--url` or `--gone` condition holds or the user answers, up to 10 minutes by default, and prints `result`: `met` or `done` (exit code 0), `skipped` with a `reason` (1) or `timeout` (2).
 - `open`, `back`, `forward` and `reload` answer `tab`, `ok`, `url` and `title` when the page has loaded, or with `ok: false` after the timeout. They fail with the reason (exit code 1) when the load is cancelled, for example by a later `open` on the same tab, when it fails, or when the page stays the same (a 204 answer, a download, or a page that blocks leaving). `back` and `forward` fail when there is no page in the history.
 - Typical order: `open` → `snapshot` → `click` or `fill` with a ref → `snapshot` or `text` again to check.
 - After the page changes, get new refs with `snapshot`.

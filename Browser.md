@@ -49,13 +49,26 @@ A size larger than the tab is scaled down to fit, keeping its ratio, and centere
 
 ## Staying signed in
 
-All browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in.[^browser-data]
+Browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in.[^browser-data] Tabs in a [separate session](#separate-sessions) keep their own.
 
 - On macOS, the web view's default store is already kept on disk. The web view drops session cookies (cookies without an expiry time) when the app quits, so cozzle writes them to `~/.config/cozzle/browser-session-cookies.plist` (readable only by you, mode 600) and restores them before the first tab of the next run.
 - On Windows and Linux, cozzle gives the web view a cozzle folder under the user data folder.
 - To remove everything, go to [Settings](Settings#browser) → Browser → **Advanced** → **Site data**, click **Clear…**, and confirm with **Clear all**. This signs you out of every site.
 
 Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
+
+### Separate sessions
+
+An agent that tests with another account (a QA or test account) opens the site in a separate session: `cozzle browser open <url> --session qa`. Signing in there does not sign you out in your own tabs.
+
+- A session's tabs share cookies, localStorage and IndexedDB only with each other. Two tabs on the same site can be signed in to different accounts.
+- Such a tab shows a person icon in the tab bar, and the icon with the session name in the left sidebar. Hover it to see the name.
+- Sessions survive a restart like other tabs. Saved logins and passkeys work in them per site, as in other tabs.
+- A popup from a session's tab opens in the same session. **Clear…** in Settings clears only the default session.
+- To delete a session's data, close its tabs and run `cozzle browser session delete <name>`.
+- On macOS a separate session needs macOS 14 or later; on older versions the command fails and nothing changes. On Windows and Linux each session gets its own web view data folder.
+
+The agent guide tells agents to use a separate session for test accounts and never to switch the account of your default session.[^agent-guide]
 
 ### Saved logins
 
@@ -86,11 +99,13 @@ Only you can start a passkey request. cozzle lets a request through only after y
 
 Some steps only you can do: signing in to an account the agent has no saved login for, a verification code or passkey, a captcha, or an approval. The agent then runs `cozzle browser ask`, and the browser tab tells you what to do:
 
-- A bar above the tab's page names the agent and the request, with **Done** and **Can't do it**. It does not take the keyboard, so you can keep typing where you were.
-- The tab shows a dot and a colored line in the tab bar, and **Needs you** in the left sidebar.
-- A system notification with sound and an in-app notification, both titled **Your action needed**. Clicking them opens the tab. If you are already looking at the tab, only the bar and the in-app notification appear.
+- A calm bar above the tab's page. The first line is the first sentence of the request, in bold. The second line names the agent and the rest of the request, folded to one line; when it is long, **More** and **Less** unfold and fold it. The buttons are **Not now** and **I've done it**. The bar does not take the keyboard, so you can keep typing where you were.
+- In the tab bar and the left sidebar, the tab's icon turns into a hand, and the request is its tooltip. The sidebar also says **Needs you**.
+- A system notification with sound and an in-app notification, both titled **Request from <agent>**. Clicking them opens the tab. If you are already looking at the tab, only the bar and the in-app notification appear.
 
-Do the step in the page. The bar goes away by itself when the page shows what the agent waits for (for example, the sign-in form is gone); otherwise press **Done**. Press **Can't do it** if you cannot or will not do it now, and the agent goes on without it. Closing the tab counts as **Can't do it**. After 10 minutes without an answer, the bar goes away and the agent is told it timed out.[^agent-guide]
+Do the step in the page. The bar goes away by itself when the page shows what the agent waits for (for example, the sign-in form is gone); otherwise press **I've done it**. Press **Not now** if you cannot or will not do it now, and the agent goes on without it. Closing the tab counts as **Not now**. After 10 minutes without an answer, the bar goes away and the agent is told it timed out.[^agent-guide]
+
+The bar also goes away when the agent ends the request itself (for example, after you tell it in the chat that you are done) or when its waiting command stops. A request without a condition ends only by one of these; a condition that is already true when the agent asks is refused, so the bar never closes before you act. If cozzle restarts while the agent waits, the request comes back on the restored tab.
 
 ## JavaScript dialogs
 

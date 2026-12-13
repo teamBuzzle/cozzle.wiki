@@ -174,8 +174,10 @@ cozzle issue queue                  # 실행 중(issue, tab), 대기, 마친 이
 
 대상이 없으면 `open`만 새 탭을 만들고(`--name`이 있으면 그 이름으로), 나머지는 오류를 내요.
 
+`--tab`이 없으면 준 `--session <이름>`의 탭만 대상이 돼요(주지 않으면 세션 없는 탭만). 그래서 테스트 계정용 명령이 내 탭에 닿지 않아요. `open --session <이름>`은 쿠키·저장소를 따로 쓰는 그 세션에 탭을 만들어요.
+
 ```
-cozzle browser open <url> [--split] [--new] [--name 이름] [--focus]   # goto도 같음. 로드 완료까지 기다림. url은 file:///…나 절대 경로도 됨(그 파일이 든 폴더만 읽음)
+cozzle browser open <url> [--split] [--new] [--name 이름] [--session 이름] [--focus]   # goto도 같음. 로드 완료까지 기다림. url은 file:///…나 절대 경로도 됨(그 파일이 든 폴더만 읽음)
 cozzle browser info                     # tab, url(아직 여는 중이 아닌 보이는 페이지), title, device
 cozzle browser snapshot [--limit 300]   # 클릭·입력 가능한 요소와 ref(e1, e2…)
 cozzle browser click <ref|css>
@@ -183,7 +185,9 @@ cozzle browser fill <ref|css> <text>    # input·textarea·select·contenteditab
 cozzle browser press [key]              # 기본 Enter. Tab, Escape …
 cozzle browser scroll [up|down|top|bottom|ref]  # 기본 down
 cozzle browser wait <css|text:글자>
-cozzle browser ask "<할 일>" [--until <css|ref|text:글자> | --url <패턴> | --gone <대상>] [--timeout 600000]
+cozzle browser ask "<할 일>" [--until <css|ref|text:글자> | --url <패턴> | --gone <대상>] [--timeout 600000]  # 이미 참인 조건은 바로 실패
+cozzle browser ask --tab <id> --done | --cancel  # 그 탭의 요청을 끝냄
+cozzle browser session delete <이름>    # 별도 세션의 쿠키·저장소를 지움(그 탭들을 먼저 닫기)
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
 cozzle browser back | forward | reload  # open처럼 기다림
@@ -193,7 +197,7 @@ cozzle browser extensions               # 설치한 확장·사용자 스크립�
 
 - `open`은 대상 탭을 다시 써요. `--new`면 새 탭에 열어요. `--split`은 사용자 화면 옆 칸에 보여요([탭](#탭) 참고). `--split` 없이 만든 새 탭은 탭 줄에만 들어가요.
 - 페이지를 기다리는 명령은 `--timeout <ms>`(기본 15000)를 받아요.
-- `ask`는 사용자에게 탭에서 할 일(로그인, 인증 코드, 캡차)을 부탁해요. 페이지 위에 **완료했어요**·**못 해요** 단추가 있는 줄을 띄우고, 탭에 표시를 하고, 알림을 보내요([브라우저](브라우저#에이전트가-도움을-청할-때)). `--until`·`--url`·`--gone` 조건이 맞거나 사용자가 답할 때까지(기본 10분) 기다리고 `result`를 찍어요: `met`·`done`(종료 코드 0), `reason`이 붙은 `skipped`(1), `timeout`(2).
+- `ask`는 사용자에게 탭에서 할 일(로그인, 인증 코드, 캡차)을 부탁해요. 페이지 위에 **나중에**·**다 했어요** 단추가 있는 줄을 띄우고, 탭 아이콘을 손 모양으로 바꾸고, **<에이전트 이름>의 요청** 알림을 보내요([브라우저](브라우저#에이전트가-도움을-청할-때)). `--until`·`--url`·`--gone` 조건이 맞거나 사용자가 답할 때까지(기본 10분) 기다리고 `result`를 찍어요: `met`·`done`(종료 코드 0), `reason`이 붙은 `skipped`(1), `timeout`(2).
 - `open`·`back`·`forward`·`reload`는 페이지를 다 열면 `tab`·`ok`·`url`·`title`을 답하고, 시간이 지나면 `ok: false`로 답해요. 열기가 취소되거나(같은 탭에 뒤이은 `open` 등) 실패하거나, 페이지가 그대로면(204 응답, 내려받기, 떠나기를 막는 페이지) 까닭을 적고 실패해요(종료 코드 1). `back`·`forward`는 방문 기록에 갈 페이지가 없으면 실패해요.
 - 작업 순서: `open` → `snapshot` → ref로 `click`·`fill` → 다시 `snapshot`이나 `text`로 확인.
 - ref는 페이지가 바뀌면 다시 `snapshot`으로 받아요.
