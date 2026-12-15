@@ -21,7 +21,7 @@ Press Enter to move focus to the page.
 - The address bar shows the address of the page you see. While a new page is still loading, it keeps the old address, and if the load is cancelled or fails, the old address stays.
 
 - `file:` addresses open only when you or an agent opened them. A local page can follow links to files in the same folder (and its subfolders); a file opened alone (directly in `/`, a top-level folder or your home folder) allows only that exact file. A web page cannot move to or open a `file:` address. Besides `file:`, cozzle navigates only to `http`, `https`, `about:blank` and `about:srcdoc`; `data:` loads only inside a frame and `blob:` inside a frame or from a page of the blob's own site. No app links or other schemes.
-- Links that open a new window open in the same tab by default. A setting can open them in the default browser of the operating system instead.
+- A link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. A setting can open such links in the default browser of the operating system instead.
 
 ## Buttons and keys
 
@@ -53,7 +53,7 @@ Browser tabs share cookies, localStorage and IndexedDB, and the data survives a 
 
 - On macOS, the web view's default store is already kept on disk. The web view drops session cookies (cookies without an expiry time) when the app quits, so cozzle writes them to `~/.config/cozzle/browser-session-cookies.plist` (readable only by you, mode 600) and restores them before the first tab of the next run.
 - On Windows and Linux, cozzle gives the web view a cozzle folder under the user data folder.
-- To remove everything, go to [Settings](Settings#browser) → Browser → **Advanced** → **Site data**, click **Clear…**, and confirm with **Clear all**. This signs you out of every site.
+- To remove everything, go to [Settings](Settings#browser) → Browser → **Advanced** → **Site data**, click **Clear…**, and confirm with **Clear all**. This signs you out of every site, in [separate sessions](#separate-sessions) too.
 
 Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
 
@@ -62,10 +62,12 @@ Agents use the session you signed in with. The agent guide tells them not to ask
 An agent that tests with another account (a QA or test account) opens the site in a separate session: `cozzle browser open <url> --session qa`. Signing in there does not sign you out in your own tabs.
 
 - A session's tabs share cookies, localStorage and IndexedDB only with each other. Two tabs on the same site can be signed in to different accounts.
-- Such a tab shows a person icon in the tab bar, and the icon with the session name in the left sidebar. Hover it to see the name.
+- Such a tab shows a cookie icon in the tab bar. The left sidebar adds a label with the session name, such as **Separate login · qa**. Hover either one to see the name and what it means.
 - Sessions survive a restart like other tabs. Saved logins and passkeys work in them per site, as in other tabs.
-- A popup from a session's tab opens in the same session. **Clear…** in Settings clears only the default session.
-- To delete a session's data, close its tabs and run `cozzle browser session delete <name>`.
+- A session name is 1-32 lowercase letters, digits, `-` or `_`. Capital letters are refused, so `QA` and `qa` can never be two sessions that share one folder.
+- A popup from a session's tab opens in the same session. So does the browser tab that **Compare Side by Side** opens for a worktree: it uses the session of the tab it shows.
+- **Clear…** in Settings clears every separate session along with the default one.
+- To delete one session's data, close its tabs and run `cozzle browser session delete <name>`. A tab opened in that session afterwards starts signed out, without a restart.
 - On macOS a separate session needs macOS 14 or later; on older versions the command fails and nothing changes. On Windows and Linux each session gets its own web view data folder.
 
 The agent guide tells agents to use a separate session for test accounts and never to switch the account of your default session.[^agent-guide]
@@ -80,7 +82,7 @@ Settings → Browser → **Logins** keeps a username and password per site. On m
 
 [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows) explains why cozzle does not use the system password store there.
 
-- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
+- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `ask`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
 - When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. The agent can only add new logins. It cannot change, delete or read existing ones; do that yourself in Settings.
 - Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
 - With **Ask before agents use saved logins** on (the default), cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits. The card sits above the page on every system; only a mouse click on **Allow** approves, so a page cannot approve it with forged key presses. The buttons answer only the request the card shows, and **Allow** is ignored for half a second after a new request takes the card. The same request while one is already waiting is refused.

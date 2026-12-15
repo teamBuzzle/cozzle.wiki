@@ -14,7 +14,7 @@ cozzle settings --scope policy
 
 A policy is set by IT. cozzle only reads it and never writes it. The user cannot override it.[^policy]
 
-- Precedence: **policy > user settings > project settings**.
+- Precedence: **policy > project settings > user settings**.
 - In Settings, a row the policy fixes shows the enforced value, cannot be changed and says **Managed by your organization**. The Extensions and Saved logins panels say the same when the policy turns them off.
 - `cozzle settings` (no scope) shows the effective values and ends with `managed`: the keys the policy fixed. `cozzle settings --scope policy` shows only the policy.
 - cozzle reads the policy at startup and each time the window becomes active again. A changed policy needs no restart. Turning `extensions` off applies to browser tabs opened afterwards; tabs already open keep their extensions until cozzle restarts.
@@ -30,6 +30,7 @@ A policy is set by IT. cozzle only reads it and never writes it. The user cannot
 | `userScripts` | `false` | User scripts do not run and cannot be installed. |
 | `savedLogins` | `false` | Saved logins are hidden, cannot be added and are never filled (by you or an agent). The list and Keychain items stay on disk. |
 | `updateCheck` | `false` | No automatic or manual update check; **Check for Updates…** says it is turned off by your organization. |
+| `updateHour` | `0` to `23` | The automatic update check runs once a day in this hour of the computer's local time, while cozzle is open, instead of at launch and every 6 hours. The Settings row is locked. **Check for Updates…** still works at any time. |
 | `fanOut` | number | Most agents one **Try with Several Agents…** run may start (at most 4). `0` turns it off. A plain worktree is still allowed. |
 | `editorAgentActions` | `false` | **Fix with Agent** and **Ask Agent** in the file editor, sending diff comments from source control, and sending failing checks or review comments to an agent, are turned off. |
 | `remoteWorkspaces` | `false` | **Open Remote Folder…** is turned off, and remote workspaces that are restored or already open do not connect (their row says **Turned off by your organization**). |
@@ -40,7 +41,7 @@ A policy is set by IT. cozzle only reads it and never writes it. The user cannot
 | `auditLog` | `true` or `false` | Forces the [audit log](#audit-log) on or off. |
 | `auditLogPath` | absolute path | Where the audit log is written. |
 
-Only the stricter value of a switch is accepted: `"updateCheck": true` and `"agentLoginConfirm": false` in a policy are ignored.
+Only the stricter value of a switch is accepted: `"updateCheck": true` and `"agentLoginConfirm": false` in a policy are ignored. `updateHour` is not a switch: it only moves the automatic check to one hour.
 
 An update channel or a pinned version is not a policy key. To control versions, set `updateCheck` to `false` and deploy the version you want with your software distribution tool.
 
@@ -92,7 +93,7 @@ cozzle reads `HKLM\Software\Policies\Buzzle\cozzle` (with `reg query`). Set it w
 | Value | Type |
 |---|---|
 | `bypassPermissions`, `extensions`, `userScripts`, `savedLogins`, `updateCheck`, `editorAgentActions`, `remoteWorkspaces`, `designMode`, `agentTabInput`, `agentLoginConfirm`, `auditLog` | `REG_DWORD` (`0` off, `1` on) |
-| `fanOut` | `REG_DWORD` |
+| `fanOut`, `updateHour` | `REG_DWORD` |
 | `allowedAgents` | `REG_MULTI_SZ`, or `REG_SZ` with ids separated by commas |
 | `auditLogPath`, `agentContainers` | `REG_SZ` |
 
