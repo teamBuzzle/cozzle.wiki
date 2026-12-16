@@ -149,6 +149,9 @@ cozzle browser tools                                   # tools of the current pa
 cozzle browser call search_flights '{"from":"ICN","to":"NRT"}'
 ```
 
+- When the page offers at least one tool, a **WebMCP** badge with a wrench icon appears at the start of the address bar. In a narrow pane only the icon shows. Hover it to see how many tools the page offers.
+- Click the badge to see each tool's name, its title or description, and whether the page calls it **Read-only** or **Consequential**. The list is for viewing only. Press `Esc` or click elsewhere to close it.
+- The badge follows the page: it changes when the page adds or removes tools and goes away when another page appears. It does not mean that the site is safe or verified.
 - The tool runs in the page, as if the site's own button ran it. cozzle checks the input against the tool's schema first.
 - A form with `toolname` and `tooldescription` attributes is a tool too. Its fields become the tool's input, described by `toolparamdescription`, the field's label or `aria-description`. An agent's call fills the fields and focuses the submit button; you check the form and submit it. Only a form with `toolautosubmit` is submitted by the call.
 - When a page's tool schema has a problem, cozzle reports it like a browser's audits: a form without `toolname` or `tooldescription`, a field without `name` or a description, an invalid `pattern`, or a `registerTool` schema that is not a JSON object. Agents see the list as `warnings` in `cozzle browser tools`, and each one is written once to the page console (developer tools and `cozzle browser console`).
@@ -158,9 +161,11 @@ cozzle browser call search_flights '{"from":"ICN","to":"NRT"}'
 - Tool calls follow the same rules as clicks: after an agent call, passkey requests on that page are blocked until you click or type yourself, and after cozzle fills a saved login, `tools` and `call` are blocked on that page.
 - Tool names, descriptions and results come from the website. cozzle marks them as untrusted data for the agent.
 
-## Draw on the page
+## Agent Browser Point
 
-Agents use drawing to point at a problem on screen. Drawings do not block clicks and follow scrolling. Labels show their full text, wrapping when long, and stay on screen without covering each other. A drawing on a tab you are not looking at appears when you open that tab. Drawings stay through a reload and a restart of cozzle, and go away when the tab moves to another address.
+With Agent Browser Point, an agent draws on the page to point at what it means. Drawings do not block clicks and follow scrolling. Labels show their full text, wrapping when long, and stay on screen without covering each other. A drawing on a tab you are not looking at appears when you open that tab. Drawings stay through a reload and a restart of cozzle, and go away when the tab moves to another address.
+
+You don't have to ask for it. When an answer is about something you can see on the page (a bug, a spot it changed, where to click, two places to compare, a design comment), the agent marks it with a few short labels and explains it in writing too. It leaves the tab you're looking at in place, and clears the marks when the topic is settled.
 
 ```sh
 cozzle browser snapshot                       # elements with refs (e1, e2 ...)

@@ -9,7 +9,8 @@ Terminal tabs are drawn by the Ghostty engine.[^readme] The shell starts in the 
 - `⌘T` opens a new terminal. It starts in the folder set by **New tab folder** in [Settings](Settings#terminal) (the workspace root by default).
 - In the Files panel, right-click a folder → **Open terminal here**.
 - When the shell ends (`exit`), the tab closes. If it exits abnormally, [Notifications](Side-Panels#notifications) record the exit code.
-- A tab with a running program closes only on the second try. A shell waiting at its prompt does not count, even while prompt helpers run in the background. To turn this off, go to Settings → Terminal → **Confirm close while running**. An agent closing a tab with `cozzle tab close` is never asked.
+- A tab with a running program closes only on the second try. A shell waiting at its prompt does not count, even while prompt helpers run in the background. To turn this off, go to Settings → Terminal → **Confirm close while running**. `cozzle tab close` shows no confirmation, but an agent cannot close a tab it did not open while a program runs in it.
+- Closing a tab hangs up its shell and the program in front, as terminals usually do. On macOS, a foreground program that is still running after 5 seconds is ended. Programs you detached (`nohup`, `setsid`, `tmux`) keep running.
 
 Terminals keep running when you are not looking at them. Agents read background terminals with `cozzle tab read`.
 
@@ -25,6 +26,19 @@ The name is chosen in this order:
 4. The program's file name, such as **htop**.
 5. **Terminal** while the shell is at its prompt.
 
+## Drop files onto a terminal
+
+1. Drag one or more files or folders from your file manager over a terminal. The terminal that will take them is highlighted, even if another pane has the focus.
+2. Drop them. Their quoted paths appear at the prompt, separated by spaces, and that terminal gets the focus. cozzle never presses Enter for you.
+
+| Where you drop | What happens |
+|---|---|
+| A shell | The paths are typed as arguments, quoted for the shell in front: zsh, bash, sh, fish, Nushell, PowerShell or Command Prompt. |
+| Claude Code, Codex | The agent attaches an image from its path. Other files stay as paths in the prompt. |
+| A remote or container terminal | The paths on your computer are typed as they are. The file isn't copied, so the program there can't open it unless the same path exists. |
+
+In zsh and bash, a control character or line break in a file name is written as an escape such as `\012`, so a name can't press a key. If the shell has no safe way to write a name, cozzle types nothing and tells you to rename the file. That happens with control characters in other shells, and with two or more `%` in Command Prompt. When something else is in front, such as `ssh`, `tmux`, `vim`, a container or a shell not listed here, cozzle can't tell which shell reads the text. It then puts plain single quotes around the path and also refuses names with quotes or any of `` ` $ % ! ; & | < > ^ ``. Pasting copied files works the same way.
+
 ## Context menu
 
 Right-click in a terminal to open its menu. It opens even while a program that uses the mouse, such as Claude Code or Vim, is running.[^term-link]
@@ -35,7 +49,7 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 | Item | Key | What it does |
 |---|---|---|
 | Copy | `⌘C` | Copies the selection. Dimmed when nothing is selected. |
-| Paste | `⌘V` | Same as `⌘V`: text is pasted (multi-line text asks first), an image sends `Ctrl+V` so Claude Code or Codex can read it (nothing is sent to a plain shell), files paste as quoted paths. |
+| Paste | `⌘V` | Same as `⌘V`: text is pasted (multi-line text asks first), an image sends `Ctrl+V` so Claude Code or Codex can read it (nothing is sent to a plain shell), files paste as [quoted paths](#drop-files-onto-a-terminal). |
 | Select All | `⌘A` | Selects the screen. |
 | Clear | `⌘K` | Sends form feed, which clears the screen in most shells. |
 | Find… | `⌘F` | Opens the [find bar](#find-in-the-terminal). |
@@ -48,6 +62,32 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 Right-click a web address to put **Open in cozzle Browser**, **Open in Default Browser** and **Copy Link Address** at the top of the menu.
 
 Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.[^term-link]
+
+### See an image by its path
+
+Claude Code and other programs print only the path of a picture. To see the picture:
+
+1. Rest the pointer on the path. After about a third of a second a small preview appears beside it, with the file's real name and folder. It goes away when the pointer leaves.
+2. `⌘`-click the path to open the image in its viewer tab ([File editor](File-Editor)).
+
+A plain click and selecting text work as before, also in programs that use the mouse.[^term-image]
+
+The path can be absolute, relative to the folder of the program in that terminal, or start with `~/` or `file://`. It can have spaces, quotes or `:12` after it, and can go on in the next line.[^image-path]
+
+There is no preview, and no message, when:
+
+| Case | Why |
+|---|---|
+| The file is missing, broken, not an image, or over the limits of the image viewer | There is nothing to show. |
+| The path is on a network share, an automounted folder or a device, or the file is only in a cloud drive | cozzle does not go to the network for a path that some program printed. |
+| The terminal runs `ssh`, a container command such as `docker`, `sudo`, or a remote workspace, and for the lines they left | The path may name a file there. A file of the same name on your computer is another file. |
+| The terminal runs `tmux` or a similar program | cozzle cannot see which folder or computer its panes show. |
+
+cozzle cannot see every remote command: not one that an agent runs inside its own session, one that ended at once, or one inside a script that has ended. The preview always shows a file of your computer, so check its folder.
+
+On Windows cozzle does not know the folder of a running program, so only absolute, `~/` and `file://` paths work there.
+
+A path in the output alone reads nothing. When the pointer rests on one, cozzle checks whether the file exists, trying at most 24 ways to read the text, and then reads that one file. It looks at the file's date while the preview is open and shows a changed picture.
 
 On macOS and Linux, cozzle terminals set `BROWSER` to a cozzle helper, so a program that opens a link through `$BROWSER` (Claude Code does, for example) shows the same menu instead of opening the default browser directly. The same address opened again within 1.5 seconds shows the menu only once.
 
@@ -97,7 +137,7 @@ On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combi
 | Top or bottom | `Shift+Home`·`Shift+End` | Same |
 | One line up or down | `Shift+↑`·`Shift+↓` | Same |
 
-Input methods: `⌥1`…`⌥0` switch workspaces even while a Korean or other composing input method is on (but not in the middle of composing). When `⌫` removes the last letter being composed, it does not also delete the character before it.[^key-route]
+Input methods: `⌥1`…`⌥0` switch workspaces even while a Korean or other composing input method is on (but not in the middle of composing). When `⌫` removes the last letter being composed, it does not also delete the character before it.[^key-route][^terminal-ime]
 
 `⌘0` goes to the 10th tab, so it does not reset the text size. A size changed with the keys applies only to that terminal. Set the saved default size in Settings.
 
@@ -137,6 +177,14 @@ cozzle reads, in Ghostty's order, `config.ghostty` and `config` in `$XDG_CONFIG_
 - If the Ghostty font is not installed, cozzle uses the next installed Ghostty font or the default font, and shows the missing font name.
 - `font-thicken` and `background-opacity` are not used.
 
+## Pictures
+
+A program can show a picture in the terminal with the Kitty graphics protocol. It scrolls with the text and stays when you split the pane.
+
+- Only pixels that the program sends in its output are drawn. A command that names a file or shared memory on your computer is refused, so output from a remote host or a container cannot read or delete your files.
+- Each terminal keeps up to 10 MB of picture data.
+- After an app restart, a picture in the shell comes back when it is in the last 2 MB of output that the terminal host keeps. A full-screen program, such as Claude Code, has to draw its picture again.
+
 ## Terminals survive restarts
 
 cozzle runs terminal shells in a terminal host, a small background process (`cozzle-cli pty-host`). When cozzle restarts for an update or after a crash, the shells and the programs in them keep running, and cozzle reattaches each tab to its terminal. The screen comes back from the output the host kept, and full-screen programs redraw.[^host]
@@ -158,6 +206,7 @@ Only cozzle terminals get:
 - When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
 - After your shell startup files run, cozzle's command folder (`COZZLE_BIN`) goes back to the front of `PATH`, even when your startup files put other folders first. Your startup files are not changed.
+- Outside a real tmux, `CLAUDE_CODE_FORCE_TERMINAL_IMAGES`, so that Claude Code shows pictures. See [AI agents](AI-Agents#pictures-in-claude-code).
 - Outside a real tmux, in persistent terminals, `TMUX`, `TMUX_PANE` and `CLAUDE_CODE_TMUX_TRUECOLOR`, and a `tmux` command that opens agent team teammates as tabs. See [AI agents](AI-Agents#teammates-in-cozzle-tabs). Because they are set after your startup files, a startup file that starts tmux when `TMUX` is empty still does.
 
 When the shell starts, cozzle types these lines and function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
@@ -169,6 +218,9 @@ When the shell starts, cozzle types these lines and function definitions and cle
 [^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
 [^ghostty]: [src/ghostty.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ghostty.rs)
 [^key-route]: [src/key_route.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/key_route.rs)
+[^terminal-ime]: [src/terminal_ime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/terminal_ime.rs)
 [^host]: [src/pty_host.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_host.rs)
 [^term-link]: [src/term_link.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_link.rs)
+[^term-image]: [src/term_image.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_image.rs)
+[^image-path]: [src/image_path.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/image_path.rs)
 [^term-scroll]: [src/term_scroll.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_scroll.rs)
