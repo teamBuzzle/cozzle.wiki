@@ -10,9 +10,11 @@ Terminal tabs are drawn by the Ghostty engine.[^readme] The shell starts in the 
 - In the Files panel, right-click a folder → **Open terminal here**.
 - When the shell ends (`exit`), the tab closes. If it exits abnormally, [Notifications](Side-Panels#notifications) record the exit code.
 - A tab with a running program closes only on the second try. A shell waiting at its prompt does not count, even while prompt helpers run in the background. To turn this off, go to Settings → Terminal → **Confirm close while running**. `cozzle tab close` shows no confirmation, but an agent cannot close a tab it did not open while a program runs in it.
-- Closing a tab hangs up its shell and the program in front, as terminals usually do. On macOS, a foreground program that is still running after 5 seconds is ended. Programs you detached (`nohup`, `setsid`, `tmux`) keep running.
+- Closing a tab hangs up its shell and the program in front, as terminals usually do. On macOS, a foreground program that is still running after 5 seconds is ended. Programs you detached (`nohup`, `setsid`, `tmux`) keep running. After an update from 0.29.0 or earlier, this starts once the old [terminal host](#terminals-survive-restarts) has ended. It ends when you close every terminal, or when you quit with **End All and Quit**.
 
 Terminals keep running when you are not looking at them. Agents read background terminals with `cozzle tab read`.
+
+To open a terminal on a saved server without typing the password, see [SSH logins](Settings#ssh-logins).
 
 ## Tab name
 
@@ -61,14 +63,14 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 
 Right-click a web address to put **Open in cozzle Browser**, **Open in Default Browser** and **Copy Link Address** at the top of the menu.
 
-Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.[^term-link]
+Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click (`Ctrl`-click on Linux and Windows) opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.[^term-link]
 
 ### See an image by its path
 
 Claude Code and other programs print only the path of a picture. To see the picture:
 
 1. Rest the pointer on the path. After about a third of a second a small preview appears beside it, with the file's real name and folder. It goes away when the pointer leaves.
-2. `⌘`-click the path to open the image in its viewer tab ([File editor](File-Editor)).
+2. `⌘`-click the path (`Ctrl`-click on Linux and Windows) to open the image in its viewer tab ([File editor](File-Editor)). On Linux and Windows, a program that uses the mouse gets `Ctrl`-click itself; click with the `Super` or `Windows` key there.
 
 A plain click and selecting text work as before, also in programs that use the mouse.[^term-image]
 
@@ -123,6 +125,15 @@ On macOS, cozzle turns common line editing keys into control characters that the
 
 On Windows and Linux, `Ctrl+←` and `Ctrl+→` move by word. Other `Ctrl` combinations (`Ctrl+W`, `Ctrl+L` and so on) go straight to the shell. That is why cozzle shortcuts outside macOS use `Ctrl+Shift` combinations.
 
+### Option mappings in vim do nothing
+
+On macOS, vim mappings on `Option` or `Ctrl+Option` plus a letter, such as `<M-x>`, do nothing, and `Option+x` types `≈`. vim chooses how it reads keys by `TERM`, which is `xterm-256color` in cozzle.
+
+1. Add this line to `~/.vimrc` (vim 9.1 or later): `set keyprotocol=xterm:kitty`
+2. Start vim again. The mappings work.
+
+If you can't change vim, put `export TERM=xterm-ghostty` in your shell startup file and open a new terminal. The cost: over `ssh`, servers that do not know this type repeat the prompt at each size change.
+
 ## Terminal keys
 
 | Action | macOS | Windows and Linux |
@@ -171,7 +182,7 @@ cozzle reads, in Ghostty's order, `config.ghostty` and `config` in `$XDG_CONFIG_
 | `copy-on-select` | Copy on select |
 | `window-padding-x` (or `-y`), `window-padding-balance` | No row; used as the terminal padding |
 
-- A value you set in cozzle, your own or a project override, wins over Ghostty. Rows filled from Ghostty show a blue dot and **Ghostty**.
+- A value you set in cozzle, your own or a project override, wins over Ghostty. Rows filled from Ghostty show a terminal icon and **Ghostty**.
 - Themes are found in `~/.config/ghostty/themes/` and in the installed Ghostty app. `light:` and `dark:` follow the macOS appearance.
 - The row under the switch shows the file that was read. cozzle reads it again when the file changes, or when you click **Reload**.
 - If the Ghostty font is not installed, cozzle uses the next installed Ghostty font or the default font, and shows the missing font name.
@@ -206,6 +217,9 @@ Only cozzle terminals get:
 - When the shell is zsh, bash or sh, the `claude` and `codex` shell functions. They add the guide and permission options when an agent starts. See [AI agents](AI-Agents).
 
 - After your shell startup files run, cozzle's command folder (`COZZLE_BIN`) goes back to the front of `PATH`, even when your startup files put other folders first. Your startup files are not changed.
+- `TERM=xterm-256color`, a terminal type that servers know, so a shell you reach with `ssh` redraws its prompt cleanly when the terminal changes size. A terminal that was already open keeps its old `TERM` until you open it again.
+  - Curly and colored underlines do not show, and Codex shows no pictures inside a real tmux. For `Option` mappings in vim, see [Option mappings in vim do nothing](#option-mappings-in-vim-do-nothing).
+  - A `TERM` you set in your shell startup files stays. `export TERM=xterm-ghostty` brings these back, and over `ssh` also the repeated prompts on servers that do not know it.
 - Outside a real tmux, `CLAUDE_CODE_FORCE_TERMINAL_IMAGES`, so that Claude Code shows pictures. See [AI agents](AI-Agents#pictures-in-claude-code).
 - Outside a real tmux, in persistent terminals, `TMUX`, `TMUX_PANE` and `CLAUDE_CODE_TMUX_TRUECOLOR`, and a `tmux` command that opens agent team teammates as tabs. See [AI agents](AI-Agents#teammates-in-cozzle-tabs). Because they are set after your startup files, a startup file that starts tmux when `TMUX` is empty still does.
 

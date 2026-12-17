@@ -11,11 +11,14 @@ A workspace is one folder. Tabs belong to a workspace, and a new tab starts in t
 | Open | Click **New workspace** in the sidebar or press `⌘N`, then choose a folder |
 | Switch | Click one of its tabs, or press `⌥1`…`⌥0` (1st to 10th) |
 | Collapse or expand | Click the workspace name in the sidebar, or press `⌥⌘[` (current workspace) |
+| Reorder | Drag the workspace name; a line shows where it lands. Or right-click → **Move Up** or **Move Down** |
 | Close | Click the × next to the workspace name (always shown for the current workspace, on hover for the others), right-click → **Close workspace**, or press `⇧⌘W` |
 
 You cannot close the last workspace; its × is dimmed and its tooltip says so. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.[^app]
 
-Right-click a workspace name for **New terminal tab**, **New browser tab**, **New Git graph tab**, **Copy path** and **Show in Finder** (Explorer on Windows, the file manager on Linux). In a Git repository it also has the worktree items below.
+Right-click a workspace name for **New terminal tab**, **New browser tab**, **New Git graph tab**, **Copy path**, **Show in Finder** (Explorer on Windows, the file manager on Linux), **Move Up** and **Move Down**. In a Git repository it also has the worktree items below.
+
+A workspace moves with its tabs, and cozzle saves the order right away. A repository takes the worktrees shown under it along. A worktree moves only among the worktrees of its repository. `⌥1`…`⌥0` follow the new order.
 
 ### Remote folders over SSH
 
@@ -25,22 +28,50 @@ To work in a folder on another machine, open it as a remote workspace. Its termi
 2. Type `user@host:/path` and press `Enter`. `Esc` cancels. Examples: `me@build.example.com:/srv/app`, `devbox:~/code/app` (a `Host` alias from `~/.ssh/config`), or just `devbox` for the remote home folder.
 
 - cozzle checks the address with `ssh -G` before it opens anything. User and host may contain only letters, digits, `.`, `_` and `-`, must not start with `-`, and the path must be absolute or start with `~/`.
-- Each terminal tab runs `ssh -t -- <host> 'cd -- <path> && exec "$SHELL" -l'`. Terminals of one host share one connection (`ControlMaster`, kept 10 minutes after the last one closes); its socket is in cozzle's private runtime folder (0700). Host key checking, keys and passwords follow your ssh config; if ssh asks for a password, type it in the terminal.
+- Each terminal tab runs `ssh -t -- <host>` for the remote home folder, which opens the server's own shell, whatever it is. For another folder it adds `'cd -- <path> && exec "$SHELL" -l'`, which needs a POSIX shell on the server. On macOS and Linux, terminals of one host share one connection (`ControlMaster`, kept 10 minutes after the last one closes); its socket is in cozzle's private runtime folder (0700). A terminal opened with a saved login makes its own connection. Host key checking, keys and passwords follow your ssh config; if ssh asks for a password, type it in the terminal.
 - Agents run on the remote host: type `claude` or `codex` in the terminal as on your machine. The cozzle CLI bridge (`cozzle browser`, `cozzle notify` and the rest) is not forwarded, so remote agents cannot drive the cozzle browser or open tabs.
 - Terminals survive an app restart like local ones, and remote workspaces are saved with the session and reconnect on launch.
 - When a terminal cannot connect (ssh exits with 255) or the connection ends abnormally, the workspace shows **Can't connect** or **Connection closed** with **Retry**, which opens a new terminal.
 
+#### Sign in with a saved login
+
+Save the server in **Settings → Terminal → SSH logins**, then click **Connect**. cozzle opens the remote home folder and signs in without typing. **SFTP** opens the server's [files](#files-on-a-server) with the same login. See [Settings](Settings#ssh-logins) and [how the secret is kept](Security-and-Privacy#saved-ssh-logins).
+
+- For a port other than the one in your ssh config, write `user@host:2222` or `user@host:2222:/path` in the address field.
+- A terminal that signs in with a saved password or passphrase runs inside the app. It ends when cozzle quits. After a restart, cozzle asks before it signs in again. To skip the question, open a new terminal or click **Connect**.
+- `ssh host` typed in a terminal does not use saved logins, because cozzle cannot tell whether you or an agent typed it.
+
+#### Files on a server
+
+A Files tab uploads and downloads over SFTP. It needs nothing on the server but SFTP itself, so it also works with accounts that have no shell.[^files]
+
+1. Click **SFTP** next to a login in **Settings → Terminal → SSH logins**. In a remote workspace, right-click the workspace or a tab and choose **Server Files**.
+2. Open folders with a double-click or `Enter`. The arrow button or `Backspace` goes up.
+3. Upload with **Upload…**, or drop files and folders on the list.
+4. Select files or folders and click **Download**. They go to your Downloads folder. The button next to it lets you choose another folder.
+
+- Transfers run one after another in the lower part of the tab, with their progress. **Cancel** stops one, **Cancel All** stops them all, and **Try Again** starts a failed one over.
+- If a name is already there, choose **Replace**, **Keep Both** or **Skip**. **For all** keeps the answer for the rest of the queue.
+- A file gets its real name only when it is complete. A broken transfer never damages the file that was there, and cozzle removes the unfinished copy, at the latest when the tab connects again.
+- Links inside a folder are skipped, and so are devices and names your system can't use. Point at the **skipped** count to see them. A link you select yourself downloads the file it points to.
+- The tab asks for what the sign-in needs: a password you didn't save, a key's passphrase or a two-factor code. cozzle doesn't keep what you type there.
+- After a restart, the tab waits until you click **Connect**.
+- Not in the Files tab: renaming, deleting, changing permissions, resuming a transfer and syncing folders. For those, use the terminal.
+
 #### Files, search and Git on the server
 
-The Files, Search and Source Control panels, the file editor and Git graph tabs work on the remote folder. cozzle installs nothing on the server; it runs the server's own tools over the terminals' shared connection.[^remote-fs]
+The Files, Search and Changes panels, the file editor and Git graph tabs work on the remote folder. cozzle installs nothing on the server; it runs the server's own tools over the terminals' shared connection.[^remote-fs]
+
+On Windows, ssh cannot share a connection, so each of these reads signs in by itself with the saved login of the folder's terminal, until 10 minutes after that terminal ends. When the saved logins lock, the panels say **Saved logins are locked**, keep what they show and leave the server alone. Click **Unlock** there and enter the master password: they go on by themselves. Open terminals stay connected. To see this less often, choose a longer time in **Lock saved logins after** (15 minutes, 1 hour, 4 hours, or only on quit, sleep or screen lock). The time counts from your last sign-in, fill or save with a saved login; reads by the panels do not count. A Git action that is already running finishes; the next one fails with the reason before it connects.
 
 | Panel | What runs on the server |
 |---|---|
 | Files | `find` lists the folder and each open subfolder in one round trip |
 | File editor | `cat` opens a file (50 MB at most and read-only above 20 MB, text only); a save writes a fresh temp file next to it, keeps its mode and moves it into place with `mv`. A save or replace refuses a file whose link leads outside the folder |
 | Search | `rg` when the server has it, otherwise `grep -r`; replace reads and saves each file like the editor |
-| Source Control and Git graph | the server's `git`, with the same safety settings as for a local folder (no hooks, filters or fsmonitor on background reads) |
+| Changes panel and Git graph | the server's `git`, with the same safety settings as for a local folder (no hooks, filters or fsmonitor on background reads) |
 
+- The panels need `sh` on the server. Without it, as on a Windows server with only Command Prompt or PowerShell, use the terminal and the [Files tab](#files-on-a-server).
 - These background calls never ask for a password (`BatchMode`). They share the connection a terminal opened, so if your host needs a password, keep a terminal of that workspace open.
 - The panels read the server when you open or switch to them, after a save or a Git action, when the cozzle window comes back to the front, and otherwise every 10 seconds. Open editor tabs check for changes every 10 seconds; a tab with unsaved edits shows the changed-on-disk notice instead of reloading.
 - While the server is read, panels and editor tabs show **Loading…**. When it cannot be reached they show **Can't connect** with **Retry**; the window does not wait for the server.
@@ -48,11 +79,12 @@ The Files, Search and Source Control panels, the file editor and Git graph tabs 
 - Not on remote folders: rewording, dropping or squashing a commit in the Git graph (it says **Not available on remote folders**), language servers, renaming, deleting and creating files from the Files panel, and moving new files to the Trash when you discard them.
 
 [^remote]: [src/remote.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote.rs)
+[^files]: [src/sftp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp.rs), [src/sftp_transfer.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_transfer.rs), [src/sftp_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_view.rs)
 [^remote-fs]: [src/remote_fs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_fs.rs), [src/remote_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_view.rs)
 
 ### Worktree per agent
 
-To run several agents on one repository without them overwriting each other's files, give each its own git worktree. Right-click a repository workspace and choose **New Worktree: Claude Code**, **New Worktree: Codex** or **New Worktree: Terminal**. Type a branch name (an unused `agent-N` is filled in) and press `Enter`; `Esc` cancels. cozzle runs `git worktree add -b <branch>` into `<repo>.worktrees/<branch>` next to the repository, opens it as a workspace right under the repository, indented, and starts the agent in its first terminal. The workspace row shows the branch and the number of uncommitted changes.
+To run several agents on one repository without them overwriting each other's files, give each its own git worktree. Right-click a repository workspace and choose **New Worktree: Claude Code**, the entry of another agent, or **New Worktree: Terminal**. The menu lists the [agents cozzle knows](AI-Agents#agent-support-levels) that are installed on this computer. Type a branch name (an unused `agent-N` is filled in) and press `Enter`; `Esc` cancels. cozzle runs `git worktree add -b <branch>` into `<repo>.worktrees/<branch>` next to the repository, opens it as a workspace right under the repository, indented, and starts the agent in its first terminal. The workspace row shows the branch and the number of uncommitted changes.
 
 Right-click a worktree workspace for:
 
@@ -60,9 +92,8 @@ Right-click a worktree workspace for:
 |---|---|
 | **Merge and Close Worktree** | Merges the branch into the branch checked out in the repository (`git merge --no-edit`), removes the worktree, deletes the branch with `git branch -d` and closes the workspace. Uncommitted changes in the worktree stop it. On conflicts it stops and opens the repository's Git graph tab to resolve them; the worktree stays. |
 | **Compare Side by Side** | Shown when the worktree came from **Try with Several Agents…**, or when you picked two or more worktrees with `⌘`-click (`Ctrl`-click on Linux and Windows). See below. |
-| **Merge and Close Worktree** | Merges the branch into the branch checked out in the repository (`git merge --no-edit`), removes the worktree, deletes the branch with `git branch -d` and closes the workspace. Uncommitted changes in the worktree stop it. On conflicts it stops and opens the repository's Git graph tab to resolve them; the worktree stays. |
 | **Merge This and Close the Others** | Shown for a worktree from **Try with Several Agents…** that still has siblings. Merges it like **Merge and Close Worktree**, then closes the other worktrees of the same run like **Close Worktree**: their branches stay, and one with uncommitted changes asks first. Nothing is closed when the merge stops. |
-| **Close Worktree** | Removes the worktree and closes the workspace; the branch stays. With uncommitted changes it asks first and moves the folder to the Trash. |
+| **Close Worktree** | Removes the worktree and closes the workspace; the branch stays. With uncommitted changes it asks first and moves the folder to the Trash. With a detached `HEAD` whose commits are on no branch, tag or remote, it shows how many there are: **Create Branch and Close** keeps them on a new branch named `worktree-<short hash>`, **Close Anyway** gives them up. It also asks when Git cannot check. A worktree where a rebase or bisect begun on a detached `HEAD` is stopped is not closed. A folder with ignored files, such as `.env` or `target`, goes there too; empty the Trash to free the disk. |
 
 cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents use the same flow through `cozzle worktree`.[^worktree]
 
@@ -71,12 +102,14 @@ cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents 
 To let several agents try the same task and keep the best result:
 
 1. Right-click a repository workspace and choose **Try with Several Agents…**. A small form opens under the repository.
-2. Type the task, set how many Claude Code and Codex agents to start with `−` and `+` (up to 4 in total), and press `Enter` or **Start**. `Esc` cancels.
-3. cozzle creates one worktree per agent from the repository's current branch (`agent-1`, `agent-2`, …), opens each as a workspace under the repository and starts the agent there with the task as its first message. The agents follow your **Run without permission prompts** setting like an agent you start by typing `claude` or `codex`.
+2. Type the task, set how many of each agent to start with `−` and `+` (up to 4 in total), and press `Enter` or **Start**. `Esc` cancels.
+3. cozzle creates one worktree per agent from the repository's current branch (`agent-1`, `agent-2`, …), opens each as a workspace under the repository and starts the agent there with the task as its first message. The agents follow your **Run without permission prompts** setting like an agent you start by typing its command.
 4. Wait for the agents' notifications. A worktree row shows its branch and number of uncommitted changes.
 5. Right-click one of the worktrees and choose **Compare Side by Side**. The repository workspace shows one column per worktree: a Git graph tab of that worktree with the changes since the branch it started from selected (**Compare with Working Tree**), and under it a browser tab on the page that worktree's workspace shows, such as its dev server. Panes in the repository workspace are merged first; its own tabs stay in the first column.
 6. To take one file from another attempt, right-click it in a compare file list and choose **Take This File**. cozzle copies the file into the repository. It refuses when the repository has uncommitted changes to that file.
 7. Right-click the worktree you want and choose **Merge This and Close the Others**.
+
+The form lists the installed agents that can [start with a task](AI-Agents#agent-support-levels); Amp, Aider and Crush cannot.
 
 A repository can hold at most 8 worktrees from these runs at once; close finished ones to start more. Only sh, bash, zsh and fish are supported as the terminal shell for this, because the task reaches the agent through an environment variable (`COZZLE_PROMPT`), not as typed text.
 
@@ -111,7 +144,7 @@ Tab icons follow the content. A browser tab shows the page favicon. A terminal t
 - The sidebar tab row shows × when you point at it, and always on the tab you are viewing. A tab with no running program (a shell waiting at its prompt) closes at once. If a program runs or an editor tab has unsaved changes, cozzle asks first, the same as `⌘W`.
 - Agent tab rows also show the branch and the agent status. See [AI agents](AI-Agents#see-agent-status-in-the-sidebar).
 - A tab without a custom name shows its type. A browser tab shows the page title, and an editor tab shows the file name.
-- An editor tab with unsaved changes has `●` before its name.
+- An editor tab with unsaved changes has `●` before its name, and its tooltip says **Unsaved**.
 - Editor tabs cannot be duplicated, because editing the same file in two tabs would overwrite one set of changes.
 - The tab ID is the number `cozzle` commands take, so you can tell an agent "control tab 7". The agent reads any tab and can drive terminal, browser, editor and Git graph tabs; before it types into a terminal tab it did not create, cozzle asks you on a card (**Allow**, **Allow for This Tab**, **Deny**). See [Typing into other tabs](Cozzle-CLI#typing-into-other-tabs). An ID can change when cozzle restarts.
 - A tab an agent opened or used through `cozzle` (`tab new`, `tab split`, `browser`, `open`, or a worktree it started) names that agent's terminal tab at the top of its context menu by its title and ID, such as **Claude Code #178** (the agent's name when the tab has no title, and the workspace in parentheses when the tab is in another one). **Go to Agent Tab** switches to the agent's terminal. A terminal running an agent names its own agent, and a tab you opened yourself shows nothing. It survives a restart as long as that agent tab comes back with the same ID.
@@ -171,7 +204,7 @@ Menus, the command palette and tooltips slide in briefly, and the sidebars shrin
 
 ## Shortcut hints and the command palette
 
-- Hold `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for 3 seconds to show shortcut hints on buttons and tabs. Release the key to hide them.
+- Hold `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for 0.3 seconds to show shortcut hints on buttons and tabs. Release the key, or use it in a shortcut or click, to hide them.
 - Press `⇧⌘P` to open the command palette. Find any action in the shortcut table by name and press Enter to run it. If you type several words separated by spaces, only items that contain all of them remain.
 
 The full list is in [Keyboard shortcuts](Keyboard-Shortcuts).

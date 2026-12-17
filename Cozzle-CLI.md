@@ -44,14 +44,17 @@ cozzle: Works only in a terminal opened in the cozzle app
 - `self` is the terminal tab that ran the command. Get tab IDs with `cozzle tab list`, or right-click a tab and choose **Copy Tab ID** (also in the command palette for the tab in front; the tab's tooltip shows its ID). Every `tab` command takes the same `<id>` or `self`. A missing or empty ID is an error, never `self`, so a script with an unset variable does not act on its own tab. An ID can change when cozzle restarts.
 - Unquoted words are joined into one text (`cozzle notify Build done all passed` → title `Build`, body `done all passed`).
 - In free text (`tab run`, `tab send`, `tab rename`, `notify`, `search`), `--options` after its first word belong to the text: `cozzle tab run self ls --color auto` runs `ls --color auto`. `--` ends options for any command. `tab send` still takes a trailing `--enter`.
+- `--help`, `-h` or `help` after any command prints the usage of that command and does nothing else. It works outside cozzle too. Before free text only: `cozzle tab run self ls --help` runs `ls --help`.
+- An option the command does not take is refused, and nothing runs.
 - Options that take a value: `--tab --cwd --name --run --timeout --lines --max --limit --search --color --label --line --direction --repo --url --gone --selector --account --text --site --username --agent --prompt --count --until --pane --index --file --severity --session`. Any other `--option` is an on/off switch.[^commands]
 - Commands that do not name a workspace use the workspace of the terminal that ran them.
 
 ## Tabs
 
 ```
-cozzle tab list
+cozzle tab list [--reusable] [--kind terminal|browser|graph] [--url <site>]
 cozzle tab new [terminal|browser|graph] [--cwd path] [--name name] [--run command] [--split] [--new] [--focus]
+cozzle tab new --container claude|codex  # start an agent in an isolated container; asks you first
 cozzle tab split <id>                            # show that tab beside the user's view
 cozzle tab unsplit                               # close the split (tabs stay open)
 cozzle tab run <id|self> <command>     # type, then Enter
@@ -72,19 +75,40 @@ cozzle tab rename <id> <name>          # an empty name restores the default
 Terminal tabs:
 - `--keys` names: `enter`, `tab`, `esc`, `backspace`, `space`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `delete`, `ctrl-a` to `ctrl-z` (`ctrl+c` works too). An unknown name fails and nothing is sent.
 - `tab read` prints the last `--lines` lines of the screen. `--scrollback` also reads lines above the screen (the tab scrolls up and back). `--until <regex>` waits until the screen matches (checked every 0.2 s, up to `--timeout` ms, default 10000, at most 600000) and then prints; on timeout it fails with the screen in the message. Use `(?m)^…$` to match a whole line.
-- `tab status` adds to the tab fields: `program` (the command running in front of the shell, null at the prompt), `agent` (Claude Code, Codex and the other known agents), `agent_state` (the state the agent reports: working, blocked, idle…), and `input`: `allowed`, `ask` or `blocked`. A finished program closes its tab, so there is no exit code to read.
+- `tab status` adds to the tab fields: `program` (the command running in front of the shell, null at the prompt), `agent` (Claude Code, Codex and the other known agents), `agent_state` (the state the agent reports: working, blocked, idle…), and `input`: `allowed`, `ask`, `blocked` (your organization turned it off) or `waiting` (the agent there waits for your answer). A finished program closes its tab, so there is no exit code to read.
 - Editor tabs: `tab read` gives `{ file, dirty, text }` with unsaved edits. `tab reload` and `tab close` are refused while the tab has unsaved edits, because they would be lost. Open a file at a line with `cozzle open <file> --line N`.
 - Browser tabs: `browser` commands take `--tab <id>` (see [Browser commands](#browser)); `tab reload`, `tab status` (with `url`), `tab move`, `tab select` and `tab close` work on them too.
 - `tab close` never asks you; the close confirmation is only for tabs you close yourself. While a program runs in a tab, an agent can close it only if it opened the tab or you chose **Allow for This Tab** (see [Typing into other tabs](#typing-into-other-tabs)); otherwise the command fails and names the program. The same holds for teammate tabs that close with their lead's tab, and for every tab that `workspace close`, `worktree merge` (with `--close-others` too) and `worktree remove` would close: if one is refused, nothing changes. `worktree merge` and `worktree remove` also refuse while an editor tab they would close has unsaved edits, even with `--yes`; `workspace close` shows you the save prompt instead. Tabs opened by an agent that another agent started also count as opened by the first one. Only the tab's own shell waiting at its prompt counts as nothing running, so a shell running a script counts as a program. On Windows cozzle cannot tell, so there every tab an agent did not open counts as running. Closing ends the shell and its programs (see [Terminal](Terminal)).
 - `tab close` on the calling tab (`self` or its ID) is refused while a program such as an agent runs in it, so an agent cannot end its own session by mistake. At a shell prompt it works, except on Windows.
 - `tab new` prints the tab ID as `id:` and `tab:`. `browser open` prints `tab:`.
 
+### Reused tabs
+
+Before `tab new` and `browser open` open a tab, they look for one an agent left behind in the same workspace. They prefer a tab with the same name, then one in the same folder or on the same site, then the agent's own, then one whose agent has ended. `tab list --reusable` lists the free ones. The `reuse` column says `yes` or what keeps the tab:
+
+| `reuse` | The tab is kept because |
+|---|---|
+| `user` | You opened it, or you typed or clicked in it |
+| `viewed` | You are looking at it |
+| `agent` | Another agent that still runs opened or uses it |
+| `subagent` | The agent has running subagents, which may be using it |
+| `busy` | A program runs in it, the page is loading, or it was used in the last 5 seconds |
+| `form` | A form is filled in or a sign-in is going on |
+| `session` | It belongs to another browser session |
+| `named` | The agent gave it a name to come back to it |
+| `policy` | Your organization forbids typing into it |
+| `workspace` | It is in another workspace |
+
+cozzle never closes these tabs on its own. They stay free for reuse after a restart.
+
 ### Typing into other tabs
 
 Typing into a terminal can run any command as you, so cozzle checks who types where (`tab run`, `tab send`, `tab clear`):
-- An agent types without asking into its own tab and into tabs it created with `tab new` in the same workspace.
-- Any other tab (yours, one another agent created or runs in, or one in another workspace) needs your answer on a request card: "*agent* wants to type into tab 3 · *title*", showing what it would type. **Allow** types it once, **Allow for This Tab** also lets that agent type into that tab again until the tab closes, **Deny** refuses. The command waits for your answer.
-- An agent proves which tab it runs in with `COZZLE_TAB_KEY`, a secret cozzle gives each terminal; `COZZLE_TAB` alone only names a tab. A call without the matching key counts as an unknown agent and always gets the card. A terminal that keeps running through a cozzle restart keeps its key: the terminal host remembers it and hands it back to cozzle, so after a restart its agent still types without a card into its own tab and the tabs it created, and cozzle remembers which tabs those are. A terminal host that has kept running since an older cozzle does not remember keys, so its terminals still get the card until the host restarts (it stops when its last terminal closes).
+- An agent types without asking into tabs it created with `tab new` in the same workspace. If another agent runs in that tab and does not tell cozzle its state, you are asked. Typing into its own tab also asks you, because an agent could use it to answer its own prompt. A command you type at the shell yourself does not ask, except on Windows, where cozzle cannot tell that shell from another program.
+- Any other tab (yours, one another agent created or runs in, or one in another workspace) needs your answer on a request card: "*agent* wants to type into tab 3 · *title*", showing what it would type. **Allow** types it once, **Allow for This Tab** also lets that agent type into that tab again until the tab closes, **Deny** refuses. That answer also holds after cozzle restarts, as long as both terminals kept running. After a computer restart cozzle asks again. The command waits for your answer.
+- While a tab waits for your answer (a permission or a question of its agent), no command types into it, not even from the tab itself, so an agent cannot answer for you.
+- The card puts keys in brackets and shows `[enter]` when the text also runs. If the program in the tab changes while the card waits, nothing is typed.
+- An agent proves which tab it runs in with `COZZLE_TAB_KEY`, a secret cozzle gives each terminal; `COZZLE_TAB` alone only names a tab. A command that changes something is refused without the matching key, and works in the workspace of the tab it comes from. If you turned on a filter in your agent that hides variables with `KEY` or `TOKEN` in their name, let `COZZLE_TAB_KEY` and `COZZLE_TOKEN` through. Commands that only read still work. A terminal that keeps running through a cozzle restart keeps its key: the terminal host remembers it and hands it back to cozzle, so after a restart its agent still types without a card into its own tab and the tabs it created, and cozzle remembers which tabs those are. A terminal host that has kept running since an older cozzle does not remember keys, so commands from its terminals still work, but typing always gets the card, and Git and file commands are refused, until the host restarts (it stops when its last terminal closes).
 - `tab new --run` reruns the command in an idle terminal only when the agent may type there without asking (see above); otherwise it opens a new tab, so it never types into your tab with the same name or command.
 - Organizations can forbid typing into tabs an agent did not create with the policy key `agentTabInput` ([For organizations](For-Organizations)).
 - Reading (`tab read`, `tab status`) needs no approval. A screen can show secrets, so the agent guide tells agents not to repeat them.
@@ -96,8 +120,9 @@ Typing into a terminal can run any command as you, so cozzle checks who types wh
 - It only creates the tab and does not change what the user sees or where they type. The tab goes into the tab bar of another pane (or the agent's pane when there is none). A tab you do not view still starts running at once.
 - With `--run`, it reuses a terminal started with the same command in the same folder. If the command is still running (the terminal's foreground process group is not the shell), nothing is typed and `reused` is `running`; if it has returned to the prompt, the command runs again and `reused` is `rerun`.
 - With `--name`, it reuses a tab of the same name and type. A terminal is reused only when its shell is idle, and `--run` runs in that tab (`rerun`; `idle` without `--run`). With `--run`, a terminal is rerun only when the agent may type into it without asking; otherwise a new tab opens.
+- Otherwise it takes over an idle terminal when one is free (see [Reused tabs](#reused-tabs)). It moves to the `--cwd` folder first, and `reused` is `rerun` or `idle`.
 - `reused` is `false` for a new tab.
-- `--new` creates a new tab even if one with the same name exists.
+- `--new` always creates a new tab.
 - `--split` shows the tab beside the user's view. `--focus` switches to the tab. Only `--focus` moves the user's keyboard; a tab an agent opens or loads otherwise never takes it.
 - Result: `{ id, kind, reused, visible, pane }`, and `listed: true` when `--split` found no room and only added the tab to a tab bar.[^commands]
 
@@ -123,6 +148,7 @@ Tab fields in `tab list` and `status`: `id`, `workspace` (from 1), `kind` (termi
 cozzle workspace list
 cozzle workspace open <path>
 cozzle workspace select <number>   # from 1
+cozzle workspace move <number> --index N  # to position N (from 1); worktrees stay under their repository
 cozzle workspace close <number>    # the last one is never closed
 ```
 
@@ -132,20 +158,20 @@ One git worktree per agent, so agents on one repository do not overwrite each ot
 
 ```
 cozzle worktree new [branch] [--run <command>] [--focus]  # new branch (default agent-N) in <repo>.worktrees/<branch>, opened as a workspace
-cozzle worktree new [branch] --agent claude|codex [--prompt <text>|-] [--count N]  # start agents with a task
+cozzle worktree new [branch] --agent <id> [--prompt <text>|-] [--count N]  # start agents with a task
 cozzle worktree list                    # branch, path, changes, workspace, base, fanout
 cozzle worktree diff [branch] [--stat]  # changes since the base branch
 cozzle worktree compare [branch...]     # one column per worktree in the repository workspace
-cozzle worktree take <branch> <path>    # copy one file from that worktree into this checkout
-cozzle worktree merge <branch|self> [--close-others [--yes]]  # self: this worktree; merge into the repository's current branch, then remove the worktree and `branch -d`
-cozzle worktree remove <branch|self> [--yes] # self: this worktree; remove the worktree, keep the branch
+cozzle worktree take <branch> <path>    # copy one file from that worktree into this checkout; asks you first
+cozzle worktree merge <branch|self> [--close-others [--yes]]  # asks you first; self: this worktree; merge into the repository's current branch, then remove the worktree and `branch -d`
+cozzle worktree remove <branch|self> [--yes] # self: this worktree; remove the worktree, keep the branch; with --yes and uncommitted changes asks you first
 ```
 
-Without a branch, `merge`, `remove` and `diff` act on the calling worktree. `merge` refuses uncommitted changes and stops on conflicts, opening the repository's Git graph for the user. `remove` refuses uncommitted changes unless `--yes`, which moves the folder to the Trash. Nothing is forced.
+Without a branch, `merge`, `remove` and `diff` act on the calling worktree. `merge` refuses uncommitted changes and stops on conflicts, opening the repository's Git graph for the user. `remove` refuses uncommitted changes unless `--yes`, which moves the folder to the Trash. A folder with ignored files goes to the Trash too. Nothing is forced.
 
 Several agents on one task (see [Workspaces and tabs](Workspaces-and-Tabs#several-agents-on-one-task)):
 
-- `new --agent claude --count 3 --prompt "<task>"` creates three worktrees (`agent-N`) from the repository's current branch and starts Claude Code in each with the task as its first message. `--prompt -` reads the task from standard input. A branch name works only with one agent. Without `--prompt`, `--agent` starts the agent with no task, like `--run claude`. The answer lists `branch`, `path`, `workspace` and the terminal `tab` of each.
+- `new --agent claude --count 3 --prompt "<task>"` creates three worktrees (`agent-N`) from the repository's current branch and starts Claude Code in each with the task as its first message. `--prompt -` reads the task from standard input. A branch name works only with one agent. `--agent` takes `claude`, `codex`, `gemini`, `qwen`, `copilot`, `opencode`, `cursor-agent`, `goose` or `kiro-cli`; `amp`, `aider` and `crush` work only without `--prompt`. Without `--prompt`, `--agent` starts the agent with no task, like `--run claude`. The answer lists `branch`, `path`, `workspace` and the terminal `tab` of each.
 - Limits: 1 to 4 agents per call, and at most 8 worktrees from these runs per repository. Each call shows the user a notification with the count and the start of the task.
 - `diff` shows the changes since the worktree left the branch it was created from (`git merge-base`), committed and uncommitted, then untracked files as `?? <path>`. `--stat` prints the summary.
 - `compare` with branches opens those worktrees side by side; without one, the calling worktree and the others from the same run.
@@ -160,12 +186,14 @@ Read the calling terminal's branch's pull request (merge request on GitLab) and 
 cozzle pr status                    # number, title, url, state (open|draft|merged|closed), base, review, unresolved, checks (passed, failed, pending, failed_names); pr: null when none
 cozzle pr checks                    # failed job log tails (trimmed) of up to 3 failed runs
 cozzle pr comments                  # unresolved review threads: path, line, comments (author, body)
+cozzle pr create --title <text> [--body <text>] [--base <branch>] [--draft]  # pushes the branch; asks you first
+cozzle pr merge                     # asks you first
 cozzle issue list [--mine] [--search <text>]  # open issues: number, title, url (50 at most)
 cozzle issue start <number>         # worktree and branch issue-<n>-<title>, tab "#<n>", the default agent with the issue; queued past the agent limit
 cozzle issue queue                  # running (issue, tab), waiting and done issue numbers
 ```
 
-`pr status` answers from what the Git panel read in the last minute when it can, so it does not always ask the host. `pr checks` has logs on GitHub and GitLab only.
+`pr status` answers from what the Changes panel read in the last minute when it can, so it does not always ask the host. `pr checks` has logs on GitHub and GitLab only.
 
 ## Browser
 
@@ -173,10 +201,11 @@ cozzle picks the target tab in this order:[^commands]
 
 1. The tab given with `--tab <id>` (only that tab; if it is not a browser tab, the command fails)
 2. The browser tab named with `--name <name>` in this workspace (the name you gave it, not the page title)
-3. The browser tab you are viewing in this workspace
-4. The last browser tab in this workspace
+3. The browser tab the calling agent opened and used last
+4. The browser tab you are viewing in this workspace
+5. The last browser tab in this workspace
 
-If there is no target, only `open` creates a new tab (with the `--name` name, if given). Other commands fail.
+`open` without `--tab` takes over a free tab or creates one (see [Reused tabs](#reused-tabs)). Without a target, other commands fail.
 
 Without `--tab`, only tabs of the `--session <name>` given count (tabs without a session when it is not given), so a command for a test account never lands in your own tabs. `open --session <name>` creates the tab in that session, with its own cookies and storage. A name is 1-32 lowercase letters, digits, `-` or `_`.
 
@@ -203,15 +232,23 @@ cozzle browser dialog accept|dismiss [--text <text>]   # answer the open dialog,
 cozzle browser downloads                # url, saved path, state (your Downloads folder)
 cozzle browser ask "<what to do>" [--until <css|ref|text:words> | --url <pattern> | --gone <target>] [--timeout 600000]  # a condition already true fails at once
 cozzle browser ask --tab <id> --done | --cancel  # end that tab's pending request
-cozzle browser session delete <name>    # delete a separate session's cookies and storage (close its tabs first)
+cozzle browser session delete <name>    # delete a separate session's cookies and storage (close its tabs first); asks you first
+cozzle browser clear-data              # all cookies and site data; asks you first
+cozzle browser engine                    # engine of new tabs, and the state, version and size of the optional Chromium engine
+cozzle browser engine use <system|chromium>   # waits for the user on the request card, like install and remove; for tabs opened after the next start of cozzle
+cozzle browser engine install           # download the Chromium engine (runs in the background; check with `browser engine`)
+cozzle browser engine remove            # delete it and go back to the system web view
 cozzle browser text [--max 8000]
 cozzle browser html [css] [--max 20000]
 cozzle browser back | forward | reload  # wait like open
 cozzle browser device <fit|mobile|tablet|pc|tv>  # prints the page's CSS width
 cozzle browser extensions               # installed extensions and user scripts
+cozzle browser extensions install <absolute-path>  # folder, .zip, .crx or .user.js; you decide in Settings
+cozzle browser extensions enable <id>              # you decide in Settings
+cozzle browser extensions disable|remove <id>      # asks you first
 ```
 
-- `open` reuses the target tab. With `--new`, it opens a new tab. `--split` shows it beside the user's view (see [Tabs](#tabs)); a new tab without `--split` only goes into a tab bar.
+- `open` goes to the tab given with `--tab`, or to a free tab, and says so in `reused`. With `--new`, it always opens a new tab. `--split` shows it beside the user's view (see [Tabs](#tabs)); a new tab without `--split` only goes into a tab bar.
 - Commands that wait for the page take `--timeout <ms>` (15000 by default).
 - `wait --url <pattern>` matches the whole address as a glob when the pattern has a `*` (`*/done`), and any part of the address otherwise. `wait --network-idle` ends when the page has loaded and no fetch or XHR ran for 0.5 seconds.
 - A new window that a page opens becomes a browser tab in the same workspace, in the background: `click` answers it as `popup`, and `tabs` shows the tab that opened it as `opener`. With **Open new-window links in default browser** on, it opens in the operating system's browser instead and no command reaches it.
@@ -222,7 +259,7 @@ cozzle browser extensions               # installed extensions and user scripts
 - Typical order: `open` → `snapshot` → `click` or `fill` with a ref → `snapshot` or `text` again to check.
 - After the page changes, get new refs with `snapshot`.
 - Page commands fail on pages without the cozzle runtime, such as `about:` pages.
-- `extensions` only lists items: `supported`, and for extensions `id`, `name`, `version`, `enabled` and `action`, and for user scripts `file`, `name`, `match` and `enabled`. The user installs them in Settings.[^extensions]
+- `extensions` lists items: `supported`, and for extensions `id`, `name`, `version`, `enabled`, `needsConsent` and `action`, and for user scripts `file`, `name`, `match`, `enabled` and `needsConsent`. `install` and `enable` never do it themselves: they open the view in Settings → Extensions that shows what the item can read, and answer at once. Only your click on **Add** or **Allow** there counts. While one waits, another is refused.[^extensions]
 
 ### Page tools (WebMCP)
 
@@ -249,13 +286,40 @@ cozzle browser logins                   # site and username only, matchesTab
 cozzle browser login [--account name] [--submit]   # fill from the Keychain
 cozzle browser otp [--submit]           # generate and fill the two-factor code
 printf '%s' "$PASSWORD" | cozzle browser login save --site <origin> --username <name> --password-stdin [--totp-secret-stdin]
+cozzle browser login edit --site <origin> --username <name> [--new-username <name>] [--note <text>] [--password-stdin [--totp-secret-stdin]]  # asks you first
+cozzle browser login delete --site <origin> --username <name>  # asks you first
+cozzle browser login never [--site <origin> [--off]]  # sites where cozzle never offers to save a login
 ```
 
 - `login --submit` signs in with one call. It waits for the page to load, and on forms that ask for the username first it fills the username, goes to the next screen, waits for the password field on the same site, fills it and submits. `result` is `submitted` or `needs-2fa` (then run `otp --submit`); without `--submit` it is `filled` or `username-only`.
 - `login` and `otp` never return the password or code. They refuse pages where an agent ran `eval`; reload the page and call `login` before any `eval` or `html`.
 - After a fill, only `snapshot` (field values hidden), `text`, `wait`, `ask`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused.
 - `login save` stores a login the user gave the agent. The password comes only from standard input; `--password` and other secrets in arguments are refused, because other programs can see arguments. With `--totp-secret-stdin`, the second line is the two-factor secret. The site is stored as its origin, as in Settings.
-- `login save` only creates new entries. A site and username that already exist are refused, and agents cannot edit, delete or read saved logins. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** on, the save waits for your approval in the browser tab. Approving a save does not approve filling: the first `login` with that account asks again.[^logins]
+- `login save` only creates new entries. A site and username that already exist are refused; `login edit` and `login delete` change them and ask you each time. No command reads a saved password, and `login edit` cannot change the site. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** on, the save waits for your approval in the browser tab. Approving a save does not approve filling: the first `login` with that account asks again.[^logins]
+
+### SSH logins
+
+```
+cozzle ssh list                         # name, host, port, user, method; no secrets
+cozzle ssh open <name> [--sftp] [--focus]
+cozzle ssh ls <name> [path]
+cozzle ssh get <name> <remote path> [folder] [--replace | --keep-both]
+cozzle ssh put <name> <file or folder> [remote folder] [--replace | --keep-both]
+printf '%s' "$PASSWORD" | cozzle ssh add --name <name> --host <host> --user <user> [--port 22] [--jump user@host:port] --password-stdin
+cozzle ssh add --name <name> --host <host> --user <user> --key <file> | --agent-key
+cozzle ssh edit <name> [--name …] [--host …] [--port …] [--user …] [--jump …] [--key …] [--agent-key] [--password-stdin]
+cozzle ssh remove <name>
+```
+
+- `open` opens a terminal (or `sftp`) tab and prints its `id`. cozzle signs in; the command never returns the secret.
+- `ls`, `get` and `put` work over SFTP in a [Files tab](Workspaces-and-Tabs#files-on-a-server), which you can watch and stop. The card shows the server and both paths, and what happens to files that are already there. Without `--replace` or `--keep-both`, `get` and `put` stop at a name that exists.
+- `get` and `put` read and write only inside the workspace folder, and never in `.git`. Put a path with spaces in quotes. `~/` is the home folder on the server.
+- `get` and `put` print the `path`, the number of `files` and `bytes`, and what was `skipped`.
+- `open`, `ls`, `get`, `put`, `add`, `edit` and `remove` always ask you, even when **Ask before agents use saved logins** is off.
+- Other commands that start a saved login, such as `tab new` or `tab select` in a remote workspace, ask in the same way.
+- With `--key`, `--password-stdin` gives the key's passphrase. Secrets in arguments are refused.
+- Changing the host, port, user or method needs the secret again.
+- `cozzle ssh` does not run in containers.[^ssh-auth]
 
 ### Draw on the page
 
@@ -301,11 +365,13 @@ Relative paths start from the working folder of the shell that ran the command. 
 ## Agents
 
 ```
-cozzle agents [id|self]     # subagents started by that tab's Claude Code or Codex: id, name, kind, state (running, waiting, done, failed, cancelled, unknown), elapsed, parent
-cozzle agent config         # Claude Code and Codex configuration of this workspace
+cozzle agents [id|self]     # subagents started by that tab's agent (Claude Code, Codex, Gemini CLI, Qwen Code, GitHub Copilot CLI, OpenCode): id, name, kind, state (running, waiting, done, failed, cancelled, unknown), elapsed, parent
+cozzle agent list           # agents found here, as the panel's tabs: agent, running, last_session (Unix seconds)
+cozzle agent config [agent] # configuration the agents read in this workspace; all found agents, or one by ID
+cozzle agent sessions [agent] # past sessions in this workspace, with the command that resumes each
 ```
 
-Columns of `agent config`: `tool` (claude, codex), `kind` (instructions, settings, skill, command, prompt, agent, output-style, workflow, agent-memory, rule, mcp, plugin), `scope` (project, parent, user, managed for an administrator's policy, plugin), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values.[^agent-config] For the screen side, see [AI agents](AI-Agents#subagents).
+Columns of `agent config`: `tool` (the agent's ID: claude, codex, gemini, opencode, cursor-agent, amp, aider, copilot, qwen, goose, crush, kiro-cli), `kind` (instructions, settings, skill, command, prompt, agent, output-style, workflow, agent-memory, rule, mcp, plugin), `scope` (project, parent, user, managed for an administrator's policy, plugin), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values.[^agent-config] For the screen side, see [AI agents](AI-Agents#subagents).
 
 ## Read settings
 
@@ -317,32 +383,136 @@ cozzle settings [list|get <key>] [--scope user|workspace|policy]
 - `--scope policy` shows only the organization policy. See [For organizations](For-Organizations).
 - `--scope user` shows the user file values. `--scope workspace` shows only the keys that `.cozzle/settings.json` overrides.
 - Keys are the names in `settings.json`, such as `terminalFontSize` and `browser.zoom`.
-- It only reads. It reads the settings files directly instead of asking the app, and finds the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).[^cli]
+- `list` and `get` read the settings files directly instead of asking the app, and find the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).[^cli]
 
 ```sh
 cozzle settings get browser.zoom
 cozzle settings --scope workspace
 ```
 
-The agent guide tells agents not to edit settings files and to ask the user instead. The scope rules are in [Settings](Settings#your-settings-and-project-overrides).
+The scope rules are in [Settings](Settings#your-settings-and-project-overrides).
+
+## Change settings
+
+```
+cozzle settings describe [key]
+cozzle settings set <key> <value> [--scope user|workspace]
+cozzle settings unset <key> [--scope user|workspace]
+```
+
+- `describe` lists, for each setting, the value in use, what it takes, what a project file may hold (`project`), when a change asks you (`asks_user`) and whether your organization fixed it (`managed`).
+- `set` and `unset` save the way the Settings screen does: the value is checked, the change applies at once, and it appears in the notifications. Without `--scope` the change is saved for all projects. `--scope workspace` saves to the project's `.cozzle/settings.json`, with the same limits as **Save to project**, and works only from a terminal tab of that project.
+- `unset` puts a setting back at its default, or with `--scope workspace` removes the project's value.
+- The answer has `old` and `value`, and `in_use` when another file still wins.
+- A setting your organization fixed is refused.
+
+```sh
+cozzle settings describe terminalTheme
+cozzle settings set terminalFontSize 15
+cozzle settings set terminalTheme light --scope workspace
+cozzle settings unset terminalFontSize
+```
+
+Some changes wait for you on the request card, which shows the old and new value and the file. The command ends without a change when you choose **Deny** or do not answer for 10 minutes. Agents cannot answer the card.
+
+| Asks you | Settings |
+|---|---|
+| When it weakens a safeguard | `bypassPermissions` on; `terminalPasteWarning`, `terminalConfirmClose`, `browser.agentLoginConfirm`, `updateCheck`, `auditLog`, `systemNotifications` or `notifyNeedsInput` off; `editorFormatOnSave` on; `containerNetwork` other than `off`; a lower `checkpointLimit` |
+| Every change | `language`, `terminalShell`, `terminalShellArgs`, `containerImage`, `gitHosts`, `editorAgent`, `browser.engine`, `browser.externalLinks`, `browser.startPage`, `auditLogPath`, `updateHour`, `updateLater` |
+| Never | All other settings, and making a safeguard stricter |
+
+## Image and video details
+
+`cozzle media` reads and changes the details stored in an image or video file of the workspace. An open [viewer](File-Editor#view-an-image) shows the change.
+
+```sh
+cozzle media info photo.jpg
+cozzle media set photo.jpg title="First snow" author="Kim" keywords="snow, hill"
+cozzle media set clip.mp4 date_taken="2026-12-16 09:30:00"
+cozzle media set photo.jpg title=
+cozzle media remove photo.jpg location
+cozzle media remove photo.jpg all
+```
+
+| Field | JPEG, PNG, WebP, TIFF, HEIC, AVIF | MP4, M4V, MOV | Other formats |
+|---|---|---|---|
+| `title`, `description`, `author`, `copyright`, `keywords`, `date_taken` | Set and remove | Set and remove | Read only |
+| `location` | Remove | Remove | Read only |
+| `all` (the fields above, plus camera, lens and exposure) | Remove | Remove | Read only |
+| Dimensions, duration, codec and other facts of the content | Read only | Read only | Read only |
+
+- The picture and the streams are copied as they are, without compressing them again. cozzle decodes an image before and after the change and refuses a change that would alter it. For HEIC and AVIF it compares the packed data of every picture instead, and where the system can open the file, also what the system shows.
+- The new file replaces the old one in one step, so an error leaves the original as it was. The original goes to the Trash as `photo original.jpg`, and the answer says `original: trash`.
+- **The original in the Trash still has the location** and everything else that was removed. Empty the Trash when you no longer need it.
+- When the original can't go to the Trash (a network drive, a drive without hard links such as exFAT, or Linux without `gio`), cozzle refuses the change. Add `--replace-for-good` to replace the original without a copy. cozzle then asks you on the request card first, because that can't be undone.
+- `remove all` keeps the rotation and the color profile, because they decide how the picture looks.
+- A file outside the workspace is refused.
+- Removing the location removes other details as well, because no check can tell which text names a location. The picture or the streams, the colors of the color profile and the date taken stay, and in images other than TIFF the exposure. Title, description, author, copyright, keywords, camera and lens go. The answer lists the old values in `also_removed`, so you can set the harmless ones again. On macOS, Finder comments and tags go as well.
+- cozzle then reads the new file again. If it finds a sign of a location, it reports an error and keeps the original. This check finds the usual forms, not every possible one.
+- Removing the location or everything is refused when a data or subtitle track, data between the streams, an attached clip (a motion photo), several pages in a TIFF, a second index, or a part cozzle does not know, as in some spatial videos, may hold the location. It is also refused when the file has a second name (a hard link), a color profile made of tables, or a text too long for the answer. Remove that text first. cozzle may refuse videos recorded on an iPhone, because they can have such a data track. A refused file is not changed, and any location in it is still there.
+- HEIC photos, the usual format of iPhones, keep their HDR data and depth picture when the location goes. The HDR part is not tested yet with an original HEIC photo, so look at the result on an HDR screen before you empty the Trash. Numbers that a photo editor needs to change a portrait's blur or a photographic style later are removed.
+- The clip of a Live Photo is a file of its own (`.mov`) with its own location. Remove it there too. After the change, the photo and the clip no longer belong together as a Live Photo.
+- A JPEG photo from a phone or camera often holds further pictures, such as HDR data and previews. Removing the location would lose them, so cozzle refuses first and says so. Add `--drop-hdr` to go on: `cozzle media remove photo.jpg location --drop-hdr`. The photo may then look less bright on an HDR screen, and only the original in the Trash still has the data.
+- Removing cleans only the details of the file. It doesn't remove a location the picture shows or the sound names, nor data someone hid in the picture or stream itself.
+- A video whose streams can't be moved to make room is refused with the reason.
 
 ## Other commands
 
 ```
 cozzle search <query>                  # git grep in this workspace (path, line, text)
-cozzle media info <file>               # details of an image in this workspace (format, dimensions, size, camera, location, ...)
+cozzle media info <file>               # details of an image or video in this workspace (format, dimensions, duration, camera, location, ...)
+cozzle media set <file> <field>=<value>... [--replace-for-good]   # change its details; an empty value removes one; the original goes to the Trash
+cozzle media remove <file> <field>...|all [--drop-hdr] [--replace-for-good]  # remove details, such as the location
 cozzle diagnostics [--file <path>] [--severity error|warning]  # problems of files open in editor tabs (file, line, column, severity, source, message)
 cozzle checkpoint list                 # agent turn checkpoints of this workspace (id, tab key, this_tab, at_ms, prompt, files_changed_since, commit)
 cozzle checkpoint diff <id>            # files changed since (status A|D|M, path)
-cozzle checkpoint restore <id>         # asks you on the request card first; returns files, committed_since, undo
-cozzle git status [--repo <path>]      # one row per repository: repo, branch, ahead, behind, changes (path, change)
+cozzle checkpoint restore <id>         # asks you on the request card first (with the id and the changed files); returns files, committed_since, undo
+cozzle git status [--repo <path>]      # one row per repository: repo, branch, ahead, behind, changes (path, change: added|deleted|renamed|untracked|modified|conflict)
 cozzle git log [--limit 20] [--repo <path>]   # hash, subject, author, when, refs
+# every git command below asks you first: it changes files or runs the repository's hooks
+cozzle git stage|unstage <path>...|--all  # paths as `git status` shows them
+cozzle git commit --message <text> [--amend]  # nothing staged: commits every change
+cozzle git fetch | pull [--mode ff-only|rebase|merge]
+cozzle git push [--force] | sync | push-ref <name> --remote <remote> [--tag]   # sync asks again before it pushes what the pull made
+cozzle git discard <path>...|--all     # new files go to the Trash
+cozzle git branches | switch <branch> [--create|--detach|--track]
+cozzle git branch <name> --at <commit>
+cozzle git tag <name> --at <commit> [--annotate]
+cozzle git rename-branch <old> <new> | upstream <branch> <remote-branch>
+cozzle git delete-branch <name> [--force] [--remote <remote>] | delete-tag <name> [--remote <remote>]
+cozzle git merge|rebase <branch> | cherry-pick|revert <commit> [--mainline]
+cozzle git reset <commit> --mode soft|mixed|hard
+cozzle git reword|squash <commit> --message <text> | drop <commit>
+cozzle git stash [pop|apply|drop <stash>|branch <stash> <name>]
+cozzle git conflicts | resolve <path> --with ours|theirs|both | resolved <path>
+cozzle git continue|skip|abort         # a stopped merge, rebase, cherry-pick or revert
+cozzle git init | ignore <path>
 cozzle panel <files|scm|search|problems|debug|agent|notifications|settings>
+cozzle files new <path> [--folder] | rename <path> <name> | copy|move <path> <folder> | trash <path>  # asks you first
+cozzle files reveal <path>
+cozzle files replace <text> <new> [--regex] [--case] [--word] [--include <globs>] [--exclude <globs>]  # asks you first, with the files it would change
+cozzle notifications list | read <id>|--all | clear  # read and clear ask you first
+cozzle language list | untrust [folder] | local off  # language servers
+cozzle language install|retry <id>     # asks you first
+cozzle language trust [folder]         # asks you first
+cozzle language local on               # asks you first
+cozzle update status                   # the state of a cozzle update
+cozzle update install | restart        # asks you first
+cozzle action list                     # palette, menu and shortcut actions: action, label, available, asks_user, use (the command to use instead)
+cozzle action run <action>             # like pressing its shortcut in the view you have in front; quitting, starting or stopping the debugger and edits in the editor ask you first
+cozzle panel agent [agent]  # the Agent panel, on that agent's tab
 cozzle debug status|stack|vars          # your debug session, read only
 cozzle debug eval <expression>         # asks you first
+cozzle debug breakpoints               # breakpoints and watches
+cozzle debug break <file>:<line> [--off]
+cozzle debug break <file>:<line> --if <condition>  # asks you first
+cozzle debug watch <expression>        # asks you first
+cozzle debug unwatch <expression>
 cozzle notify <title> [body]           # cozzle notification + operating system notification
 cozzle guide                           # same as help, --help, -h
 ```
+
+Every `git` command that changes something asks you first. The card shows the command, the repository, the branch, the commit, the files and where a push goes. If one of them or the contents of a listed file changed before you answered, nothing runs. A command that stops on a conflict returns `done: false` with the files.
 
 - `panel` also accepts `파일`, `소스`, `git`, `source-control`, `검색`, `에이전트`, `알림` and `설정`. `sessions` and `세션` open Sessions in the Agent section.
 - `debug status`, `debug stack` and `debug vars` read your debug session (state, stopped place, frames, the selected frame's variables). `debug eval <expression>` asks you on the request card first; **Allow for This Tab** lets that agent tab evaluate until the tab closes or a new debug session starts; each evaluation shows in the debug console, and the audit log records the decision without the expression.
@@ -367,4 +537,5 @@ cozzle notify "Please check" "The pay button is cut off on mobile"
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
 [^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+[^ssh-auth]: [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_view.rs)
 [^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)

@@ -24,7 +24,7 @@ A setting can be saved for all projects or only for the open project. The value 
 - Each row shows the value in effect.
 - With a project open, the top of Settings shows **Save for all | Save to project**. It starts on **Save for all**, and you can switch it for each open project. Point at **Save to project** to see the file it writes.
 - While **Save to project** is on, a change to a setting the project file can hold goes to `.cozzle/settings.json`. A setting it cannot hold still saves for all projects, and its row says **All projects only**.
-- A row whose value comes from the project file shows a blue dot with the project's name and **Revert**. **Revert** (**Use the value for all projects**) removes the key from the project file. Changing that row with **Save for all** on saves your value for all projects, and the row says **Project value still applies** because the project's value still wins.
+- A row whose value comes from the project file shows a folder icon with the project's name and **Revert**. **Revert** (**Use the value for all projects**) removes the key from the project file. Changing that row with **Save for all** on saves your value for all projects, and the row says **Project value still applies** because the project's value still wins.
 - cozzle creates `.cozzle/settings.json` with the project's first value and shows **Created .cozzle/settings.json** with **Show**, which opens the file in an editor tab. cozzle does not add the file to `.gitignore`, so your team can share it.
 - Open terminals and browser tabs use the values of their own project. When a file changes outside cozzle, cozzle reads it again within a few seconds.
 - Both files accept `//` and `/* */` comments and trailing commas.
@@ -36,12 +36,12 @@ A project file comes with the repository, so someone else can write it. cozzle l
 | Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, scroll speed, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
 | Managed by your organization | A row your organization's policy fixes shows the enforced value, cannot be changed, and says **Managed by your organization**. The policy wins over both files. See [For organizations](For-Organizations) |
 | Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste, confirm close while running and ask before agents use saved logins can only be turned on. Changing them the other way with **Save to project** on saves for all projects, removes the project value, and shows **Saved for all projects** |
-| All projects only | Language, shell and shell arguments, new tab start page, new-window links, safe rendering, prevent sleep while working, container image and container network, system notifications and their kinds and sound, check for updates automatically and its time, shortcuts, extensions |
+| All projects only | Language, shell and shell arguments, new tab start page, new-window links, safe rendering, prevent sleep while working, container image and container network, system notifications and their kinds, sound and grouping, check for updates automatically and its time, shortcuts, extensions |
 
 - Keys that are not accepted are ignored, and a notification tells you. A file that cannot be read is ignored as a whole, and Settings does not overwrite it.
 - cozzle neither reads nor writes the `.cozzle` folder or the settings file if it is a symbolic link.
 
-Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#read-settings).
+Agents read and change settings with `cozzle settings`. A change that weakens a safeguard or decides what runs waits for your answer on the request card, and every change by an agent appears in the notifications. See [cozzle CLI](Cozzle-CLI#change-settings).
 
 ## General
 
@@ -63,6 +63,7 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Turn done | On | A system notification when an agent finishes its turn. Key `notifyTurnDone` |
 | Failures | On | A system notification when something fails, such as a Git action or saving a file. Key `notifyFailed` |
 | Sound | On | Plays the notification sound with system notifications. Shown only on macOS; elsewhere the system's own notification settings decide. Key `notificationSound` |
+| Grouping | Per workspace | How Notification Center groups cozzle's notifications: Per workspace, Per tab, One group. Applies to new notifications. Shown only on macOS. Key `notificationGrouping` (`workspace`, `tab`, `app`). See [Notifications](Side-Panels#notifications) |
 
 ## Agent
 
@@ -99,17 +100,36 @@ Agents only read values, with `cozzle settings`. See [cozzle CLI](Cozzle-CLI#rea
 | Advanced › Shell | Shell | Login shell | Login shell, or a shell from `/etc/shells`. Choosing one adds a **Shell arguments** field |
 | Advanced › Shell | Scrollback | Default (10 MB) | Default (10 MB), 1,000 lines, 10,000 lines, 100,000 lines |
 
+### SSH logins
+
+**Terminal → SSH logins** keeps the servers you sign in to. Each row has **Connect** and icons for **SFTP**, **Test**, **Edit** and **Delete**. Point at an icon to see its name. **SFTP** opens the server's [files](Workspaces-and-Tabs#files-on-a-server). A tab opened with a saved login signs in on its own, even if another terminal is already connected to that server. In a remote folder, the panels then use the newest terminal's connection.[^ssh-logins]
+
+1. Click **Add**. To fill the form from a `Host` in `~/.ssh/config`, click **From SSH config**. cozzle only reads that file.
+2. Enter the host and user, and choose how to sign in.
+3. Click **Save**, then **Test**. The first time, a card shows the server's key fingerprint. Compare it with the server's and click **Allow**. The row shows **Sign-in works**.
+
+| Field | Values |
+|---|---|
+| Name | The name shown in the list and used by `cozzle ssh open` |
+| Host, Port, User | The server's address. The port is 22 when empty |
+| Sign in with | **Password**, **Key file** (with an optional passphrase) or **SSH agent**. |
+| Jump host (optional) | `user@host:port`. It signs in with your SSH config, key or agent, or you type its password in the terminal |
+
+- Changing the host, port, user or method of a login asks for the password again, because a saved secret never moves to another server.
+- If the server's key changed for a good reason, open **Edit** and click **Forget host key**. The next sign-in shows the new fingerprint.
+- Where the secrets are kept: [Security and Privacy](Security-and-Privacy#saved-ssh-logins).
+
 ## Language servers
 
 A language server is a program that gives the file editor code completion, go to definition and error marks for one language. The **Language Servers** category lists one server per language under **Servers**.[^lsp]
 
 | State | What you see |
 |---|---|
-| Installed | A green dot and the server's path. **Running** while it serves an open file |
+| Installed | The server's path. **Running** while it serves an open file |
 | Not installed | **Install**. The line below names the install tool, such as **Installs with npm**; others are `brew`, `rustup`, `go` and `pipx` |
 | Install tool missing | **Needs** with the tool's name, a disabled **Install**, and **How to Install**, which opens the tool's install page |
 | Installing | **Installing…** |
-| Install failed | A red dot, **Couldn't install** and **Try Again** |
+| Install failed | An error icon, **Couldn't install** and **Try Again** |
 
 To install a server:
 
@@ -132,8 +152,10 @@ To install a server:
 | New tab screen size | Fit | Fit, mobile, tablet, PC, TV |
 | Zoom | 100% | 75%, 90%, 100%, 110%, 125%, 150%, 175% |
 | Open new-window links in default browser | Off | When off, a link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. When on, it opens in the operating system's default browser |
+| Browser engine | System web view | System web view or Chromium, for tabs opened after the next start. Macs with Apple silicon only. With Chromium chosen, **Chromium engine** shows the download size and has **Download**, **Remove** and **Licenses**. Key `browser.engine`. See [Browser](Browser#chromium-tabs-optional) |
 | Logins | | Saved logins, with **Add**. On Linux and Windows, first the vault's master password with **Create Vault** or **Unlock**, and **Lock**. See [Browser](Browser#saved-logins) |
 | Ask before agents use saved logins | On | ⓘ explains what on and off do |
+| Lock saved logins after | 15 minutes | Linux and Windows. How long the vault stays open without a sign-in, fill or save: 15 minutes, 1 hour, 4 hours, or **Only on quit, sleep or screen lock**. Unlock the vault to change it. Key `browser.loginVaultLock` (`"15m"`, `"1h"`, `"4h"`, `"quit"`). All projects only; a longer time written into the file has no effect until you choose it here or allow `cozzle settings set` on the request card. With the vault locked, `cozzle settings set` shortens the time only in the file. `cozzle settings get browser.loginVaultLock` prints the time in use. See [Browser](Browser#saved-logins) |
 | Advanced › Site data | | **Clear…** → **Clear All**. This signs you out of every site, in [separate browser sessions](Browser#separate-sessions) too |
 | Advanced › Safe rendering | Automatic | Linux only. Turns on a WebKitGTK workaround for blank or crashing pages at the next launch: Automatic, On, Off. Key `browserSafeRendering`. See [Browser](Browser#linux-rendering). All projects only |
 
@@ -161,7 +183,7 @@ cozzle has no plug-in system for its own code. You can add these three kinds of 
 
 ## Extensions
 
-Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them. See [Browser](Browser#extensions-and-user-scripts).[^extensions]
+Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). A view shows what an item can read and change before it is added; each row shows it too. An item that needs your consent has **Review** in place of the switch. To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them. See [Browser](Browser#extensions-and-user-scripts).[^extensions]
 
 ## Settings file
 
@@ -202,13 +224,14 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 | `<workspace root>/.cozzle/settings.json` | This project's settings. See [above](#your-settings-and-project-overrides) |
 | `~/.config/cozzle/session.json` | Workspaces, tabs, split view and sidebars to restore. See [Session restore](Getting-Started#session-restore) |
 | `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS, mode 600) |
-| `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json` | Installed extensions and user scripts, and the list of turned-off items |
+| `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json`, `extension-consents.json` | Installed extensions and user scripts, the list of turned-off items, and the fingerprints you allowed |
 | `~/.config/cozzle/language.json` | Trusted folders for language servers, the workspace server switch and server paths |
 | `~/.cache/cozzle/avatars-v2/` | Commit author avatar cache |
 | `~/.cache/cozzle/bin-<id>/` | The `cozzle` command link for cozzle terminals |
 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs), [src/settings_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings_view.rs)
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+[^ssh-logins]: [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs), [src/ssh_logins_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins_view.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
 [^lsp]: [src/lsp/servers.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/servers.rs)

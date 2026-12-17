@@ -14,18 +14,22 @@ cozzle is built and tested on macOS, Linux (x86_64) and Windows (x86_64) on ever
 | Saved logins | ✓ | ✓ | ✓ | Keychain on macOS; an encrypted vault elsewhere, because those password stores let any program you run read them. See [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows)[^vault] |
 | Prevent sleep while agents work | ✓ | ✓ | ✓ | `caffeinate`, `systemd-inhibit`, `SetThreadExecutionState` |
 | Delete to the Trash | ✓ | ✓ | ✓ | Trash, `gio trash`, Recycle Bin |
+| Video player | ✓ | ✓ | ✓ | The system's web view plays the video, so the formats differ. See [Play a video](File-Editor#play-a-video). The player was not checked by hand on Linux and Windows |
 | Notifications | ✓ | ✓ | ✓ | Notification center, `notify-send`, a system toast |
-| Notification click-through and Allow/Deny buttons | ✓ | ✓ | ✓ | Linux uses notification actions. A Windows toast opens a `cozzle:` link that cozzle registers for your user only, which needs no installer. See [Side panels](Side-Panels#notifications) |
+| Notification click-through and Deny button | ✓ | ✓ | ✓ | Linux uses notification actions. A Windows toast opens a `cozzle:` link that cozzle registers for your user only, which needs no installer. See [Side panels](Side-Panels#notifications) |
 | Notification sound switch | ✓ | — | — | Not needed: the system's own notification settings decide the sound there |
+| Notification grouping | ✓ | — | — | The system arranges notifications there. See [Side panels](Side-Panels#notifications) |
 | Permissions page (camera, microphone, disk) | ✓ | — | — | Not needed: only macOS asks per app |
 | Terminals survive an app restart | ✓ | ✓ | ✓ | The terminal host holds the shells. On Windows it holds their ConPTYs and listens on an AF_UNIX socket (Windows 10 1803 or later). See [Terminal](Terminal#terminals-survive-restarts) |
 | Request card before agents use saved logins | ✓ | ✓ | ✓ | Drawn by cozzle above the page; only a mouse click approves |
 | Page dialog cards (`alert`, `confirm`, `prompt`, `browser dialog`) | ✓ | ✓ | ✓ | WKWebView's UI delegate, WebKitGTK's `script-dialog` signal, WebView2's `ScriptDialogOpening` with its own dialogs off. On Linux the leave-page question stays the engine's |
+| Short notices, update card and tooltips over a web page or video | ✓ | ✓ | partly | On Windows the page hides while a notice is up, and the update card lies at the bottom of the left sidebar. A tooltip can be hidden where it lies over the page |
 | Save-password bar | ✓ | ✓ | ✓ | It reads the typed password in a separate script world (a WebKitGTK script world on Linux, a DevTools isolated world on Windows), never in the page world that page scripts and agent `eval` share |
 | Design Mode | ✓ | ✓ | ✓ | It runs in the separate script world; in the page world a page could forge its picks |
 | `browser screenshot` | ✓ | ✓ | ✓ | WKWebView's and WebKitGTK's snapshot calls, WebView2's DevTools capture. On Linux `--full` joins captures of the visible page |
 | Browser extensions | ✓ (15.4+) | ✗ | ✓ | WKWebExtension, WebView2 profile extensions (the **Open** button for a toolbar popup is macOS only: WebView2 has no call to open one). WebKitGTK cannot load browser extensions: its only extensions are native libraries loaded into the page process |
 | Passkeys | ✗ (Developer ID builds only) | engine | engine | macOS needs an entitlement Apple grants only with a Developer ID, which the current releases do not have; elsewhere the web view's own support applies |
+| Chromium tabs (optional) | Apple silicon | — | — | Verified only there. Elsewhere the setting is hidden and `browser engine` says it is not available |
 | Menu bar, About, Dock icon | ✓ | — | — | macOS concepts; the same commands are in the command palette and shortcuts |
 | Language order from the system | ✓ | ✓ | ✓ | System list, `LANG` |
 | Browser safe rendering | — | ✓ | — | A WebKitGTK workaround. See [Browser](Browser#linux-rendering) |

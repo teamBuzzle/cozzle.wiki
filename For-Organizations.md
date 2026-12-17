@@ -28,22 +28,24 @@ A policy is set by IT. cozzle only reads it and never writes it. The user cannot
 | `allowedAgents` | list of agent ids | Only these agents are integrated: cozzle adds its guide, the skip-prompts flag and launch variables only for them. Others still run as typed. Ids: `claude`, `codex`, `gemini`, `copilot`, `qwen`, `goose`, `amp`, `cursor-agent`, `kiro-cli`, `aider`, `crush`, `opencode` (the `id` column of [src/agent_cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_cli.rs)). |
 | `extensions` | `false` | Browser extensions are not loaded and cannot be installed. |
 | `userScripts` | `false` | User scripts do not run and cannot be installed. |
-| `savedLogins` | `false` | Saved logins are hidden, cannot be added and are never filled (by you or an agent). The list and Keychain items stay on disk. |
+| `savedLogins` | `false` | Saved logins are hidden, cannot be added and are never filled (by you or an agent). This covers browser and SSH logins. The list and Keychain items stay on disk. |
 | `updateCheck` | `false` | No automatic or manual update check; **Check for Updates…** says it is turned off by your organization. |
 | `updateHour` | `0` to `23` | The automatic update check runs once a day in this hour of the computer's local time, while cozzle is open, instead of at launch and every 6 hours. The Settings row is locked. **Check for Updates…** still works at any time. |
 | `fanOut` | number | Most agents one **Try with Several Agents…** run may start (at most 4). `0` turns it off. A plain worktree is still allowed. |
-| `editorAgentActions` | `false` | **Fix with Agent** and **Ask Agent** in the file editor, sending diff comments from source control, and sending failing checks or review comments to an agent, are turned off. |
+| `editorAgentActions` | `false` | **Fix with Agent** and **Ask Agent** in the file editor, sending diff comments from the Changes panel, and sending failing checks or review comments to an agent, are turned off. |
 | `remoteWorkspaces` | `false` | **Open Remote Folder…** is turned off, and remote workspaces that are restored or already open do not connect (their row says **Turned off by your organization**). |
 | `designMode` | `false` | **Design Mode** in the browser toolbar and `cozzle browser design on` are turned off; a pick made before the policy arrived is not sent. |
-| `agentTabInput` | `false` | Agents cannot type into terminal tabs they did not create (`cozzle tab run`, `send`, `clear`); the request card is not offered and the command fails. Their own tab and tabs they created stay usable. See [Typing into other tabs](Cozzle-CLI#typing-into-other-tabs). |
-| `agentContainers` | `"off"` or `"required"` | [Agents in containers](Agent-Containers): `"off"` disables **New Agent in Container**; `"required"` starts the worktree agents in a container and makes cozzle's own agent launch (the `claude`, `codex` and other agent commands in cozzle terminals) refuse to run on the host. A command run another way, such as `command claude`, is not stopped. |
+| `agentTabInput` | `false` | Agents cannot type into terminal tabs they did not create (`cozzle tab run`, `send`, `clear`); the request card is not offered and the command fails. Tabs they created stay usable. An agent cannot type into the tab it runs in. See [Typing into other tabs](Cozzle-CLI#typing-into-other-tabs). |
+| `chromiumEngine` | `false` | Browser tabs use the system web view only: the [Chromium engine](Browser#chromium-tabs-optional) cannot be chosen, downloaded or used, and the Settings row is locked. If someone had turned it on before the policy arrived, the next start switches it off and the one after that takes it out of the app. |
+| `agentContainers` | `"off"` or `"required"` | [Agents in containers](Agent-Containers): `"off"` disables **New Agent in Container**; `"required"` starts the worktree agents in a container and makes cozzle's own agent launch (the `claude`, `codex` and other agent commands in cozzle terminals with zsh or bash) refuse to run on the host. A command run another way is not stopped, such as `command claude`, or the second names `agent` (Cursor CLI) and `kiro` (Kiro CLI). Neither are commands in fish and other shells, nor `cursor-agent` and `kiro-cli` in sh. |
 | `agentLoginConfirm` | `true` | **Ask before agents use saved logins** is forced on; the Settings row is locked. |
+| `loginVaultLock` | `"15m"`, `"1h"`, `"4h"` or `"quit"` | Linux and Windows: the longest **Lock saved logins after** a user may choose. `"15m"` fixes the setting at 15 minutes. |
 | `auditLog` | `true` or `false` | Forces the [audit log](#audit-log) on or off. |
 | `auditLogPath` | absolute path | Where the audit log is written. |
 
 Only the stricter value of a switch is accepted: `"updateCheck": true` and `"agentLoginConfirm": false` in a policy are ignored. `updateHour` is not a switch: it only moves the automatic check to one hour.
 
-An update channel or a pinned version is not a policy key. To control versions, set `updateCheck` to `false` and deploy the version you want with your software distribution tool.
+An update channel or a pinned version is not a policy key. To control versions, set `updateCheck` to `false` and deploy the version you want with your software distribution tool. `updateCheck` does not stop the download of the optional Chromium engine; `chromiumEngine` does.
 
 ### macOS configuration profile
 
@@ -92,10 +94,10 @@ cozzle reads `HKLM\Software\Policies\Buzzle\cozzle` (with `reg query`). Set it w
 
 | Value | Type |
 |---|---|
-| `bypassPermissions`, `extensions`, `userScripts`, `savedLogins`, `updateCheck`, `editorAgentActions`, `remoteWorkspaces`, `designMode`, `agentTabInput`, `agentLoginConfirm`, `auditLog` | `REG_DWORD` (`0` off, `1` on) |
+| `bypassPermissions`, `extensions`, `userScripts`, `savedLogins`, `updateCheck`, `editorAgentActions`, `remoteWorkspaces`, `designMode`, `agentTabInput`, `chromiumEngine`, `agentLoginConfirm`, `auditLog` | `REG_DWORD` (`0` off, `1` on) |
 | `fanOut`, `updateHour` | `REG_DWORD` |
 | `allowedAgents` | `REG_MULTI_SZ`, or `REG_SZ` with ids separated by commas |
-| `auditLogPath`, `agentContainers` | `REG_SZ` |
+| `auditLogPath`, `agentContainers`, `loginVaultLock` | `REG_SZ` |
 
 ```reg
 Windows Registry Editor Version 5.00
@@ -153,7 +155,7 @@ One JSON object per line:
 | `ts` | UTC time, RFC 3339 with milliseconds |
 | `workspace` | Workspace root folder, or `null` |
 | `tab` | cozzle tab id, or `null` |
-| `actor` | `{"kind":"user"}` or `{"kind":"agent","agent":"<id>"}` (the agent running in front of the calling terminal) |
+| `actor` | `{"kind":"user"}` or `{"kind":"agent","agent":"<id>"}` (the agent running in front of the calling terminal), or `{"kind":"unknown"}` for a command that did not prove its tab |
 | `event` | One of the events below |
 | `detail` | Event fields |
 
@@ -162,14 +164,19 @@ One JSON object per line:
 | `cli` | `args`: the command's words, redacted | Every `cozzle` command sent to the app (permission hooks are logged as `permission.answer` instead) |
 | `browser.navigate` | `url` | An agent opens an address (`cozzle browser open`, or a link a terminal program opens) |
 | `permission.answer` | `tool`, `answer` (`allow`, `allow_session`, `deny`, `pick`), `agent` (subagent type or `null`) | You answer a permission or question card |
+| `cli.approval` | `what` (the command and the setting or subject), `decision` (`allowed_once`, `denied`, `unanswered`) | A `cozzle` command waited for you on the request card, such as a setting change that weakens a safeguard |
+| `cli.git` | `command` (such as `git push`) | A `cozzle git` command runs after you allowed it |
+| `cli.action` | `action` | A command runs an app action (`cozzle action run`) |
 | `tab.input` | `target` (tab id), `kind` (`text`, `keys`, `clear`), `decision` (`own`, `spawned`, `granted`, `allowed_once`, `allowed_tab`, `denied`, `policy`) | An agent types into a terminal tab (`cozzle tab run`, `send`, `clear`); the text is never logged |
 | `login.fill` | `site` (origin), `account` | A saved login is filled, by you or by an agent |
+| `ssh.sign_in` | `login` (name), `destination` (`user@host:port`), `agent` (`true` when an agent opened it) | A terminal, SFTP connection or test signs in with a saved secret. Background sign-ins of a remote folder on Windows are not recorded one by one |
+| `ssh.files` | `what` (`ls`, `get`, `put`), `login`, `destination`, `remote` and `local` paths, `existing` (`replace`, `keep-both`, `none`), `decision` (`allowed_once`, `denied`, `unanswered`) | An agent asks to list or copy files with `cozzle ssh` |
 | `fanout.start` | `agents`, `started` | **Try with Several Agents…** or `cozzle worktree new --agent` |
 | `editor.agent` | `action` (`fix`, `ask`), `agent`, `route` (`session`, `one-shot`), `file`, `lines` | **Fix with Agent** or **Ask Agent** sends code |
 | `diff.comments` | `file`, `comments` (count), `route` (`session`) | Diff comments are sent to an agent tab |
 | `github.send` | `what` (`checks` or `review`), `route` (`session`) | Failing checks or review comments are sent to an agent tab |
-| `github.create` | `draft`, `issue` | **Create PR** |
-| `github.merge` | `pr` | A pull request is merged from the Git panel |
+| `github.create` | `draft`, `issue` | **Create PR** or `cozzle pr create` |
+| `github.merge` | `pr` | A pull request is merged from the Changes panel or with `cozzle pr merge` |
 | `issue.start` | `issue`, `agent` | An agent is started from an issue |
 | `worktree.merge` | `branch`, `closedOthers` (when others were closed) | A worktree is merged |
 
@@ -188,7 +195,7 @@ Terminals get the app's environment unchanged, including `HTTPS_PROXY`, `HTTP_PR
 
 ### The app's own requests
 
-cozzle itself sends only the update check and avatar requests, both with `curl` (see [Security and privacy](Security-and-Privacy#outbound-network-requests)).[^proxy]
+cozzle itself sends only the update check, avatar requests and, where a user turned on the optional Chromium engine, its download, all with `curl` (see [Security and privacy](Security-and-Privacy#outbound-network-requests)).[^proxy]
 
 - When `HTTPS_PROXY` or `ALL_PROXY` is set, `curl` uses it (and `NO_PROXY`).
 - When the app was opened from the Dock without them, cozzle reads the macOS system proxy (`scutil --proxy`) once per run and passes the HTTPS proxy, or else the SOCKS proxy, with `--proxy`, and the bypass list with `--noproxy`. A proxy auto-configuration (PAC) file is not evaluated; set an explicit HTTPS proxy too.

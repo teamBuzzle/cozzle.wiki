@@ -67,7 +67,7 @@ An agent that tests with another account (a QA or test account) opens the site i
 - A session name is 1-32 lowercase letters, digits, `-` or `_`. Capital letters are refused, so `QA` and `qa` can never be two sessions that share one folder.
 - A popup from a session's tab opens in the same session. So does the browser tab that **Compare Side by Side** opens for a worktree: it uses the session of the tab it shows.
 - **Clear…** in Settings clears every separate session along with the default one.
-- To delete one session's data, close its tabs and run `cozzle browser session delete <name>`. A tab opened in that session afterwards starts signed out, without a restart.
+- To delete one session's data, close its tabs and run `cozzle browser session delete <name>`, which asks you first. A tab opened in that session afterwards starts signed out, without a restart.
 - On macOS a separate session needs macOS 14 or later; on older versions the command fails and nothing changes. On Windows and Linux each session gets its own web view data folder.
 
 The agent guide tells agents to use a separate session for test accounts and never to switch the account of your default session.[^agent-guide]
@@ -78,17 +78,22 @@ Settings → Browser → **Logins** keeps a username and password per site. On m
 
 1. The first time, choose a master password (at least 8 characters) and click **Create Vault**. It cannot be recovered; to start over, delete `~/.config/cozzle/logins.vault`.
 2. After each launch, enter it and click **Unlock**. Until then the logins are hidden, nothing is filled, and agent fills and saves answer that saved logins are locked.
-3. **Lock** closes it again. cozzle also locks it after 15 minutes without a fill or save, and when the computer wakes from sleep.
+3. **Lock** closes it again. cozzle also locks it after 15 minutes without a sign-in, fill or save (choose a longer time with **Lock saved logins after**), when the screen locks and when the computer wakes from sleep. On Linux, cozzle notices a screen lock only if the desktop reports it to systemd-logind, as GNOME and KDE Plasma do.
 
 [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows) explains why cozzle does not use the system password store there.
 
-- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and the agent never sees the password. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `ask`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
-- When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. The agent can only add new logins. It cannot change, delete or read existing ones; do that yourself in Settings.
+- An agent fills a saved login with `cozzle browser login --submit`. cozzle fills it only when the tab's site (scheme, host, port) is exactly the saved site, and cozzle never gives the agent the password. An extension or user script you allowed can read what is filled on its pages, also one an agent asked you to add. After a fill, only `snapshot` (field values hidden), `text`, `wait`, `ask`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused. On forms that ask for the username first, cozzle fills the username, goes to the next screen and fills the password in the same call.
+- When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. It can also change or delete a login with `cozzle browser login edit` and `login delete`, and asks you each time. It can never read a saved password.
 - Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
 - With **Ask before agents use saved logins** on (the default), cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits. The card sits above the page on every system; only a mouse click on **Allow** approves, so a page cannot approve it with forged key presses. The buttons answer only the request the card shows, and **Allow** is ignored for half a second after a new request takes the card. The same request while one is already waiting is refused.
-- After you sign in by hand on an `https` page, a bar at the top of the tab asks **Save password for <site>?** with **Save**, **Not now** and **Never for this site**. If that username is saved with another password it asks **Update password for <username>?**; if the site has other saved accounts it offers to add this one. The site is the exact origin, like filling. Saving goes to the Keychain (the vault on Linux and Windows) and shows in Notifications; if saving fails, the bar stays and shows why. **Never for this site** is kept in `~/.config/cozzle/logins-never.json`; remove a site from the **Never saved** list under Logins.[^logins]
-  - cozzle reads the typed password in a separate script world that page scripts and agents cannot reach, and keeps it in memory only until you answer, the tab moves on or closes. It never goes to agents, logs or notifications.
-  - No bar when an agent clicked, typed, filled or pressed keys on that page, ran `eval`, `tools` or `call` there, or when a user script or extension runs on it. A password that a script put in the field does not count; only one you typed or pasted does.
+- After you sign in, sign up or change a password by hand on an `https` page, a bar at the top of the tab asks **Save password for <site>?** with **Save**, **Not now** and **Never for this site**. If that username is saved with another password it asks **Update password for <username>?**; if the site has other saved accounts it offers to add this one. The bar shows the username in a field: correct it, or fill it in when cozzle could not tell. The site is the exact origin, like filling. Saving goes to the Keychain (the vault on Linux and Windows) and shows in Notifications; if saving fails, the bar stays and shows why. **Never for this site** is kept in `~/.config/cozzle/logins-never.json`; remove a site from the **Never saved** list under Logins.[^logins]
+  - cozzle reads the typed password in a separate script world that page scripts and agents cannot reach, and keeps it in memory only until you answer, the tab moves on or closes, or 10 minutes pass. It never goes to agents, logs or notifications.
+  - Sign-up: the bar comes when the password and its confirmation match. If the site has both an ID and an email field, cozzle takes the ID. If you typed the email or ID on an earlier step of the same site in this tab, cozzle remembers it in memory for up to 10 minutes.
+  - Password change or reset: the bar offers the new password, never the current one. If the form names no account, cozzle suggests one only when exactly one login is saved for the site; otherwise you pick or type it.
+  - The bar appears when the page moves on, or when the password fields leave a page that stays. It waits while you type in the page and never takes the keyboard. It stays for up to two more pages of the same site, such as an email code step, and closes after 10 minutes. Nothing is saved until you click **Save**, so if it shows after a refused sign-up, click **Not now** or submit again; the newest submit replaces the bar.
+  - Never offered: passwords that do not match, payment and card codes, PINs and one-time codes.
+  - On Linux and Windows the bar also appears while the vault is locked or not created yet. **Save** then says so and the bar stays: unlock or create the vault in Settings, then click **Save** again. A sign-in to an account that is already saved shows no bar while the vault is locked, because cozzle cannot compare the password.
+  - No bar when an agent clicked, typed, filled or pressed keys on that page, or ran `eval`, `tools` or `call` there. A password that a script put in the field does not count; only one you typed or pasted does.
   - The password is read in a separate script world, which page scripts cannot reach: a WebKitGTK script world on Linux and a DevTools isolated world on Windows.
 
 ### Passkeys
@@ -117,23 +122,27 @@ A page's `alert`, `confirm` and `prompt` appear as a card under the address bar 
 - Closing the tab answers an open dialog with the default answer.
 - Dialogs from a tab you are not viewing are not shown. They get the default answer: `alert` is ignored, `confirm` returns `false` and `prompt` returns `null`.
 - On Windows, cozzle turns off WebView2's own dialogs and shows the same card. `beforeunload` prompts are accepted at once.
+- On Windows, the web page or video hides while a short notice or a request card is up. The update card lies at the bottom of the left sidebar, and hides the page only when the sidebar is closed or narrower than at the start. A tooltip can be hidden where it lies over the page.
 - On Linux WebKitGTK does not say which frame or document opened the dialog. The card names the site of the page that has finished loading, and says "this page" when that page has frames. A dialog that opens while the tab is moving to another page gets the default answer without a card, and the history records it. The leave-page question (`beforeunload`) is the engine's own dialog.
 
 ## Extensions and user scripts
 
-Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Only what you choose yourself is installed. Agents have no command to install anything.[^extensions]
+Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Before anything is installed, cozzle shows its name and the sites it can read and change, passwords included; click **Add** or **Cancel**. An agent can only ask.[^extensions]
 
 | Kind | Install | Where it applies |
 |---|---|---|
-| Extension | **Install extension** → choose an extension folder, `.zip` or `.crx` | Every browser tab. macOS 15.4 or later and Windows; **Open** (toolbar popup) is macOS only. On Windows a policy that turns extensions off at start keeps them off for the run, and one pushed later drops the loaded extensions at once; until cozzle has confirmed what the browser profile runs, it fills and offers to save on no page |
+| Extension | **Install extension** → choose an extension folder, `.zip` or `.crx` | Every browser tab except [Chromium tabs](#chromium-tabs-optional). macOS 15.4 or later and Windows; **Open** (toolbar popup) is macOS only. On Windows a policy that turns extensions off at start keeps them off for the run, and one pushed later drops the loaded extensions at once |
 | User script | **Install script** → choose a `.user.js` file | Pages that match an `@match` line in the `// ==UserScript==` header and no `@exclude` or `@exclude-match` line. cozzle injects it after the document loads (DOMContentLoaded), also when the page has changed its address within the same site by then. All operating systems |
 
 - An extension with a toolbar action shows its popup with the **Open** button.
-- Installing an extension with the same name replaces the old one.
+- Installing an extension with the same name replaces the old one, after you agree again.
+- An extension or script you agreed to also runs on sign-in pages, and cozzle fills saved logins there. It can read what is in the fields, so add only what you trust.
+- Your consent is for the exact files. If another program changes an installed item or puts one in cozzle's folders, it stays off until you click **Review** and then **Allow**. Items installed before cozzle asked are off until you allow them once; one notification names them.
+- If cozzle doesn't fill a login because an item was added or changed outside cozzle, the message names it. Allow it in Settings → **Extensions**, or delete it and restart cozzle. If the message asks you to restart cozzle, an item changed while it ran. A question can also come up once for an item you allowed earlier: after you save your first login, or on Linux and Windows when the vault stayed locked since you allowed it.
 - Changes to on and off apply when you reload the page.
 - cozzle keeps installed files in `~/.config/cozzle/extensions/` and `~/.config/cozzle/userscripts/`, and the list of turned-off items in `~/.config/cozzle/extensions.json`.
 
-Agents can only list them, with `cozzle browser extensions`. If a page looks different than expected, check the extensions you turned on first.
+An agent can list them with `cozzle browser extensions` and ask you to add, allow, turn off or delete one; only you decide. If a page looks different than expected, check the extensions you turned on first.
 
 ## Developer tools
 
@@ -150,7 +159,7 @@ cozzle browser call search_flights '{"from":"ICN","to":"NRT"}'
 ```
 
 - When the page offers at least one tool, a **WebMCP** badge with a wrench icon appears at the start of the address bar. In a narrow pane only the icon shows. Hover it to see how many tools the page offers.
-- Click the badge to see each tool's name, its title or description, and whether the page calls it **Read-only** or **Consequential**. The list is for viewing only. Press `Esc` or click elsewhere to close it.
+- Click the badge to see each tool's name, its title or description, and whether the page calls it **Read-only** or **Consequential**. The list is for viewing only. Press `Esc` or click elsewhere to close it. On Windows the page is hidden while the list is open.
 - The badge follows the page: it changes when the page adds or removes tools and goes away when another page appears. It does not mean that the site is safe or verified.
 - The tool runs in the page, as if the site's own button ran it. cozzle checks the input against the tool's schema first.
 - A form with `toolname` and `tooldescription` attributes is a tool too. Its fields become the tool's input, described by `toolparamdescription`, the field's label or `aria-description`. An agent's call fills the fields and focuses the submit button; you check the form and submit it. Only a form with `toolautosubmit` is submitted by the call.
@@ -208,6 +217,30 @@ Everything from the page is cut to a fixed length and put between marker lines t
 - After a restart, browser tabs restore their `http` and `https` addresses.
 - The system can end a page's process, for example under memory pressure or after the page sat unused for a long time. The tab keeps its address, and the page reloads at once if you are looking at it, or when you next open the tab. If the page keeps ending its process (more than three times in a minute), the tab waits for you to reload it. Reload (button, ⌘R or `cozzle browser reload`) on such a blank tab opens its address again. On macOS the Reload button turns into a loading icon while a page loads.
 - If cozzle cannot create the web view, the tab stays a browser tab and shows the reason with **Retry**, and a notification says so. Terminals, files and Git keep working.
+
+## Chromium tabs (optional)
+
+On a Mac with Apple silicon, new browser tabs can use Chromium instead of the system web view. The system web view stays the default, and nothing is downloaded until you ask for it.
+
+1. Open **Settings → Browser** and set **Browser engine** to **Chromium**. A new row shows the size: a 141 MB download that takes 361 MB on the disk.
+2. Click **Download**. cozzle gets the engine from its official build server and checks it before it unpacks anything.
+3. Restart cozzle. Tabs you open or restore from now on use Chromium.
+
+To go back, set **Browser engine** to **System web view** and restart. **Remove** deletes the engine from the disk and goes back too. An agent can ask for the same with `cozzle browser engine`, and nothing changes until you allow it on the request card. See [Cozzle CLI](Cozzle-CLI).
+
+**Sign-ins are separate.** Each engine has its own cookies and site data, and cozzle copies nothing between them. You sign in again in the engine you switch to, and find your old sign-ins when you switch back. Saved logins in cozzle work in both. **Settings → Site data** clears both engines. Chromium tabs then open their pages again, so text you typed in them is lost. The addresses Chromium visited are not kept either. cozzle says "cleared" only once the data is gone, and otherwise names what is left. Also, removing the engine keeps its sign-ins until you clear them.
+
+Agent commands, drawing, Design Mode, page tools, user scripts, separate sessions, downloads, dialogs and device sizes work as in the system web view. These differ in a Chromium tab:
+
+| Feature | In a Chromium tab |
+|---|---|
+| Browser extensions | Do not run |
+| Passkeys | Not supported |
+| A page that cannot be loaded | Shows the engine's own error page |
+
+**Security updates.** Each cozzle release works with exactly one Chromium version, so a Chromium security fix reaches you with the next cozzle release that has it. After such an update cozzle downloads the new engine by itself and asks you to restart; until then tabs use the system web view. When the engine is more than 5 weeks old, cozzle asks you to update. When it is 60 days old, new tabs use the system web view instead; a Chromium tab that is already open keeps running until you close it.
+
+**What cozzle checks.** The download must match a checksum that is part of cozzle, and the whole engine is checked again at each start before it is loaded. Pages always run in Chromium's sandbox; a page that cannot have it does not open. A site with a certificate that is not valid, or with nothing newer than TLS 1.1, does not open either, and its warning page has no way to go on, as in the system web view. While Chromium is on, the engine is inside `cozzle.app`, so `codesign --verify` reports the app as changed. It reports no change again after you switch back and restart.
 
 ## Linux rendering
 

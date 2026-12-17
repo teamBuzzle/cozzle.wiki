@@ -42,7 +42,7 @@ When the tab is too narrow for every button, the toolbar scrolls sideways; no bu
 | **Publish Branch** | `git push -u <remote> <branch>` | Shown instead of Push when the branch has no upstream |
 | **Branch** | `git switch -c <name>` | Always |
 | **Stash** / **Pop** | `git stash push` / `git stash pop` | Tracked files changed / a stash exists |
-| **Commit** | Opens Source Control and puts the cursor in this repository's commit box | Always |
+| **Commit** | Opens the Changes panel and puts the cursor in this repository's commit box | Always |
 
 `↑N` and `↓N` are the commits ahead of and behind the upstream. While a command runs, a progress line shows under the toolbar and the window stays usable. On success a notification appears; on failure the error shows in that line.
 
@@ -55,7 +55,7 @@ The graph stays current without a refresh button. cozzle runs `git fetch --all -
 
 If that fetch fails (offline, no sign-in, no remote), the remote action stops and shows the fetch error in the line under the toolbar. A failed background fetch shows only that line, never a dialog.
 
-The automatic fetch does not run commands from the repository's own Git config: hooks, `core.sshCommand`, `core.askPass`, credential helpers and `remote.<name>.uploadpack` set in the repository are ignored (each remote is fetched with `--upload-pack=git-upload-pack`), and only the `https` and `ssh` transports are allowed (remotes using `http`, `git://` or a local path are fetched only when you press **Fetch**). Credential helpers and SSH settings from your global Git config still apply. Submodules are not fetched.[^ops]
+The automatic fetch does not run commands from the repository's own Git config: hooks, `core.sshCommand`, `core.askPass`, credential helpers and `remote.<name>.uploadpack` set in the repository are ignored (each remote is fetched with `--upload-pack=git-upload-pack`), and only the `https` and `ssh` transports are allowed (remotes using `http`, `git://` or a local path are fetched only when you press **Fetch**). Credential helpers and SSH settings from your global Git config still apply. Submodules are not fetched. **Fetch** and **Pull** leave them alone too; to update them, run `git submodule update --init --recursive` in a terminal after the pull.[^ops]
 
 Commands run as normal `git`, so your hooks and credential helpers apply. cozzle never shows a password prompt: if Git needs to sign in, the error says to run the command in a terminal tab.
 
@@ -129,6 +129,12 @@ These actions show a line under the toolbar that says what will be lost, and run
 - **Delete on** the remote, and deleting a tag
 - **Force Push (With Lease)…**: runs `git push --force-with-lease`. Plain `--force` is never used
 - **Drop Commit…**, and **Drop Stash…**
+
+Merge, rebase, cherry-pick, revert, reset and the commit rewrites run only on the branch that was checked out when the line or the menu opened. If an agent, for example, switched to another branch meanwhile, cozzle stops and says so. It also stops when a branch got new commits before you confirm a reset or the deletion of an unmerged branch. A stash is found again by its commit, so a newer stash is never dropped in its place.
+
+Git replaces files that `.gitignore` hides, such as a local `.env`, when another commit holds the same path. cozzle stops before that and names the files. Move or rename them, then try again. This covers checkout, merge, rebase, pull, cherry-pick, revert, **Reset … Hard**, stashing and applying a stash, and continuing, skipping or aborting one that stopped.
+
+A merge, rebase, cherry-pick or revert in cozzle leaves a new file where its commit has it. When you renamed the folder it was in, Git would move the file into the renamed folder; cozzle turns that off (`merge.directoryRenames=false`), so that no file lands on one of yours. Move it yourself afterwards.
 
 ## Conflicts
 

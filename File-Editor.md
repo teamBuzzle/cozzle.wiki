@@ -19,7 +19,7 @@ cozzle open src/app.rs --line 120 # cursor on line 120
 
 - If the file is already open, cozzle switches to that tab instead of opening a new one.
 - The tab opens in the workspace that contains the file. If no workspace contains it, it opens in the current workspace.
-- Files up to 20 MB open for editing. Files from 20 MB to 50 MB open read-only, with a bar above the text that says so; language servers do not start for them. Bigger files and files that are not UTF-8 text do not open, except [images](#view-an-image). A notification gives the reason.[^readme]
+- Files up to 20 MB open for editing. Files from 20 MB to 50 MB open read-only, with a bar above the text that says so; language servers do not start for them. Bigger files and files that are not UTF-8 text do not open, except [images](#view-an-image) and [videos](#play-a-video). A notification gives the reason.[^readme]
 - Files over 1 MB open with soft wrap off, so they show at once; turn it on with `⌥Z` (`Alt+Z`) if you need it.
 
 ## View an image
@@ -40,12 +40,24 @@ Animated GIF, WebP and PNG files play.
 | Actual size | **Actual Size** | `1` |
 | Move around | Drag or scroll | Arrow keys |
 
-The bar under the image shows the file name, format, dimensions, size and date changed. Click it to fold the details below it: title, description, author, copyright, keywords, date taken, location, camera, lens, exposure, color depth and color profile. Only details the file has are listed. [`cozzle media info <file>`](Cozzle-CLI#other-commands) prints them too.
+The bar under the image shows the file name, format, dimensions, size and date changed. Click it to fold the details below it: title, description, author, copyright, keywords, date taken, location, camera, lens, exposure, color depth and color profile. Only details the file has are listed. Read or change them from a terminal with [`cozzle media`](Cozzle-CLI#image-and-video-details).
 
 - An SVG opens as a picture. Choose **Edit** at the top right, or press `⇧⌘V` (`Ctrl+Shift+V`), to change its text. cozzle doesn't run scripts in an SVG or load files it points to. An SVG that takes too much memory or time isn't previewed; use **Edit** for it.
 - When another program changes the file, the picture updates.
 - cozzle draws an image over 8192 pixels on a side from a reduced copy, and doesn't show one that needs more than 512 MB of memory. A longer animation plays as many of its first frames as fit in that.
 - An empty, damaged or unsupported file says so, with **Open in Default App**. Images in a [remote folder](Workspaces-and-Tabs) don't open yet.
+
+## Play a video
+
+Open an MP4, M4V, MOV or WebM file the same way as any file. It opens paused, with a play button, a seek bar, volume and full screen. `Space` plays and pauses, `←` and `→` jump 5 seconds, `↑` and `↓` change the volume, and `F` switches full screen. Sound stops when you switch to another tab.
+
+| System | What plays |
+|---|---|
+| macOS | What the system's web view plays, such as H.264 and HEVC in MP4 and MOV |
+| Windows | What the system's web view plays, such as H.264 in MP4, and WebM |
+| Linux | What the installed GStreamer plugins play |
+
+The bar under the video adds the duration. The details add codec, frame rate and bit rate. A video whose codec the system can't play says so, with **Open in Default App**.
 
 ## Move around
 
@@ -64,9 +76,9 @@ The bar under the image shows the file name, format, dimensions, size and date c
 ## Save
 
 - Press `⌘S` (`Ctrl+Shift+S` outside macOS) to save.
-- A tab with unsaved changes has `●` before its name.
+- A tab with unsaved changes has `●` before its name, and its tooltip says **Unsaved**.
 - If you close a tab with unsaved changes, cozzle stops the first attempt and shows a notification. **Close it again** to discard the changes.
-- Saving refreshes the change list in Source Control.
+- Saving refreshes the change list in the Changes panel.
 - In a trusted folder, when the project has a formatter config, saving formats the file first (**Format on save** in [Settings](Settings#general), on by default), as one undo step that keeps the cursor and scroll. Without a config the file is saved as written, so projects that do not format their code get no noisy diffs:
   - The formatter whose config is nearest, between the file's folder and the workspace folder: Prettier (`.prettierrc*`, `prettier.config.*`, or `prettier` in `package.json`), Biome (`biome.json`), Ruff (`ruff format` with a Ruff config) or rustfmt (`rustfmt.toml`).
   - Go files always go through `gofmt`, the convention for Go.
@@ -129,6 +141,8 @@ The editor is for reading, reviewing and quick edits. These commands cover the e
 - Rename changes open tabs as one undo step each, without saving them. Files that are not open are rewritten on disk, only inside the workspace. Files that cannot be changed are listed in a notification.
 - In an editor, `F2` renames the symbol. Rename a tab from its menu or the command palette.
 - Without a ready server, the commands say **No language server for this file**.
+- When the server reports an error or takes too long, the palette says **The language server couldn't answer**. Your text stays, so you can ask again.
+- Right after a start, the server may still load the project. Go to Symbol in Workspace then shows **Searching…** and asks again for up to about 10 seconds.
 
 When a server needs you, a bar appears above the editor:
 
@@ -150,7 +164,7 @@ When a server needs you, a bar appears above the editor:
 
 ## Problems
 
-- Problems are underlined by severity: errors red, warnings yellow, information blue (wavy), hints with a thin gray line. A dot in the gutter marks each line with a problem.
+- Problems are underlined by severity: errors red, warnings yellow, information blue (wavy), hints with a thin gray line. An icon in the gutter marks each line with a problem: a circled x for errors, a triangle for warnings, an i for information and hints.
 - The first line of the most severe problem shows dimmed after the end of its line. Turn it off with **Settings → General → Editor → Show problems at the end of the line**. On that line the commit note gives way to the problem.
 - The bottom right of the editor counts errors (✕) and warnings (⚠). Click it, or press `F8`, for the next problem; `⇧F8` goes back. Both wrap around.
 - **Show Problems** in the command palette lists the problems of every open file in this workspace, errors first. Pick one to go there. The **Problems** section of the right panel keeps the same list open, grouped by file ([Side Panels](Side-Panels#problems)).
@@ -159,7 +173,7 @@ When a server needs you, a bar appears above the editor:
 
 Rest the pointer on a name or an underline for about a third of a second. One card opens below the word (above it when there is no room below), never over the word:
 
-- Problems under the pointer come first: a severity dot, the message with its line breaks and code in a code style, the severity with the source and code (such as `Error · rustc E0308`), and **Quick Fix** (when the server offers fixes) and **Copy**.
+- Problems under the pointer come first: a severity icon, the message with its line breaks and code in a code style, the severity with the source and code (such as `Error · rustc E0308`), and **Quick Fix** (when the server offers fixes) and **Copy**.
 - Then the symbol: the signature in the code font with syntax colors, then its documentation, separated by thin lines. Long cards scroll.
 - Answers that say nothing more than the name show no card.
 - Typing `(` or `,` in a call shows the signature being filled in, with its documentation; `)` closes it.
