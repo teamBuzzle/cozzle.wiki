@@ -181,7 +181,7 @@ A site can keep your sign-in in a session cookie, a cookie without an expiry tim
 
 | System | File in `~/.config/cozzle` | Encryption |
 |---|---|---|
-| macOS | `browser-session-cookies.plist`, `browser-sessions/<name>.plist` | None. Mode 600, so other accounts can't read it |
+| macOS | `browser-session-cookies.plist`, `browser-sessions/<name>.plist` | None ([why](#session-cookies-on-macos)). Mode 600, so other accounts can't read it |
 | Windows | `browser-session-cookies.sealed`, `browser-sessions/<name>.sealed` | Windows data protection (DPAPI) for your account |
 | Linux | `browser-session-cookies.sealed`, `browser-sessions/<name>.sealed` | ChaCha20-Poly1305. The random key is in your keyring (Secret Service) |
 
@@ -196,6 +196,35 @@ This is the one place where cozzle keeps sign-in data with the help of the syste
 - **While cozzle runs on Linux**: it keeps the key in memory until it quits. If you lock the keyring meanwhile, cozzle goes on saving.
 - **Older copies**: putting an older file back, for example from a backup, brings back the sign-ins in it, as long as the site still accepts them.
 - **On a shared computer**: sign out on the site or clear site data before you quit cozzle, so that no sign-in stays behind.
+
+### Session cookies on macOS
+
+cozzle doesn't encrypt the session cookie files on macOS. Encryption needs a key, and a plain key file would be copied along with the cookies. The better places for the key each have a drawback, because cozzle has no Apple Developer ID or because little would be gained:
+
+| Place for the key | What would happen |
+|---|---|
+| Login keychain | macOS would ask for your login Keychain password after each update, before the first page opens. When Apple didn't issue an app's certificate, macOS gives a Keychain item without asking only to the exact build that saved it or that you allowed |
+| Data protection keychain | cozzle can't use it. It needs an entitlement that a provisioning profile from Apple allows |
+| File that only this Mac's Secure Enclave can open | macOS wouldn't ask, and a copy of the key would be useless on another Mac. But cozzle would need Swift code for it, and a Mac without a Secure Enclave would still have the plain files. Little would be gained, because cookies with an expiry time stay in the web view's own store, which cozzle doesn't encrypt |
+
+With a key in the login keychain, cozzle could tell macOS not to ask. It then couldn't open the files after an update, and those sign-ins would be gone each time.
+
+What stays possible:
+
+- Whoever gets a copy of a file, for example from a backup that isn't encrypted, can read the cookies in it. They can use those sign-ins as long as the site accepts them.
+- A program running as you can read the files. Encryption doesn't stop that on Windows and Linux either.
+
+What you can do:
+
+- **Turn on FileVault** in System Settings → Privacy & Security → **FileVault**. Whoever gets your Mac while it's off, or its disk, then needs your login password to read the files.
+- **Encrypt your backup disk.** FileVault doesn't cover a copy on another disk. For Time Machine, Control-click the backup disk in the Finder and click **Encrypt**. On a network disk this erases the backups you have ([Apple's steps](https://support.apple.com/guide/mac-help/mh21241/mac)).
+- **Leave the files out of what you sync or share**, such as a repository with your `~/.config` folder.
+- **If a copy got out**, sign out on the sites you were signed in to.
+
+Two other places hold sign-ins that a copy gives away. FileVault and an encrypted backup cover them too:
+
+- **The web view's own store** has the cookies with an expiry time.
+- **`~/Library/Application Support/cozzle/chromium`** has all cookies of the optional [Chromium tabs](Browser#chromium-tabs-optional), session cookies included. Only the folder's permissions protect them, so leave this folder out of what you sync or share too.
 
 ### Saved SSH logins
 
@@ -286,6 +315,10 @@ cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 - [src/worktree.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree.rs), [src/worktree_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree_view.rs)
 - [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
 - [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
+- [TN3137: On Mac keychain APIs and implementations](https://developer.apple.com/documentation/technotes/tn3137-on-mac-keychains)
+- [securityd/src/clientid.cpp](https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/securityd/src/clientid.cpp) (`partitionIdForProcess`)
+- [Storing CryptoKit Keys in the Keychain](https://developer.apple.com/documentation/cryptokit/storing-cryptokit-keys-in-the-keychain)
+- [src/cef_runtime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cef_runtime.rs)
 - [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
 - [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 - [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
