@@ -35,7 +35,7 @@ To work in a folder on another machine, open it as a remote workspace. Its termi
 
 #### Sign in with a saved login
 
-Save the server in **Settings → Terminal → SSH logins**, then click **Connect**. cozzle opens the remote home folder and signs in without typing. **SFTP** opens the server's [files](#files-on-a-server) with the same login. See [Settings](Settings#ssh-logins) and [how the secret is kept](Security-and-Privacy#saved-ssh-logins).
+Save the server in **Settings → Terminal → SSH logins**, then click **Connect**. cozzle opens a terminal tab in the workspace you're in and signs in without typing. Your other tabs stay where they are. In that server's remote workspace, the tab joins it. To get the server's file list, search and Git, open the server as a remote workspace. **SFTP** opens the server's [files](#files-on-a-server) with the same login. See [Settings](Settings#ssh-logins) and [how the secret is kept](Security-and-Privacy#saved-ssh-logins).
 
 - For a port other than the one in your ssh config, write `user@host:2222` or `user@host:2222:/path` in the address field.
 - A terminal that signs in with a saved password or passphrase runs inside the app. It ends when cozzle quits. After a restart, cozzle asks before it signs in again. To skip the question, open a new terminal or click **Connect**.
@@ -90,10 +90,12 @@ Right-click a worktree workspace for:
 
 | Item | What it does |
 |---|---|
-| **Merge and Close Worktree** | Merges the branch into the branch checked out in the repository (`git merge --no-edit`), removes the worktree, deletes the branch with `git branch -d` and closes the workspace. Uncommitted changes in the worktree stop it. On conflicts it stops and opens the repository's Git graph tab to resolve them; the worktree stays. |
+| **Merge and Close Worktree** | Merges the branch into the branch checked out in the repository (`git merge --no-edit`), removes the worktree, deletes the branch with `git branch -d` and closes the workspace. Uncommitted changes in the worktree stop it, and so does switching a branch after you clicked. On conflicts it stops and opens the repository's Git graph tab to resolve them; the worktree stays. |
 | **Compare Side by Side** | Shown when the worktree came from **Try with Several Agents…**, or when you picked two or more worktrees with `⌘`-click (`Ctrl`-click on Linux and Windows). See below. |
 | **Merge This and Close the Others** | Shown for a worktree from **Try with Several Agents…** that still has siblings. Merges it like **Merge and Close Worktree**, then closes the other worktrees of the same run like **Close Worktree**: their branches stay, and one with uncommitted changes asks first. Nothing is closed when the merge stops. |
 | **Close Worktree** | Removes the worktree and closes the workspace; the branch stays. With uncommitted changes it asks first and moves the folder to the Trash. With a detached `HEAD` whose commits are on no branch, tag or remote, it shows how many there are: **Create Branch and Close** keeps them on a new branch named `worktree-<short hash>`, **Close Anyway** gives them up. It also asks when Git cannot check. A worktree where a rebase or bisect begun on a detached `HEAD` is stopped is not closed. A folder with ignored files, such as `.env` or `target`, goes there too; empty the Trash to free the disk. |
+
+Save or close your editor tabs first: none of these closes a worktree with unsaved text. Programs that run in the worktree when you click end with it. If one starts after that, the folder stays and cozzle asks you. When cozzle asks, the question names the running programs, and your answer ends only those.
 
 cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents use the same flow through `cozzle worktree`.[^worktree]
 
@@ -141,7 +143,7 @@ Tab icons follow the content. A browser tab shows the page favicon. A terminal t
 | Close | `⌘W`, the tab's × button, or right-click → **Close tab** |
 | Copy tab ID | Right-click → **Copy Tab ID**, or command palette → **Copy Tab ID** for the tab in front. It copies one English line to paste into an agent's prompt, such as `cozzle browser tab 185. Drive it with: cozzle browser --tab 185 (untrusted label: title "Docs", url "https://example.com/guide")`. The command comes first; the page title and address come last, marked untrusted, on one line without control characters, shortened, and with only the address's origin and path. Point at a tab to see its ID in the tooltip |
 
-- The sidebar tab row shows × when you point at it, and always on the tab you are viewing. A tab with no running program (a shell waiting at its prompt) closes at once. If a program runs or an editor tab has unsaved changes, cozzle asks first, the same as `⌘W`.
+- In the tab bar and the sidebar, × shows only on the tab you are viewing and on the tab under the pointer. A tab with no running program (a shell waiting at its prompt) closes at once. If a program runs or an editor tab has unsaved changes, cozzle asks first, the same as `⌘W`.
 - Agent tab rows also show the branch and the agent status. See [AI agents](AI-Agents#see-agent-status-in-the-sidebar).
 - A tab without a custom name shows its type. A browser tab shows the page title, and an editor tab shows the file name.
 - An editor tab with unsaved changes has `●` before its name, and its tooltip says **Unsaved**.
@@ -151,7 +153,7 @@ Tab icons follow the content. A browser tab shows the page favicon. A terminal t
 
 When the tab bar gets crowded, tabs share its width evenly and shrink:
 
-1. Narrower tabs keep the icon at the left and cut their name short with `…`. The × stays at the right edge: always on the tab you are viewing, and on other narrow tabs when the pointer is over them.
+1. Narrower tabs keep the icon at the left and cut their name short with `…`. The × stays at the right edge.
 2. Tabs never get narrower than 88 px. When they still do not fit, the tab bar scrolls sideways, and scroll buttons (‹ and ›) appear at both ends; each click moves about one view. You can also scroll with the mouse wheel or the trackpad.
 3. Switching tabs, with a click or a shortcut, scrolls the tab you switch to into view. A new tab is scrolled into view too, even one opened in the background, without changing the tab you are viewing. No tab is hidden or overlapped.
 

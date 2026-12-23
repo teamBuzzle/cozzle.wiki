@@ -64,6 +64,7 @@ cozzle tab clear <id|self>             # Ctrl+L: clears the screen at a shell pr
 cozzle tab read <id|self> [--lines 40] [--scrollback] [--until <regex> [--timeout 10000]]
 cozzle tab status <id|self>            # what runs there and whether you may type
 cozzle tab cwd <id|self>               # the shell's current folder
+cozzle tab input-log <id|self>         # asks you, then writes when input came, without its text
 cozzle tab save <id>                   # editor: save the buffer
 cozzle tab reload <id>                 # editor: read the file again; browser: reload the page
 cozzle tab move <id> [--pane N] [--index N]  # into pane N and/or to place N in the tab list
@@ -75,10 +76,10 @@ cozzle tab rename <id> <name>          # an empty name restores the default
 Terminal tabs:
 - `--keys` names: `enter`, `tab`, `esc`, `backspace`, `space`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `delete`, `ctrl-a` to `ctrl-z` (`ctrl+c` works too). An unknown name fails and nothing is sent.
 - `tab read` prints the last `--lines` lines of the screen. `--scrollback` also reads lines above the screen (the tab scrolls up and back). `--until <regex>` waits until the screen matches (checked every 0.2 s, up to `--timeout` ms, default 10000, at most 600000) and then prints; on timeout it fails with the screen in the message. Use `(?m)^…$` to match a whole line.
-- `tab status` adds to the tab fields: `program` (the command running in front of the shell, null at the prompt), `agent` (Claude Code, Codex and the other known agents), `agent_state` (the state the agent reports: working, blocked, idle…), and `input`: `allowed`, `ask`, `blocked` (your organization turned it off) or `waiting` (the agent there waits for your answer). A finished program closes its tab, so there is no exit code to read.
+- `tab status` adds to the tab fields: `program` (the command running in front of the shell, null at the prompt), `agent` (Claude Code, Codex and the other known agents), `agent_state` (the state the agent reports: working, blocked, idle…), and `input`: `allowed`, `ask`, `blocked` (your organization turned it off) or `waiting` (the agent there waits for your answer). A finished program closes its tab, so there is no exit code to read. On macOS a terminal also has `input_method`: which view gets the keys, the selected input source and what limits it.
 - Editor tabs: `tab read` gives `{ file, dirty, text }` with unsaved edits. `tab reload` and `tab close` are refused while the tab has unsaved edits, because they would be lost. Open a file at a line with `cozzle open <file> --line N`.
 - Browser tabs: `browser` commands take `--tab <id>` (see [Browser commands](#browser)); `tab reload`, `tab status` (with `url`), `tab move`, `tab select` and `tab close` work on them too.
-- `tab close` never asks you; the close confirmation is only for tabs you close yourself. While a program runs in a tab, an agent can close it only if it opened the tab or you chose **Allow for This Tab** (see [Typing into other tabs](#typing-into-other-tabs)); otherwise the command fails and names the program. The same holds for teammate tabs that close with their lead's tab, and for every tab that `workspace close`, `worktree merge` (with `--close-others` too) and `worktree remove` would close: if one is refused, nothing changes. `worktree merge` and `worktree remove` also refuse while an editor tab they would close has unsaved edits, even with `--yes`; `workspace close` shows you the save prompt instead. Tabs opened by an agent that another agent started also count as opened by the first one. Only the tab's own shell waiting at its prompt counts as nothing running, so a shell running a script counts as a program. On Windows cozzle cannot tell, so there every tab an agent did not open counts as running. Closing ends the shell and its programs (see [Terminal](Terminal)).
+- `tab close` never asks you; the close confirmation is only for tabs you close yourself. While a program runs in a tab, an agent can close it only if it opened the tab or you chose **Allow for This Tab** (see [Typing into other tabs](#typing-into-other-tabs)); otherwise the command fails and names the program. The same holds for teammate tabs that close with their lead's tab, and for every tab that `workspace close`, `worktree merge` (with `--close-others` too) and `worktree remove` would close: if one is refused, nothing changes. The worktree commands look again right before they remove a folder, and keep it when a program started or text was typed there meanwhile. `worktree remove` then fails. `worktree merge` has merged by then: it fails with that reason, or lists the worktree in `left_open` with `--close-others`. `worktree merge` and `worktree remove` also refuse while an editor tab they would close has unsaved edits, even with `--yes`; `workspace close` shows you the save prompt instead. Tabs opened by an agent that another agent started also count as opened by the first one. Only the tab's own shell waiting at its prompt counts as nothing running, so a shell running a script counts as a program. On Windows cozzle cannot tell, so there every tab an agent did not open counts as running. Closing ends the shell and its programs (see [Terminal](Terminal)).
 - `tab close` on the calling tab (`self` or its ID) is refused while a program such as an agent runs in it, so an agent cannot end its own session by mistake. At a shell prompt it works, except on Windows.
 - `tab new` prints the tab ID as `id:` and `tab:`. `browser open` prints `tab:`.
 
@@ -176,7 +177,7 @@ Several agents on one task (see [Workspaces and tabs](Workspaces-and-Tabs#severa
 - `diff` shows the changes since the worktree left the branch it was created from (`git merge-base`), committed and uncommitted, then untracked files as `?? <path>`. `--stat` prints the summary.
 - `compare` with branches opens those worktrees side by side; without one, the calling worktree and the others from the same run.
 - `take` copies the file at `<path>` (relative to the repository root) from that worktree into the calling workspace's checkout. It refuses paths outside the worktree, `.git`, symbolic links, and a file that has uncommitted changes in the checkout.
-- `merge --close-others` merges like `merge`, then closes the other worktrees of the same run (their branches stay). Ones with uncommitted changes stay open and cozzle asks the user; `--yes` moves them to the Trash instead.
+- `merge --close-others` merges like `merge`, then closes the other worktrees of the same run (their branches stay). Ones with uncommitted changes stay open and cozzle asks the user; `--yes` moves them to the Trash instead. The answer lists what it closed in `closed` and what is still open in `left_open`. A worktree is also in `left_open` when a program started, text was typed or a commit was made in it during the merge, or when Git or the Trash did not take it. The merged one can be there too.
 
 ## GitHub
 
@@ -190,7 +191,7 @@ cozzle pr create --title <text> [--body <text>] [--base <branch>] [--draft]  # p
 cozzle pr merge                     # asks you first
 cozzle issue list [--mine] [--search <text>]  # open issues: number, title, url (50 at most)
 cozzle issue start <number>         # worktree and branch issue-<n>-<title>, tab "#<n>", the default agent with the issue; queued past the agent limit
-cozzle issue queue                  # running (issue, tab), waiting and done issue numbers
+cozzle issue queue                  # starting, running (issue, tab), waiting and done issue numbers
 ```
 
 `pr status` answers from what the Changes panel read in the last minute when it can, so it does not always ask the host. `pr checks` has logs on GitHub and GitLab only.
@@ -211,11 +212,11 @@ Without `--tab`, only tabs of the `--session <name>` given count (tabs without a
 
 ```
 cozzle browser open <url> [--split] [--new] [--name name] [--session name] [--focus]   # same as goto; waits for the load. url may be file:///… or an absolute path (reads only that file's folder)
-cozzle browser info                     # tab, url (the page shown, not one still loading), title, device, tools (number of page tools)
+cozzle browser info                     # tab, url (the page shown, not one still loading), title, device, tools (number of page tools); sessionCookiesNotKept (the reason) when session cookies end with cozzle
 cozzle browser tabs                     # every browser tab: id, url, title, visible, opener, session (null: your own tabs), tools
 cozzle browser snapshot [--max 300]     # clickable and editable elements with refs (e1, e2...); --limit works too
 cozzle browser screenshot [--full] [--selector <ref|css>]  # prints the path of a PNG; --full: the whole page, up to 16000 px high
-cozzle browser click <ref|css|text:words>   # answers popup { tab, url } when the page opened a new window
+cozzle browser click <ref|css|text:words>   # answers popup { tab, url } when the page opened a new window, popupBlocked when cozzle refused one
 cozzle browser hover <ref|css|text:words>
 cozzle browser fill <ref|css> <text>    # input, textarea, select, contenteditable
 cozzle browser type <text>              # key by key into the focused field (click it first)
@@ -251,10 +252,12 @@ cozzle browser extensions disable|remove <id>      # asks you first
 - `open` goes to the tab given with `--tab`, or to a free tab, and says so in `reused`. With `--new`, it always opens a new tab. `--split` shows it beside the user's view (see [Tabs](#tabs)); a new tab without `--split` only goes into a tab bar.
 - Commands that wait for the page take `--timeout <ms>` (15000 by default).
 - `wait --url <pattern>` matches the whole address as a glob when the pattern has a `*` (`*/done`), and any part of the address otherwise. `wait --network-idle` ends when the page has loaded and no fetch or XHR ran for 0.5 seconds.
-- A new window that a page opens becomes a browser tab in the same workspace, in the background: `click` answers it as `popup`, and `tabs` shows the tab that opened it as `opener`. With **Open new-window links in default browser** on, it opens in the operating system's browser instead and no command reaches it.
+- A new window that a page opens becomes a browser tab in the same workspace, in the background: `click` answers it as `popup`, and `tabs` shows the tab that opened it as `opener`. When the page hasn't loaded the address it asked for yet, `popup` names that address as `asked`. Drive the tab with `--tab <id>`. On macOS a pop-up also shows over its page (`visible: split`); `tab select <id>` makes it a tab of its own and `tab close <id>` closes it. With **Open new-window links in default browser** on, plain links open in the operating system's browser instead and no command reaches them.
+- When a page closes itself, as a sign-in window does, the command that runs there answers `closed: true`. Go on in the tab that opened it.
+- A pop-up and its page can read each other when they are on the same site, subdomains and frames included. So linked tabs take either a script (`eval`, `call`) or a filled login on one site, never both. After a login was filled, `eval` and `call` are refused on that site in all linked tabs. After `eval` or `call` ran, `login` is refused there. The error names the linked tabs. To go on, close them until one is left, then reload it. A pop-up on another site than its page isn't affected.
 - `screenshot` files stay in cozzle's cache folder for a day.
 - `dialog accept` and `dialog dismiss` answer the page's open `alert`, `confirm` or `prompt` (`--text` is the answer to a `prompt`). With no dialog open, the answer waits for the next dialog in that tab and applies once. See [Browser](Browser#javascript-dialogs).
-- `ask` asks the user to do a step in the tab (sign in, a verification code, a captcha): a bar above the page with **Not now** and **I've done it**, a hand icon on the tab and a notification titled **Request from <agent>** (see [Browser](Browser#when-an-agent-needs-you)). It waits until the `--until`, `--url` or `--gone` condition holds or the user answers, up to 10 minutes by default, and prints `result`: `met` or `done` (exit code 0), `skipped` with a `reason` (1) or `timeout` (2).
+- `ask` asks the user to do a step in the tab (sign in, a verification code, a captcha): a bar above the page with **Not now** and **I've done it**, a hand icon on the tab and a notification titled **Request from <agent>** (see [Browser](Browser#when-an-agent-needs-you)). It waits until the `--until`, `--url` or `--gone` condition holds or the user answers, up to 10 minutes by default, and prints `result`: `met` or `done` (exit code 0), `closed` when the page closed itself, as a sign-in pop-up does (0), `skipped` with a `reason` (1) or `timeout` (2).
 - `open`, `back`, `forward` and `reload` answer `tab`, `ok`, `url` and `title` when the page has loaded, or with `ok: false` after the timeout. They fail with the reason (exit code 1) when the load is cancelled, for example by a later `open` on the same tab, when it fails, or when the page stays the same (a 204 answer, a download, or a page that blocks leaving). `back` and `forward` fail when there is no page in the history.
 - Typical order: `open` → `snapshot` → `click` or `fill` with a ref → `snapshot` or `text` again to check.
 - After the page changes, get new refs with `snapshot`.
@@ -300,8 +303,9 @@ cozzle browser login never [--site <origin> [--off]]  # sites where cozzle never
 ### SSH logins
 
 ```
-cozzle ssh list                         # name, host, port, user, method; no secrets
-cozzle ssh open <name> [--sftp] [--focus]
+cozzle ssh list                         # name, host, port, user, method, access; no secrets
+cozzle ssh open <name> [--sftp | --remote-workspace] [--focus]
+cozzle ssh test <name>
 cozzle ssh ls <name> [path]
 cozzle ssh get <name> <remote path> [folder] [--replace | --keep-both]
 cozzle ssh put <name> <file or folder> [remote folder] [--replace | --keep-both]
@@ -311,12 +315,24 @@ cozzle ssh edit <name> [--name …] [--host …] [--port …] [--user …] [--ju
 cozzle ssh remove <name>
 ```
 
-- `open` opens a terminal (or `sftp`) tab and prints its `id`. cozzle signs in; the command never returns the secret.
+- `open` opens a terminal (or `sftp`) tab in the calling tab's workspace and prints its `id`. `--remote-workspace` opens the terminal in the server's remote workspace instead, with its file list, search and Git. cozzle signs in; the command never returns the secret.
+- `test` signs in and prints what the server allows as `access`. It does the same as **Test** in [Settings](Settings#what-test-checks). If the server's key couldn't be saved, it also prints a `warning`. `list` prints the last `access` of each login, or null when cozzle hasn't found it out since it started.
+
+| `access` | Meaning |
+|---|---|
+| `shell-and-sftp` | A terminal and files both work |
+| `sftp-only` | Only files work. `open` still opens a terminal, but the server ends it at once. Use `ls`, `get` and `put` |
+| `shell-only` | Only a terminal works |
+| `sftp-shell-unclear` | Files work and no shell answered, but cozzle can't tell why |
+
 - `ls`, `get` and `put` work over SFTP in a [Files tab](Workspaces-and-Tabs#files-on-a-server), which you can watch and stop. The card shows the server and both paths, and what happens to files that are already there. Without `--replace` or `--keep-both`, `get` and `put` stop at a name that exists.
-- `get` and `put` read and write only inside the workspace folder, and never in `.git`. Put a path with spaces in quotes. `~/` is the home folder on the server.
+- `put` reads only inside the workspace folder. `get` writes there too, unless the command gives an absolute path outside it. Neither one touches a `.git` folder. Put a path with spaces in quotes. `~/` is the home folder on the server.
+- With an absolute path, `get` saves to a folder outside the workspace, such as a temporary folder. The card then says **Saves outside the workspace** and shows the folder with every link followed. `--replace` does not work there, so no file outside the workspace is replaced. If the folder changes before the copy starts, the command stops.
+- The local folder must exist; `get` does not create it. An error names the missing path and says whether it is local or on the server.
 - `get` and `put` print the `path`, the number of `files` and `bytes`, and what was `skipped`.
-- `open`, `ls`, `get`, `put`, `add`, `edit` and `remove` always ask you, even when **Ask before agents use saved logins** is off.
+- `open`, `test`, `ls`, `get`, `put`, `add`, `edit` and `remove` always ask you, even when **Ask before agents use saved logins** is off.
 - Other commands that start a saved login, such as `tab new` or `tab select` in a remote workspace, ask in the same way.
+- On Linux and Windows, while saved logins are locked, `open`, `test`, `ls`, `get` and `put` of a login with a saved secret stop at once with "Saved logins are locked", without a card. Unlock them in Settings → Terminal → **SSH logins**, then run the command again.
 - With `--key`, `--password-stdin` gives the key's passphrase. Secrets in arguments are refused.
 - Changing the host, port, user or method needs the secret again.
 - `cozzle ssh` does not run in containers.[^ssh-auth]
@@ -369,6 +385,9 @@ cozzle agents [id|self]     # subagents started by that tab's agent (Claude Code
 cozzle agent list           # agents found here, as the panel's tabs: agent, running, last_session (Unix seconds)
 cozzle agent config [agent] # configuration the agents read in this workspace; all found agents, or one by ID
 cozzle agent sessions [agent] # past sessions in this workspace, with the command that resumes each
+cozzle agent rules          # your agent rules: all, this_workspace, in_use (the text agents get at launch)
+cozzle agent rules set [--all] < rules.md # replace this workspace's rules (--all: every workspace) with standard input; asks you
+cozzle agent rules clear [--all] # remove them; asks you
 ```
 
 Columns of `agent config`: `tool` (the agent's ID: claude, codex, gemini, opencode, cursor-agent, amp, aider, copilot, qwen, goose, crush, kiro-cli), `kind` (instructions, settings, skill, command, prompt, agent, output-style, workflow, agent-memory, rule, mcp, plugin), `scope` (project, parent, user, managed for an administrator's policy, plugin), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values.[^agent-config] For the screen side, see [AI agents](AI-Agents#subagents).
@@ -413,11 +432,11 @@ cozzle settings set terminalTheme light --scope workspace
 cozzle settings unset terminalFontSize
 ```
 
-Some changes wait for you on the request card, which shows the old and new value and the file. The command ends without a change when you choose **Deny** or do not answer for 10 minutes. Agents cannot answer the card.
+Some changes wait for you on the request card, which shows the old and new value and the file. The command ends without a change when you choose **Deny** or do not answer for 10 minutes. Agents cannot answer the card. Settings always ask this way, also for an agent that runs without permission prompts ([why](AI-Agents#skip-cozzles-cards-in-that-mode)).
 
 | Asks you | Settings |
 |---|---|
-| When it weakens a safeguard | `bypassPermissions` on; `terminalPasteWarning`, `terminalConfirmClose`, `browser.agentLoginConfirm`, `updateCheck`, `auditLog`, `systemNotifications` or `notifyNeedsInput` off; `editorFormatOnSave` on; `containerNetwork` other than `off`; a lower `checkpointLimit` |
+| When it weakens a safeguard | `bypassPermissions` or `bypassAutoAllow` on; `terminalPasteWarning`, `terminalConfirmClose`, `browser.agentLoginConfirm`, `updateCheck`, `auditLog`, `systemNotifications` or `notifyNeedsInput` off; `editorFormatOnSave` on; `containerNetwork` other than `off`; a lower `checkpointLimit` |
 | Every change | `language`, `terminalShell`, `terminalShellArgs`, `containerImage`, `gitHosts`, `editorAgent`, `browser.engine`, `browser.externalLinks`, `browser.startPage`, `auditLogPath`, `updateHour`, `updateLater` |
 | Never | All other settings, and making a safeguard stricter |
 

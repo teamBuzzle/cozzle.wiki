@@ -76,18 +76,28 @@ A terminal tab with a running program closes only on the second try. To turn thi
 
 ### An editor tab with unsaved changes does not close
 
-cozzle stops the first attempt and shows a notification. Press `⌘S` to save, or close the tab again to discard the changes.
+cozzle asks first. Choose **Save**, or **Don't Save** to discard the changes. If saving fails, the tab stays open with your text and shows why.
 
 ### Checkout fails in the Git graph
 
 Git refuses a checkout that conflicts with uncommitted changes. Its message appears to the right of the search box. Commit the changes, or set them aside with `git stash` in a terminal, and try again.
+
+### cozzle freezes on Windows after a click on Update
+
+This can happen in version 0.33.0 and earlier: to find out how it was installed, cozzle waits for winget, which sometimes doesn't end. Later versions find that out without winget.
+
+1. Quit cozzle. If the window doesn't close, end it in Task Manager.
+2. Download `cozzle-v<version>-windows-x86_64.zip` from the [latest release](https://github.com/teamBuzzle/cozzle/releases/latest).
+3. Unpack the zip file into a new folder and start the `cozzle.exe` in it. Your settings and tabs stay.
+
+Use a new folder, because Windows doesn't let you replace the old files: cozzle keeps your terminals running in the background with the old `cozzle-cli.exe`, also after you quit. You can delete the old folder after restarting the computer.
 
 ### macOS asks for permissions or the Keychain again after an update
 
 macOS ties privacy permissions (files and folders, camera, microphone and so on) and Keychain access to the app's code signature. A build without a Developer ID signature (one you compile, or an ad-hoc signed release) looks like a different app after each update, so:
 
 - Permissions you granted may be missing. Turn cozzle on again in System Settings → Privacy & Security.
-- The first fill of a saved browser login asks for your login Keychain password. Choose **Always Allow** to stop the question until the next update.
+- The first fill of a saved browser login asks for your login Keychain password. Choose **Always Allow** to stop the question until the next update. A saved SSH login asks too: up to twice the first time you connect, because cozzle also saves the server's key, and once after that. **Test** in Settings signs in up to three times, so it can ask that often.
 - A program running in a cozzle terminal asks under the name of the process that holds the shell, the terminal host (`cozzle-cli`), not the program. A terminal host from before the update keeps the old signature, so its permissions can differ from what System Settings shows for the new app. Quit cozzle normally (`⌘Q`), which closes the terminals and ends the host, and open it again to start a new host.
 
 ## Known limitations
@@ -108,7 +118,7 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 - Tabs can be dragged only within their workspace.
 - Editor tabs cannot be duplicated.
 - The file tree shows at most 2,000 rows at a time.
-- The browser opens `http` and `https` addresses and local files that you or an agent open. A link that opens a new window opens as a new browser tab (a setting can send it to the default browser).
+- The browser opens `http` and `https` addresses and local files that you or an agent open. A link that opens a new window opens as a new browser tab (a setting can send it to the default browser). Sign-in pop-ups that report back to the page work only on macOS. See [Browser](Browser#pop-ups).
 
 **Git**
 - The Git graph shows the latest 1,000 commits and cuts the graph above 8 lanes.

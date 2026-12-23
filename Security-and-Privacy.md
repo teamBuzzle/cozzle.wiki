@@ -79,6 +79,9 @@ Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode get the same kind of hook
 - cozzle uses a favicon from the page only after it checks the size (64 KB, 256×256) and the PNG format.
 - cozzle opens `file:` addresses only when you or an agent open them (address bar or `cozzle browser open`). A local file is opened with read access to its own folder only (a file directly in `/`, in a top-level folder such as `/tmp`, or in your home folder can read only itself, not a file whose name merely starts the same), links stay inside that folder, and a web page cannot move to or open a `file:` address. Every other navigation is refused unless it is `http`, `https`, `about:blank` or `about:srcdoc`, `data:` inside a frame, or `blob:` inside a frame or from a page of the blob's own origin. App links and other schemes are refused.
 - JavaScript dialogs from a tab you are not viewing are not shown and get the default answer. A dialog title shows the origin of the site that opened it.[^js-dialogs]
+- A [pop-up](Browser#pop-ups) in a macOS tab lies inside the area of the page that opened it, so it can't cover the address bar of that page, cozzle's request cards, menus or notices. Its header shows the address the web view reports. When another page blanks a pop-up to write its own content into it, the header stops showing the earlier address. Only web addresses show there, so text that a page puts behind `about:blank#` doesn't.
+- A page gets the keyboard only when you click that page itself. The page under a pop-up can't take the keys you type after a click in the pop-up, and a new pop-up never takes them from a terminal.
+- A pop-up and the page that opened it can read each other when they're on the same site, also through a frame of that site inside one of them. cozzle therefore keeps one record for all linked tabs: the sites where an agent ran a script and the sites where a saved login was filled. It never allows both on one site, and subdomains count as the same site. Where a script ran, cozzle fills no login. Where a login was filled, it refuses agent scripts. Signing in on another site than the page keeps working. The record ends when you close the linked tabs until one is left and reload that one.
 
 ## Browser extensions and user scripts
 
@@ -158,7 +161,7 @@ Saved browser logins keep their passwords and two-factor (TOTP) secrets only in 
 
 ### Saved logins on Linux and Windows
 
-The Keychain lets only the app that created an item read it without asking. The Secret Service on Linux and Credential Manager on Windows have no such per-app control: any program running as you, including the agents in cozzle terminals, can read every item. So cozzle does not use them. It keeps passwords and two-factor secrets in its own vault file, `~/.config/cozzle/logins.vault`:[^vault]
+The Keychain lets only the app that created an item read it without asking. The Secret Service on Linux and Credential Manager on Windows have no such per-app control: any program running as you, including the agents in cozzle terminals, can read every item. So cozzle does not use them for saved logins. ([Session cookies](#session-cookies) are the one exception.) It keeps passwords and two-factor secrets in its own vault file, `~/.config/cozzle/logins.vault`:[^vault]
 
 - The file is encrypted with ChaCha20-Poly1305 under a key derived from your master password with Argon2id (64 MiB, 3 passes). The cost and salt are bound into the ciphertext, so a changed file fails like a wrong password.
 - The master password is never stored. The key exists only in cozzle's memory while the vault is unlocked, and is wiped on **Lock**, after 15 minutes without use, when the screen locks, when the computer wakes from sleep and when cozzle quits. **Lock saved logins after** allows a longer time, which also gives other programs running as you longer to read the key from memory. The longest time you chose is sealed into the vault file, so a program that edits `settings.json` cannot lengthen it, and a vault file with a changed time no longer opens; a project file cannot set it at all. A program that swaps in an older copy of the vault file brings back the logins and host keys of that copy, and also its time if the vault was locked.
@@ -171,6 +174,28 @@ What the vault cannot stop, because a program running as you can do it on these 
 - A program that can watch your keyboard (any program on an X11 session, or a hook on Windows) can see the master password as you type it, and a program that can replace the cozzle binary can change what it does next time.
 
 On macOS the Keychain and the code signature cover these cases, which is why macOS keeps using the Keychain.
+
+### Session cookies
+
+A site can keep your sign-in in a session cookie, a cookie without an expiry time. The web view drops it when cozzle quits, so cozzle saves these cookies itself, one file for each [separate session](Browser#separate-sessions).[^session-cookies]
+
+| System | File in `~/.config/cozzle` | Encryption |
+|---|---|---|
+| macOS | `browser-session-cookies.plist`, `browser-sessions/<name>.plist` | None. Mode 600, so other accounts can't read it |
+| Windows | `browser-session-cookies.sealed`, `browser-sessions/<name>.sealed` | Windows data protection (DPAPI) for your account |
+| Linux | `browser-session-cookies.sealed`, `browser-sessions/<name>.sealed` | ChaCha20-Poly1305. The random key is in your keyring (Secret Service) |
+
+This is the one place where cozzle keeps sign-in data with the help of the system's own store on Windows and Linux. The master password vault can't do it, because it is locked when cozzle starts and the first page would show you signed out.
+
+- **What the encryption stops**: someone who copies the file, for example from a backup or another account, can't read the cookies. On Linux this holds as long as your keyring has a password.
+- **What it can't stop**: a program running as you, including the agents in cozzle terminals, can use the same store and read the cookies. On macOS it can read the file.
+- **Without a key**: cozzle never writes these cookies as plain text on Windows and Linux. On Linux it reads the key only while the keyring is open and never unlocks it. If the keyring is locked or missing then, cozzle saves nothing.
+- **When the copy goes away**: cozzle saves every 10 seconds, so a cookie that a site removes, for example when you sign out, is usually gone from the file within 10 seconds. On Windows and Linux cozzle also saves once more when you quit it. If cozzle ends by force (a crash, a power cut or a stopped process), the file can miss the last seconds. **Clear…** under **Site data** deletes every file, and `cozzle browser session delete` deletes the file of that session.
+- **Two cozzle apps at once**: when both use the same session, the one that saves last decides what is in the file.
+- **What stays on Linux**: the key is the keyring item `cozzle browser session cookies`. It stays when you clear site data or uninstall cozzle, and holds no cookies. Delete it in your keyring's own app if you want it gone.
+- **While cozzle runs on Linux**: it keeps the key in memory until it quits. If you lock the keyring meanwhile, cozzle goes on saving.
+- **Older copies**: putting an older file back, for example from a backup, brings back the sign-ins in it, as long as the site still accepts them.
+- **On a shared computer**: sign out on the site or clear site data before you quit cozzle, so that no sign-in stays behind.
 
 ### Saved SSH logins
 
@@ -186,17 +211,17 @@ cozzle gives the secret only when all of these are true:
 - The request comes from the system's `ssh` process that the cozzle app itself started for this connection. On macOS and Linux, another program that copies the token gets nothing. On Windows, a program running as you can pass as that process, just as it can read cozzle's memory.
 - `ssh` received the server's key, and it is the key you allowed for this login. The key is stored with the secret, so editing `known_hosts` does not change it.
 - The question is exactly `ssh`'s own password or passphrase question for this user and host. `ssh` marks every text a server wrote with `(user@host)`, so a server cannot imitate it.
-- You started this connection with a click, a menu or a key in cozzle, or you allowed it on a card. The approval is for one connection and for the login exactly as it is now. On Windows, the approval of a remote folder's terminal also covers the background sign-ins of that folder, until 10 minutes after the terminal ends. They pause while the vault is locked. Changing the login ends the approval. A changed SSH config for that host needs a new approval too; on Windows the background sign-ins follow it from the next terminal.
+- You started this connection with a click, a menu or a key in cozzle, or you allowed it on a card. The approval is for one connection and for the login exactly as it is now. **Test** and `cozzle ssh test` make up to three connections to [find out what the server allows](Settings#what-test-checks), and so does **Connect** when its terminal ends at once. After a card, `ssh open` makes no such extra connection. On Windows, the approval of a remote folder's terminal also covers the background sign-ins of that folder, until 10 minutes after the terminal ends. They pause while the vault is locked. Changing the login ends the approval. A changed SSH config for that host needs a new approval too; on Windows the background sign-ins follow it from the next terminal.
 - The secret was not used in this connection yet. A refused secret is not tried again until you edit or test the login, or restart cozzle.
 
 In every other case `ssh` asks you: in the terminal, or in the tab itself for a [Files tab](Workspaces-and-Tabs#files-on-a-server). This includes two-factor codes, the jump host and servers that offer only keyboard-interactive sign-in. In a Files tab, read the question before you answer, because a server can word its own questions.
 
 - **Host keys**: the first connection shows the fingerprint in a card. A changed key ends the connection. cozzle never turns checking off.
-- **Your SSH config**: while a saved secret may be used, `ssh` gets only the options that cannot run commands or weaken checks. With a `ProxyCommand`, `HostKeyAlias`, `KnownHostsCommand`, `VerifyHostKeyDNS` or `CheckHostIP` in the config, or a known-hosts path with a space or quote on macOS and Linux, cozzle does not use the secret. A server key of a kind your `HostKeyAlgorithms` leaves out ends the connection. cozzle never writes `~/.ssh/config` or your keys. `ssh` itself adds a key you allowed to `known_hosts`; on Windows the key stays with the login only. If a known-hosts file your config lists cannot be read, cozzle gives no secret.
+- **Your SSH config**: while a saved secret may be used, `ssh` gets only the options that cannot run commands or weaken checks. With a `ProxyCommand`, `HostKeyAlias`, `KnownHostsCommand`, `VerifyHostKeyDNS` or `CheckHostIP` in the config, or a known-hosts path with a space or quote on macOS and Linux, cozzle does not use the secret. A server key of a kind your `HostKeyAlgorithms` leaves out ends the connection. cozzle never writes `~/.ssh/config` or your keys. `ssh` itself adds a key you allowed to `known_hosts`; on Windows cozzle adds the line `ssh` wrote for it, so your own `ssh` knows the host too when the saved secret can't be used. If a known-hosts file your config lists cannot be read, cozzle gives no secret.
 - **Agents**: an agent can list names, hosts and users, and open a login after you approve. Every connection asks, even when **Ask before agents use saved logins** is off, because an agent with a shell on a server can do anything that account can. The card shows the destination, any jump host, proxy command or port forwarding, and a command that would run there, also one from your SSH config (`LocalCommand`, `RemoteCommand`). A connection you start yourself, or one to a host without a saved login, shows no such card, so those commands run as with plain `ssh`. Adding, changing and deleting always ask. No command prints a secret.
 - **Tabs you did not open just now**: a tab that a command opened or showed, or that came back after a restart, asks before it signs in. If you decline, that tab does not connect, also after a restart. **Retry** in the tab connects it; if an agent made the tab or a command waits to run there, the card asks again.
 - **Short addresses**: if you open `devbox` or leave out the user or a port other than 22, your SSH config decides where the address leads. If that is a saved login, cozzle asks each time and shows both. Logins opened with **Connect** do not ask.
-- **Copying files**: `cozzle ssh ls`, `get` and `put` ask for every command, and the card shows the server and both paths. The allowed command copies only what the card showed. It stays inside the workspace folder and replaces files only when the card says so. Names from a server that contain separators, `..`, control characters or reserved Windows names are refused, and links inside folders are not followed. cozzle works from the folder it opened, so a link that another program puts there during the copy leads nowhere. Git's own folders (`.git`) are left out, also inside a copied folder.
+- **Copying files**: `cozzle ssh ls`, `get` and `put` ask for every command, and the card shows the server and both paths. The allowed command copies only what the card showed. It stays inside the workspace folder and replaces files only when the card says so. Only `get` with an absolute path saves outside it, and never replaces a file there; the card then says so, and the command stops if that folder changes before the copy starts. Names from a server that contain separators, `..`, control characters or reserved Windows names are refused, and links inside folders are not followed. cozzle works from the folder it opened, so a link that another program puts there during the copy leads nowhere. Git's own folders (`.git`) are left out, also inside a copied folder.
 - **Containers** have no access.
 
 What this cannot stop:
@@ -215,17 +240,18 @@ When an agent saves a login you gave it (`cozzle browser login save`), the passw
 |---|---|
 | `~/.config/cozzle/settings.json` | Terminal and browser settings, agent switches |
 | `~/.config/cozzle/session.json` | Workspace paths, tab names and working folders, browser addresses, editor file paths, agent session IDs, split view and sidebar state |
+| `~/.config/cozzle/restore.json` | Unsaved editor text after a quit that did not ask, with its file path, and after an update's restart also the last lines of each terminal and the commands to run again. Mode 0600. Removed once restored, and a text once it is saved or discarded. If you always start cozzle with a folder, nothing is restored, so the file stays until you start without one or delete it. A file that cozzle cannot understand is never deleted; if there is new text to keep, it is renamed to `restore.unreadable.json` |
 | Operating system web view store | Site cookies, localStorage, IndexedDB. On macOS, `~/Library/WebKit/<app name>` and `~/Library/HTTPStorages/<app name>`. On Windows and Linux, a cozzle folder under the user data folder |
 | `~/Library/Application Support/cozzle/chromium` | The same site data for the optional [Chromium tabs](Browser#chromium-tabs-optional), readable by your account only. The engine itself is in `chromium-engine` next to it |
 | `~/.config/cozzle/logins.json` | The list of saved browser logins: site origin, user name, note, and whether a two-factor secret exists. No passwords |
 | `~/.config/cozzle/ssh-logins.json` | The list of saved SSH logins: name, host, port, user, sign-in method, key file path and jump host. No passwords |
 | `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/` | The latest Claude Code status line JSON and the agent state (`.state`) and edit log (`.edits`) of each session (mode 600). Deleted after 7 days without change |
-| `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS). Readable only by you (mode 600) |
+| `~/.config/cozzle/browser-session-cookies.plist` or `.sealed`, `browser-sessions/` | [Browser session cookies](#session-cookies). Mode 600 on macOS, encrypted on Windows and Linux |
 | `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json`, `extension-consents.json` | Installed extensions and user scripts, the list of turned-off items, and the fingerprints you allowed |
 | `~/.cache/cozzle/avatars-v2/` | Avatar images. File names are the MD5 hash of the email |
 | `$XDG_RUNTIME_DIR/cozzle/app-<pid>.json`, `~/Library/Caches/cozzle/pty/app-<pid>.json` or `%LOCALAPPDATA%\cozzle\pty\app-<pid>.json` | Each running app's CLI address, token, process ID and start time (mode 600, folder mode 700). Deleted when that cozzle quits |
 
-To remove all browser cookies and site data at once, use Settings → Browser → **Advanced** → **Site data** → **Clear…**. This also deletes the session cookie file.
+To remove all browser cookies and site data at once, use Settings → Browser → **Advanced** → **Site data** → **Clear…**. This also deletes the session cookie files.
 
 Browser addresses are saved as they are. If you left open a page whose address contains a token (`?token=…`), that address is also in `session.json`.
 
@@ -257,6 +283,7 @@ cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 [^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
 [^worktree]: [src/worktree.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree.rs), [src/worktree_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree_view.rs)
 [^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
+[^session-cookies]: [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
 [^license]: [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 [^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)

@@ -132,11 +132,45 @@ Agents read the same list with `cozzle agents`.
 
 The [Agent section](Side-Panels#agent) of the right panel shows, for each agent found on your computer or in the project, the instructions, rules, skills, commands, subagents, MCP servers, hooks and settings that load in the workspace, one section each. Agents read the full list with `cozzle agent config` and open this section for you with `cozzle panel agent`.[^agent-config]
 
+## Give every agent your rules
+
+Write rules once in **Settings → Agent → Agent rules**, and every agent you start in cozzle gets them. Use it for how you want work done, for example "delegate work to subagents" or "keep docs in `docs/`", also in folders that are not code repositories.
+
+| Field | Applies to |
+|---|---|
+| All workspaces | Every agent cozzle starts |
+| This workspace | Agents started in the workspace in view; added after the rules for all workspaces, so they win where the two disagree |
+
+- cozzle adds the rules when it starts Claude Code, Codex, Qwen Code or Goose, through the same channel as its own note (`<user_rules>`). Other agents don't get them.
+- A change reaches agents you start next. Running sessions keep what they got.
+- Each field holds up to 4,000 characters. Empty fields add nothing.
+- The rules live only in your `~/.config/cozzle/settings.json` (`agentRules`, `workspaceAgentRules`). A project's `.cozzle/settings.json` can't set them, so a repository can't put instructions into your agents.
+- Agents read the rules with `cozzle agent rules`. When an agent changes them (`cozzle agent rules set`), cozzle shows you the old and new text and waits for your answer. See [Cozzle CLI](Cozzle-CLI).
+
 ## Skip permission prompts
 
 [Settings](Settings#agent) → Agent → **Run without permission prompts**. It is **off** by default. If your `~/.config/cozzle/settings.json` already says `"bypassPermissions": true`, that stays.
 
 When it is on, the agent does not ask before each file change or command. For Codex, it also turns off the sandbox. It applies only when you type `claude` or `codex` in a terminal: a `claude -p` or `codex exec` that an agent runs with its own shell tool, or a command whose input or output is a pipe, keeps its permission prompts and sandbox. cozzle reads the setting each time you start an agent, so a change applies to the next start, also in terminals that are already open. Options that you pass yourself always win. A workspace settings file can only turn this setting off.
+
+## Skip cozzle's cards in that mode
+
+[Settings](Settings#agent) → Agent → **Allow agents without permission prompts at once**. It is **on** by default.
+
+An agent that runs without permission prompts can already run `git push` or delete a file with its own shell. So when it asks cozzle for the same thing, cozzle allows it at once instead of showing a request card, and adds an entry to Notifications.
+
+| Allowed at once | Still asks |
+|---|---|
+| `cozzle git`, `pr`, `files`, `media`, `worktree take/merge/remove`, `checkpoint restore`, `language install/retry` | Settings, browser data and sessions, saved logins and passkeys, extensions, the browser engine, Notifications, updates, typing into other tabs, `debug eval/watch/break`, container tabs, `language trust/local` |
+
+cozzle checks the mode of the agent in front of the terminal that sent the command, never a value the command gives:
+
+| Agent | Counts as running without prompts when |
+|---|---|
+| Claude Code | It was started with `--permission-mode bypassPermissions` or `--dangerously-skip-permissions`, and the newest mode in its session log is `bypassPermissions`. When cozzle can't read that log or finds no mode in it, you get the card. Claude Code logs a switch (Shift+Tab) a little later, so requests can still pass for a moment right after you leave the mode. A session started with `--allow-dangerously-skip-permissions` always gets the card. So does a session whose Bash sandbox (`sandbox.enabled`) is on in any of its settings, or whose settings cozzle can't read |
+| Codex | Its latest turn in the session record has no approvals and no sandbox (`danger-full-access`) |
+
+After you leave that mode (for example with Shift+Tab in Claude Code), commands ask again. A workspace settings file can only turn this setting off.
 
 ## Prevent sleep while working
 

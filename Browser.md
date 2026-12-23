@@ -21,7 +21,7 @@ Press Enter to move focus to the page.
 - The address bar shows the address of the page you see. While a new page is still loading, it keeps the old address, and if the load is cancelled or fails, the old address stays.
 
 - `file:` addresses open only when you or an agent opened them. A local page can follow links to files in the same folder (and its subfolders); a file opened alone (directly in `/`, a top-level folder or your home folder) allows only that exact file. A web page cannot move to or open a `file:` address. Besides `file:`, cozzle navigates only to `http`, `https`, `about:blank` and `about:srcdoc`; `data:` loads only inside a frame and `blob:` inside a frame or from a page of the blob's own site. No app links or other schemes.
-- A link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. A setting can open such links in the default browser of the operating system instead.
+- A link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. A setting can open such links in the default browser of the operating system instead. For macOS, see [Pop-ups](#pop-ups).
 
 ## Buttons and keys
 
@@ -49,13 +49,42 @@ A size larger than the tab is scaled down to fit, keeping its ratio, and centere
 
 ## Staying signed in
 
-Browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in.[^browser-data] Tabs in a [separate session](#separate-sessions) keep their own.
+Browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in, except in the cases below.[^browser-data] Tabs in a [separate session](#separate-sessions) keep their own.
 
 - On macOS, the web view's default store is already kept on disk. The web view drops session cookies (cookies without an expiry time) when the app quits, so cozzle writes them to `~/.config/cozzle/browser-session-cookies.plist` (readable only by you, mode 600) and restores them before the first tab of the next run.
-- On Windows and Linux, cozzle gives the web view a cozzle folder under the user data folder.
+- [Chromium tabs](#chromium-tabs-optional) keep session cookies in their own profile.
+- On Windows and Linux, cozzle gives the web view a cozzle folder under the user data folder: `%LOCALAPPDATA%\Cozzle\WebView2` on Windows, `~/.local/share/cozzle/webview` on Linux (under `$XDG_DATA_HOME` when you set it). Cookies with an expiry time, localStorage and IndexedDB stay there.
+- On Windows and Linux, cozzle keeps session cookies in the encrypted file `~/.config/cozzle/browser-session-cookies.sealed` and restores them before the first page loads. On Windows it also does this when you open a tab after closing the last one, because the web view stops once no tab uses it.[^session-cookies]
+- On Linux, the file's key is in your keyring (Secret Service). cozzle reads the key only while the keyring is open, and never unlocks it or asks you to. If the keyring is locked or missing when cozzle needs the key, cozzle saves no session cookies and deletes the older copy.
+- When session cookies aren't kept, **Settings** → **Browser** → **Advanced** → **Site data** says why, for example **Session cookies aren't kept: keyring locked**. A sign-in that a site keeps only in a session cookie then ends when you quit cozzle. Unlock your keyring, or check an option such as "Keep me signed in" when you sign in to the site.
+- A site can also end a sign-in itself, for example after a time limit or a security check. cozzle can't keep such a sign-in.
+- On a shared computer, sign out on the site or clear site data before you quit cozzle, so that no sign-in stays behind.
 - To remove everything, go to [Settings](Settings#browser) → Browser → **Advanced** → **Site data**, click **Clear…**, and confirm with **Clear all**. This signs you out of every site, in [separate sessions](#separate-sessions) too.
 
 Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
+
+### Pop-ups
+
+> This works on macOS, in tabs of both engines. It doesn't work yet on Windows or Linux: there a pop-up opens as a separate tab without a link to its page, so a sign-in that reports back to that page can fail.
+
+A pop-up such as a sign-in window opens over the page that opened it. It works like in a common browser: it can send its result back to that page and close itself.[^popups]
+
+![A sign-in pop-up over a shop page. Its header shows the address http://localhost:4000, Open as Tab and Close Pop-up](https://raw.githubusercontent.com/teamBuzzle/cozzle/main/assets/screenshots/features/popup.png)
+
+| You want to | Do this |
+|---|---|
+| See which site the pop-up shows | Read the address at its top. It is the pop-up's real address, not one the page made up |
+| Give the pop-up a tab of its own | Click **Open as Tab**, or its tab in the tab bar |
+| Close the pop-up | Click **Close Pop-up**, or press `⌘W` while you're in it |
+
+- `⌘R`, `⌘[` and `⌘]` act on the pop-up while you're in it.
+- The pop-up hides, moves and closes with the page under it. Once you open it as a tab, it stays when that page closes.
+- A window that a page opens by itself, without a click, only gets a tab in the tab bar. It never covers the page or takes your view.
+- A page can have 5 pop-ups open, windows it opened by itself included, and open 10 new windows in 10 seconds. cozzle refuses more and tells you in Notifications.
+- The pop-up has no key button for saved logins. To fill one yourself, open the pop-up as a tab.
+- Pop-ups stay in cozzle also when **Open new-window links in default browser** is on, because a sign-in has to answer the page that asked.
+- A pop-up over its page isn't restored when you start cozzle again. One you opened as a tab is.
+- Some sites refuse sign-in in any embedded browser. Sign in with another method there.
 
 ### Separate sessions
 
@@ -98,7 +127,7 @@ Settings → Browser → **Logins** keeps a username and password per site. On m
 
 ### Passkeys
 
-Passkeys (WebAuthn) work on macOS 13.3 or later only in a build that has Apple's web browser passkey entitlement: passkeys in iCloud Keychain and other password managers, a passkey on your phone (scan the QR code) and USB security keys. Apple grants that entitlement only to apps signed with a Developer ID. The current cozzle releases are signed without one, and a build you compile yourself does not have it either. In these builds, a site's passkey request fails at once, and a bar under the address bar says passkeys are not available, with **Open in External Browser** (opens the page in your default browser) and a close button.
+Passkeys (WebAuthn) work on macOS 13.3 or later only in a build that has Apple's web browser passkey entitlement: passkeys in iCloud Keychain and other password managers, a passkey on your phone (scan the QR code) and USB security keys. Apple grants that entitlement only to apps signed with a Developer ID. The current cozzle releases are signed without one, and a build you compile yourself does not have it either. In these builds, a site's passkey request fails at once, and a bar under the address bar says passkeys are not available, with **Open in External Browser** (opens the page in your default browser) and a close button. In a Chromium tab the bar can be missing when the request comes from an embedded frame of another site or from the first page of a window that a site opened. The request still fails.
 
 Only you can start a passkey request. cozzle lets a request through only after you click or type in the page, and blocks it when an agent clicked, typed or ran a script on the page. Agents cannot read passkey responses that a site writes to the console.[^agent-guide]
 
@@ -127,7 +156,7 @@ A page's `alert`, `confirm` and `prompt` appear as a card under the address bar 
 
 ## Extensions and user scripts
 
-Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Before anything is installed, cozzle shows its name and the sites it can read and change, passwords included; click **Add** or **Cancel**. An agent can only ask.[^extensions]
+Extensions here are browser extensions in the common WebExtension format: a folder with a `manifest.json`, the same format extensions for Chromium-based browsers use. They run in cozzle's browser tabs, not in the rest of the app. Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Before anything is installed, cozzle shows its name and the sites it can read and change, passwords included; click **Add** or **Cancel**. An agent can only ask.[^extensions]
 
 | Kind | Install | Where it applies |
 |---|---|---|
@@ -143,6 +172,22 @@ Install, turn on, turn off and delete them in [Settings](Settings#extensions) �
 - cozzle keeps installed files in `~/.config/cozzle/extensions/` and `~/.config/cozzle/userscripts/`, and the list of turned-off items in `~/.config/cozzle/extensions.json`.
 
 An agent can list them with `cozzle browser extensions` and ask you to add, allow, turn off or delete one; only you decide. If a page looks different than expected, check the extensions you turned on first.
+
+### Extension compatibility
+
+cozzle has no extension store of its own. You get the extension's files yourself: an unpacked folder, a `.zip`, or a packed `.crx` file. cozzle doesn't update them; install the new version to replace the old one. When you click **Add**, the extension gets every permission and site its `manifest.json` asks for.
+
+cozzle hands the extension to the tab's engine and adds no extension APIs of its own. So an extension works when the engine supports the APIs it calls; a call the engine lacks fails inside the extension.
+
+| Where | Engine | Extensions |
+|---|---|---|
+| macOS 15.4 or later | System web view (WebKit) | Run, through WebKit's WebExtension support. **Open** shows the toolbar popup |
+| macOS before 15.4 | System web view (WebKit) | Don't run |
+| Windows | System web view (WebView2, Chromium-based) | Run in the WebView2 profile. No toolbar popup |
+| Linux | System web view (WebKitGTK) | Don't run |
+| [Chromium tabs](#chromium-tabs-optional) (Macs with Apple silicon) | Chromium | Don't run |
+
+User scripts run on every row of this table.
 
 ## Developer tools
 
@@ -222,6 +267,8 @@ Everything from the page is cut to a fixed length and put between marker lines t
 
 On a Mac with Apple silicon, new browser tabs can use Chromium instead of the system web view. The system web view stays the default, and nothing is downloaded until you ask for it.
 
+It's the real Chromium engine that cozzle downloads and runs, not a changed user agent. A page in a Chromium tab sees `Chrome/<version>` in `navigator.userAgent`, `Chromium` in `navigator.userAgentData.brands`, and `window.chrome`. The setting isn't shown on Intel Macs, Windows or Linux.
+
 1. Open **Settings → Browser** and set **Browser engine** to **Chromium**. A new row shows the size: a 141 MB download that takes 361 MB on the disk.
 2. Click **Download**. cozzle gets the engine from its official build server and checks it before it unpacks anything.
 3. Restart cozzle. Tabs you open or restore from now on use Chromium.
@@ -256,10 +303,12 @@ Safe rendering sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`; after a failed launch al
 
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 [^webkit-env]: [src/webkit_env.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webkit_env.rs)
-[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
+[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs), [src/cef_runtime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cef_runtime.rs)
+[^session-cookies]: [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
 [^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+[^popups]: [src/browser_popup_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_popup_view.rs)
 [^webmcp]: [src/browser_webmcp.js](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_webmcp.js), [src/webmcp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webmcp.rs)
 [^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
 [^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)

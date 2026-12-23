@@ -35,7 +35,7 @@ A project file comes with the repository, so someone else can write it. cozzle l
 |---|---|
 | Any value | Terminal font, size, weight, line height, color theme, cursor shape, cursor blink, copy on select, bell, scroll speed, new tab folder, scrollback; browser search engine, new tab viewport size, zoom; usage gauge; commit info for the cursor line; problems at the end of the line |
 | Managed by your organization | A row your organization's policy fixes shows the enforced value, cannot be changed, and says **Managed by your organization**. The policy wins over both files. See [For organizations](For-Organizations) |
-| Safer value only | Run without permission prompts can only be turned off. Confirm multi-line paste, confirm close while running and ask before agents use saved logins can only be turned on. Changing them the other way with **Save to project** on saves for all projects, removes the project value, and shows **Saved for all projects** |
+| Safer value only | Run without permission prompts and Allow agents without permission prompts at once can only be turned off. Confirm multi-line paste, confirm close while running and ask before agents use saved logins can only be turned on. Changing them the other way with **Save to project** on saves for all projects, removes the project value, and shows **Saved for all projects** |
 | All projects only | Language, shell and shell arguments, new tab start page, new-window links, safe rendering, prevent sleep while working, container image and container network, system notifications and their kinds, sound and grouping, check for updates automatically and its time, shortcuts, extensions |
 
 - Keys that are not accepted are ignored, and a notification tells you. A file that cannot be read is ignored as a whole, and Settings does not overwrite it.
@@ -70,10 +70,12 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 | Setting | Default | Description |
 |---|---|---|
 | Run without permission prompts | Off | Runs Claude Code and Codex typed in cozzle terminals without permission prompts. Applies from the next start, also in open terminals. See [AI agents](AI-Agents#skip-permission-prompts) |
+| Allow agents without permission prompts at once | On | While an agent runs without permission prompts, cozzle allows its file, Git and pull request requests without a card and lists them in Notifications. See [AI agents](AI-Agents#skip-cozzles-cards-in-that-mode) |
 | Codex skill | — | **Install** or **Update** puts the cozzle guide skill in `~/.codex/skills/cozzle`. Only a folder cozzle created is changed. See [AI agents](AI-Agents#what-cozzle-adds) |
 | Gemini CLI extension | — | **Install**, **Update** or **Remove** the cozzle note in `~/.gemini/extensions/cozzle`. Only a folder cozzle created is changed. See [AI agents](AI-Agents#other-terminal-agents) |
 | Agents | — | Each agent cozzle recognizes, what it supports for it (Status, Notifications, Resume, cozzle guide, Skip prompts) and whether it is installed. See [AI agents](AI-Agents#other-terminal-agents) |
 | Audit log | Off | Writes agent actions on this computer to `~/.config/cozzle/audit.jsonl` (one JSON event per line). Key `auditLog`, file `auditLogPath`. See [For organizations](For-Organizations#audit-log) |
+| Agent rules | Empty | Rules added to every agent cozzle starts: **All workspaces**, and **This workspace** after them. Agents started next get a change. User file only. Keys `agentRules`, `workspaceAgentRules`. See [AI agents](AI-Agents#give-every-agent-your-rules) |
 | Prevent sleep while agents work | On | Keeps the screen on and the computer awake while Claude Code or Codex works (not while it waits for you), until 30 seconds after it stops. See [AI agents](AI-Agents#prevent-sleep-while-working) |
 | Advanced › Containers › Container image | — | The image **New Agent in Container** uses when the repository's `.devcontainer/devcontainer.json` names none, or when you choose **Use Settings Image**. Key `containerImage`. All projects only. See [Agents in containers](Agent-Containers#what-you-need) |
 | Advanced › Containers › Container network | On | **Off** starts agent containers without network access. Key `containerNetwork` (`on`, `off`). All projects only. See [Agents in containers](Agent-Containers#what-is-isolated) |
@@ -106,7 +108,7 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 
 1. Click **Add**. To fill the form from a `Host` in `~/.ssh/config`, click **From SSH config**. cozzle only reads that file.
 2. Enter the host and user, and choose how to sign in.
-3. Click **Save**, then **Test**. The first time, a card shows the server's key fingerprint. Compare it with the server's and click **Allow**. The row shows **Sign-in works**.
+3. Click **Save**, then **Test**. The first time, a card shows the server's key fingerprint. Compare it with the server's and click **Allow**. The row shows **Sign-in works** and what the server allows, such as **SFTP only**.
 
 | Field | Values |
 |---|---|
@@ -116,8 +118,33 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 | Jump host (optional) | `user@host:port`. It signs in with your SSH config, key or agent, or you type its password in the terminal |
 
 - Changing the host, port, user or method of a login asks for the password again, because a saved secret never moves to another server.
+- If the row says that the server's key isn't accepted yet, cozzle couldn't show the card or you declined it. Click **Connect** and check the fingerprint there.
 - If the server's key changed for a good reason, open **Edit** and click **Forget host key**. The next sign-in shows the new fingerprint.
 - Where the secrets are kept: [Security and Privacy](Security-and-Privacy#saved-ssh-logins).
+
+### What Test checks
+
+**Test** finds out whether you can open a terminal on the server, copy files, or both. It never keeps you from using **Connect**.[^ssh-kind]
+
+| The row shows | What you can use |
+|---|---|
+| **Shell and SFTP** | **Connect** and **SFTP** |
+| **SFTP only** | **SFTP**. The server ends a terminal at once |
+| **Shell only** | **Connect** |
+| **SFTP works, the shell didn't answer** | **SFTP**. The server may allow no shell, or a startup file on the server may end it. cozzle can't tell which |
+| Only **Sign-in works** | The server didn't say. Try **Connect** or **SFTP** |
+
+To find out, **Test** signs in up to three times, and changes nothing on the server:
+
+1. It runs `echo` with a random word. If the word comes back, there is a shell. If an OpenSSH server answers with its fixed line for accounts that allow only SFTP, and SFTP works, cozzle takes its word for it.
+2. It starts SFTP. If no shell answered, it also reads the server's `/etc/passwd`, which names each account's shell. That file holds no passwords.
+3. If the server refused to run the command, it asks for a shell and types nothing into it.
+
+A login without a saved secret signs in with your own SSH config, certificates and agent. If the server is new to you, cozzle shows its key on a card first.
+
+If the first sign-in fails, there is no second one, so a wrong password is tried once. cozzle waits up to 10 seconds for each answer after signing in. It keeps the result until you change the login or quit.
+
+If a terminal you opened with **Connect** ends within 10 seconds and you typed nothing, cozzle runs the same check in the background. When the server allows only SFTP, a notification says so. Click it in the [notification list](Side-Panels#notifications) to open the server's files.
 
 ## Language servers
 
@@ -151,12 +178,12 @@ To install a server:
 | New tab start page | Blank page | A blank page, or **Use current page**. Only `http` and `https` addresses are accepted |
 | New tab screen size | Fit | Fit, mobile, tablet, PC, TV |
 | Zoom | 100% | 75%, 90%, 100%, 110%, 125%, 150%, 175% |
-| Open new-window links in default browser | Off | When off, a link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. When on, it opens in the operating system's default browser |
-| Browser engine | System web view | System web view or Chromium, for tabs opened after the next start. Macs with Apple silicon only. With Chromium chosen, **Chromium engine** shows the download size and has **Download**, **Remove** and **Licenses**. Key `browser.engine`. See [Browser](Browser#chromium-tabs-optional) |
+| Open new-window links in default browser | Off | When off, a link or script that opens a new window opens it as a new browser tab in the same workspace, in the background. When on, it opens in the operating system's default browser. On macOS, [pop-ups](Browser#pop-ups) stay in cozzle either way |
+| Browser engine | System web view | System web view or Chromium, for tabs opened after the next start. Chromium is the real engine, downloaded when you ask, not a changed user agent; extensions and passkeys don't run in it. Macs with Apple silicon only. With Chromium chosen, **Chromium engine** shows the download size and has **Download**, **Remove** and **Licenses**. Key `browser.engine`. See [Browser](Browser#chromium-tabs-optional) |
 | Logins | | Saved logins, with **Add**. On Linux and Windows, first the vault's master password with **Create Vault** or **Unlock**, and **Lock**. See [Browser](Browser#saved-logins) |
 | Ask before agents use saved logins | On | ⓘ explains what on and off do |
 | Lock saved logins after | 15 minutes | Linux and Windows. How long the vault stays open without a sign-in, fill or save: 15 minutes, 1 hour, 4 hours, or **Only on quit, sleep or screen lock**. Unlock the vault to change it. Key `browser.loginVaultLock` (`"15m"`, `"1h"`, `"4h"`, `"quit"`). All projects only; a longer time written into the file has no effect until you choose it here or allow `cozzle settings set` on the request card. With the vault locked, `cozzle settings set` shortens the time only in the file. `cozzle settings get browser.loginVaultLock` prints the time in use. See [Browser](Browser#saved-logins) |
-| Advanced › Site data | | **Clear…** → **Clear All**. This signs you out of every site, in [separate browser sessions](Browser#separate-sessions) too |
+| Advanced › Site data | | **Clear…** → **Clear All**. This signs you out of every site, in [separate browser sessions](Browser#separate-sessions) too. On Windows and Linux the row also says when [session cookies aren't kept](Browser#staying-signed-in), and why |
 | Advanced › Safe rendering | Automatic | Linux only. Turns on a WebKitGTK workaround for blank or crashing pages at the next launch: Automatic, On, Off. Key `browserSafeRendering`. See [Browser](Browser#linux-rendering). All projects only |
 
 The search engine, start page, viewport size and zoom are pop-up buttons.
@@ -183,7 +210,7 @@ cozzle has no plug-in system for its own code. You can add these three kinds of 
 
 ## Extensions
 
-Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). A view shows what an item can read and change before it is added; each row shows it too. An item that needs your consent has **Review** in place of the switch. To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them. See [Browser](Browser#extensions-and-user-scripts).[^extensions]
+Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). A view shows what an item can read and change before it is added; each row shows it too. An item that needs your consent has **Review** in place of the switch. To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them, and the page says **Extensions aren't supported on this OS**. See [Browser](Browser#extension-compatibility) for what runs where.[^extensions]
 
 ## Settings file
 
@@ -195,6 +222,7 @@ User settings are in `~/.config/cozzle/settings.json` (`%USERPROFILE%\.config\co
   "terminalTheme": "dark",
   "terminalShell": null,
   "bypassPermissions": false,
+  "bypassAutoAllow": true,
   "keepAwake": true,
   "systemNotifications": true,
   "language": "system",
@@ -223,7 +251,7 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 |---|---|
 | `<workspace root>/.cozzle/settings.json` | This project's settings. See [above](#your-settings-and-project-overrides) |
 | `~/.config/cozzle/session.json` | Workspaces, tabs, split view and sidebars to restore. See [Session restore](Getting-Started#session-restore) |
-| `~/.config/cozzle/browser-session-cookies.plist` | Browser session cookies (macOS, mode 600) |
+| `~/.config/cozzle/browser-session-cookies.plist` or `.sealed` | Browser session cookies (macOS: mode 600; Windows and Linux: encrypted) |
 | `~/.config/cozzle/extensions/`, `userscripts/`, `extensions.json`, `extension-consents.json` | Installed extensions and user scripts, the list of turned-off items, and the fingerprints you allowed |
 | `~/.config/cozzle/language.json` | Trusted folders for language servers, the workspace server switch and server paths |
 | `~/.cache/cozzle/avatars-v2/` | Commit author avatar cache |
@@ -232,6 +260,7 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 [^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs), [src/settings_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings_view.rs)
 [^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
 [^ssh-logins]: [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs), [src/ssh_logins_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins_view.rs)
+[^ssh-kind]: [src/ssh_kind.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_kind.rs)
 [^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 [^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
 [^lsp]: [src/lsp/servers.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/servers.rs)

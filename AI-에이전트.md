@@ -132,11 +132,45 @@ Codex는 Codex 프로세스가 열어 둔 파일로 탭의 세션 기록을 찾�
 
 오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)에서 컴퓨터나 프로젝트에서 찾은 에이전트마다 이 워크스페이스에서 읽는 지침, 규칙, 스킬, 명령, 서브에이전트, MCP 서버, 훅·설정을 항목별로 봐요. 에이전트는 `cozzle agent config`로 전체 목록을 읽고, `cozzle panel agent`로 사용자에게 이 구역을 열어요.[^agent-config]
 
+## 모든 에이전트에 규칙 주기
+
+**설정 → 에이전트 → 에이전트 규칙**에 규칙을 한 번 적으면 cozzle에서 시작하는 모든 에이전트가 그 규칙을 받아요. "작업은 서브에이전트에 맡기기", "문서는 `docs/`에 모으기"처럼 일하는 방식을 적어 두세요. 코드 저장소가 아닌 폴더에서도 돼요.
+
+| 칸 | 적용 범위 |
+|---|---|
+| 모든 워크스페이스 | cozzle이 시작하는 모든 에이전트 |
+| 이 워크스페이스 | 지금 보는 워크스페이스에서 시작하는 에이전트. 모든 워크스페이스 규칙 뒤에 붙어서, 둘이 다르면 이쪽이 이겨요 |
+
+- cozzle은 Claude Code, Codex, Qwen Code, Goose를 시작할 때 자기 안내와 같은 길로 규칙을 넣어요(`<user_rules>`). 다른 에이전트는 받지 않아요.
+- 바꾼 규칙은 다음에 시작하는 에이전트부터 받아요. 이미 돌고 있는 세션은 그대로예요.
+- 칸마다 4,000자까지 적을 수 있어요. 빈 칸은 아무것도 넣지 않아요.
+- 규칙은 내 `~/.config/cozzle/settings.json`(`agentRules`, `workspaceAgentRules`)에만 저장돼요. 프로젝트의 `.cozzle/settings.json`은 규칙을 정할 수 없어서, 저장소가 내 에이전트에 지시를 넣지 못해요.
+- 에이전트는 `cozzle agent rules`로 규칙을 읽어요. 에이전트가 규칙을 바꾸려 하면(`cozzle agent rules set`) cozzle이 바뀌기 전과 후의 글을 보여 주고 내 답을 기다려요. [Cozzle CLI](Cozzle-명령)를 보세요.
+
 ## 권한 확인 없이 실행
 
 [설정](설정#에이전트) → 에이전트 → **권한 확인 없이 실행**. 기본값은 **꺼짐**이에요. `~/.config/cozzle/settings.json`에 이미 `"bypassPermissions": true`가 있으면 그대로 따라요.
 
 켜져 있으면 에이전트가 파일 수정·명령 실행마다 묻지 않아요. Codex는 샌드박스도 꺼요. 터미널에서 `claude`나 `codex`를 직접 입력할 때만 붙어요. 에이전트가 자기 셸 도구로 돌린 `claude -p`·`codex exec`나 입력·출력이 파이프인 명령은 권한 확인과 샌드박스를 그대로 둬요. cozzle은 에이전트를 띄울 때마다 설정을 읽으므로, 바꾼 값은 이미 열린 터미널에서도 다음 실행부터 적용돼요. 직접 준 권한 옵션이 늘 이겨요. 워크스페이스 설정 파일은 이 항목을 끄기만 할 수 있어요.
+
+## 그 모드에서는 cozzle 카드 건너뛰기
+
+[설정](설정#에이전트) → 에이전트 → **권한 확인 없이 도는 에이전트는 바로 허용**. 기본값은 **켜짐**이에요.
+
+권한 확인 없이 도는 에이전트는 자기 셸로 `git push`나 파일 삭제를 이미 할 수 있어요. 그래서 같은 일을 cozzle에 요청하면 요청 카드를 띄우지 않고 바로 허용해요. 허용한 일은 알림에 남아요.
+
+| 바로 허용 | 계속 물음 |
+|---|---|
+| `cozzle git`, `pr`, `files`, `media`, `worktree take/merge/remove`, `checkpoint restore`, `language install/retry` | 설정, 브라우저 데이터·세션, 저장된 로그인·패스키, 확장 프로그램, 브라우저 엔진, 알림, 업데이트, 다른 탭에 입력, `debug eval/watch/break`, 컨테이너 탭, `language trust/local` |
+
+cozzle은 명령을 보낸 터미널 앞에 있는 에이전트의 모드를 직접 확인해요. 명령이 주장하는 값은 믿지 않아요.
+
+| 에이전트 | 권한 확인 없이 도는 것으로 보는 때 |
+|---|---|
+| Claude Code | `--permission-mode bypassPermissions`나 `--dangerously-skip-permissions`로 시작했고, 세션 기록의 마지막 권한 방식이 `bypassPermissions`일 때. 그 기록을 읽지 못하거나 기록에 권한 방식이 없으면 카드가 떠요. Claude Code는 권한 방식을 바꾼 것(Shift+Tab)을 조금 늦게 기록해서, 모드를 떠난 직후 잠깐은 요청이 그대로 지나갈 수 있어요. `--allow-dangerously-skip-permissions`로 시작한 세션은 늘 카드가 떠요. 설정 어디서든 Bash 샌드박스(`sandbox.enabled`)를 켰거나, cozzle이 설정을 읽지 못한 세션도 카드가 떠요 |
+| Codex | 세션 기록의 마지막 차례가 승인 없음, 샌드박스 없음(`danger-full-access`)일 때 |
+
+그 모드를 벗어나면(예: Claude Code에서 Shift+Tab) 다시 물어요. 워크스페이스 설정 파일은 이 항목을 끄기만 할 수 있어요.
 
 ## 작업 중 잠자기 막기
 
