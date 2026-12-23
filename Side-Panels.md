@@ -310,6 +310,8 @@ Unread notifications have an accent bar at the left and a bold title. Read ones 
 
 **Needs You** at the top of the list gathers, from all workspaces, the requests cozzle can answer (oldest first), the agents that wait for an answer in the terminal, and the turns that finished while you were away. Click one to go to its tab. cozzle keeps the latest 100. Click **Clear all** or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** and **Clear This Notification**.
 
+When the workspace has [sub-workspaces](Workspaces-and-Tabs#group-tabs-in-sub-workspaces), a pop-up button at the top limits the list and **Needs You** to one of them. **Mark All as Read** and **Clear all** then act only on what the list shows.
+
 ## Sources
 
 - [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)

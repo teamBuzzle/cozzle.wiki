@@ -92,6 +92,15 @@ This can happen in version 0.33.0 and earlier: to find out how it was installed,
 
 Use a new folder, because Windows doesn't let you replace the old files: cozzle keeps your terminals running in the background with the old `cozzle-cli.exe`, also after you quit. You can delete the old folder after restarting the computer.
 
+### A saved SSH login fails on Windows without showing the server's key
+
+**Test** says "Host key verification failed" or that the server's key isn't accepted yet, and no card with the fingerprint shows, while `ssh` in a Windows terminal connects. This happens in older versions when the path of cozzle's folder has letters other than English ones, for example a Korean user name. Windows' `ssh` can't start cozzle's sign-in helper from such a path.
+
+1. Update cozzle, and click **Test** again.
+2. If the card still doesn't show, quit cozzle, unpack the zip file into a folder such as `C:\cozzle`, and start the `cozzle.exe` in it.
+
+`cozzle ssh open --sftp` needs such a folder also after the update. From any other, the `sftp` prompt asks for the fingerprint and the password itself. Use the **SFTP** button in Settings instead.
+
 ### macOS asks for permissions or the Keychain again after an update
 
 macOS ties privacy permissions (files and folders, camera, microphone and so on) and Keychain access to the app's code signature. A build without a Developer ID signature (one you compile, or an ad-hoc signed release) looks like a different app after each update, so:
@@ -118,7 +127,7 @@ macOS ties privacy permissions (files and folders, camera, microphone and so on)
 - Tabs can be dragged only within their workspace.
 - Editor tabs cannot be duplicated.
 - The file tree shows at most 2,000 rows at a time.
-- The browser opens `http` and `https` addresses and local files that you or an agent open. A link that opens a new window opens as a new browser tab (a setting can send it to the default browser). Sign-in pop-ups that report back to the page work only on macOS. See [Browser](Browser#pop-ups).
+- The browser opens `http` and `https` addresses and local files that you or an agent open. A link that opens a new window opens as a new browser tab (a setting can send it to the default browser). A sign-in pop-up opens over its page and reports back to it. See [Browser](Browser#pop-ups).
 
 **Git**
 - The Git graph shows the latest 1,000 commits and cuts the graph above 8 lanes.
@@ -149,3 +158,4 @@ Yes. Anyone can open a pull request. For a bigger change, open an [issue](Feedba
 - [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
 - [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
 - [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+- [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs)
