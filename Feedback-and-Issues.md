@@ -2,11 +2,11 @@ English | [한국어](제보와-이슈)
 
 # Feedback and issues
 
-This page explains how to send bugs, feature requests and questions to the team. cozzle is built by the Buzzle team. Anyone can also open a pull request; for a bigger change, open an issue first to agree on the approach.[^close-prs] A team member reviews every outside pull request, and only team members merge.
+This page explains how to send bugs, feature requests and questions to the team. cozzle is built by the Buzzle team. Anyone can also open a pull request; for a bigger change, open an issue first to agree on the approach. A team member reviews every outside pull request, and only team members merge.
 
 **Open an issue: https://github.com/teamBuzzle/cozzle/issues/new/choose**
 
-The macOS menu bar Help → **Report an Issue…** opens the same page.[^menubar]
+The macOS menu bar Help → **Report an Issue…** opens the same page.
 
 Before you post, search the [existing issues](https://github.com/teamBuzzle/cozzle/issues) and the [FAQ](FAQ) for the same problem.
 
@@ -14,7 +14,7 @@ Before you post, search the [existing issues](https://github.com/teamBuzzle/cozz
 
 ### Bug report
 
-Use it when something does not work as expected. It gets the `bug` and `needs-triage` labels automatically.[^templates]
+Use it when something does not work as expected. It gets the `bug` and `needs-triage` labels automatically.
 
 | Field | What to write | Required |
 |---|---|---|
@@ -80,7 +80,7 @@ If Korean vanishes as you type it in a terminal while English letters arrive, at
 
 ## Security problems
 
-**Do not report a vulnerability in a public issue.**[^security] Report it through a [private security advisory](https://github.com/teamBuzzle/cozzle/security/advisories/new).
+**Do not report a vulnerability in a public issue.** Report it through a [private security advisory](https://github.com/teamBuzzle/cozzle/security/advisories/new).
 
 - Describe what you found, how to reproduce it, and the version or commit you tested.
 - You can write in any language.
@@ -101,7 +101,9 @@ If Korean vanishes as you type it in a terminal while English letters arrive, at
 | `wontfix` | Not planned this time |
 | `platform: macOS` · `platform: Linux` · `platform: Windows` | Happens only on that operating system |
 
-[^close-prs]: [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
-[^templates]: [.github/ISSUE_TEMPLATE/](https://github.com/teamBuzzle/cozzle/blob/main/.github/ISSUE_TEMPLATE)
-[^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
-[^security]: [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)
+## Sources
+
+- [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
+- [.github/ISSUE_TEMPLATE/](https://github.com/teamBuzzle/cozzle/blob/main/.github/ISSUE_TEMPLATE)
+- [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
+- [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)

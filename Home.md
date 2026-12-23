@@ -8,7 +8,7 @@ Your terminal, browser and Git are in one window. Your agent uses the same brows
 
 ADE stands for Agentic Development Environment. Start Claude Code or Codex in a cozzle terminal, and the agent drives the same screen through the `cozzle` command. It writes the code and checks the page in the browser tab you see. If something's off, it fixes it. cozzle also has a Git graph and a file editor.
 
-- cozzle is a native app built in Rust with [gpui](https://www.gpui.rs/). Everything runs locally.[^readme]
+- cozzle is a native app built in Rust with [gpui](https://www.gpui.rs/). Everything runs locally.
 - The interface is available in eight languages; this wiki uses the English labels. Change the language in [Settings](Settings#general) → General → **Language**.
 - The [README](https://github.com/teamBuzzle/cozzle#readme) has an overview in English, 한국어, 日本語, 简体中文, Español, Français, Deutsch and Português (Brasil).
 
@@ -37,7 +37,7 @@ To build cozzle from source or run it for the first time, see [Getting started](
 | Center | The tab bar and the current tab. You can split it into panes to show several tabs at once |
 | Right panel | Four icons: Files, Changes, Search, Agent. **⋯** opens Problems and Debug. The bell button opens notifications and the gear button opens settings |
 | Status bar | Model, remaining plan limits and remaining context of Claude Code or Codex running in a cozzle terminal. On the right, the working folder of the current tab |
-| Menu bar (macOS) | cozzle, File, Edit, View, Go, Window and Help menus[^menubar] |
+| Menu bar (macOS) | cozzle, File, Edit, View, Go, Window and Help menus |
 
 Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 
@@ -72,5 +72,7 @@ Drag the edge of a sidebar to resize it. Press `⌘B` or `⌥⌘B` to hide it.
 - [Feedback and issues](Feedback-and-Issues)
 - [Releases and versioning](Releases-and-Versioning): for team members
 
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
+## Sources
+
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)

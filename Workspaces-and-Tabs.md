@@ -14,7 +14,7 @@ A workspace is one folder. Tabs belong to a workspace, and a new tab starts in t
 | Reorder | Drag the workspace name; a line shows where it lands. Or right-click → **Move Up** or **Move Down** |
 | Close | Click the × next to the workspace name (always shown for the current workspace, on hover for the others), right-click → **Close workspace**, or press `⇧⌘W` |
 
-You cannot close the last workspace; its × is dimmed and its tooltip says so. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.[^app]
+You cannot close the last workspace; its × is dimmed and its tooltip says so. The × in the sidebar always asks first, and the question names the workspace, its number of tabs and how many of them run a program. If an editor tab has unsaved changes, cozzle then asks whether to save them.
 
 Right-click a workspace name for **New terminal tab**, **New browser tab**, **New Git graph tab**, **Copy path**, **Show in Finder** (Explorer on Windows, the file manager on Linux), **Move Up** and **Move Down**. In a Git repository it also has the worktree items below.
 
@@ -43,7 +43,7 @@ Save the server in **Settings → Terminal → SSH logins**, then click **Connec
 
 #### Files on a server
 
-A Files tab uploads and downloads over SFTP. It needs nothing on the server but SFTP itself, so it also works with accounts that have no shell.[^files]
+A Files tab uploads and downloads over SFTP. It needs nothing on the server but SFTP itself, so it also works with accounts that have no shell.
 
 1. Click **SFTP** next to a login in **Settings → Terminal → SSH logins**. In a remote workspace, right-click the workspace or a tab and choose **Server Files**.
 2. Open folders with a double-click or `Enter`. The arrow button or `Backspace` goes up.
@@ -60,7 +60,7 @@ A Files tab uploads and downloads over SFTP. It needs nothing on the server but 
 
 #### Files, search and Git on the server
 
-The Files, Search and Changes panels, the file editor and Git graph tabs work on the remote folder. cozzle installs nothing on the server; it runs the server's own tools over the terminals' shared connection.[^remote-fs]
+The Files, Search and Changes panels, the file editor and Git graph tabs work on the remote folder. cozzle installs nothing on the server; it runs the server's own tools over the terminals' shared connection.
 
 On Windows, ssh cannot share a connection, so each of these reads signs in by itself with the saved login of the folder's terminal, until 10 minutes after that terminal ends. When the saved logins lock, the panels say **Saved logins are locked**, keep what they show and leave the server alone. Click **Unlock** there and enter the master password: they go on by themselves. Open terminals stay connected. To see this less often, choose a longer time in **Lock saved logins after** (15 minutes, 1 hour, 4 hours, or only on quit, sleep or screen lock). The time counts from your last sign-in, fill or save with a saved login; reads by the panels do not count. A Git action that is already running finishes; the next one fails with the reason before it connects.
 
@@ -78,9 +78,6 @@ On Windows, ssh cannot share a connection, so each of these reads signs in by it
 - Names from the server are only shown and opened inside the workspace folder: entries with `/`, `..` or control characters are dropped, and every path and argument is quoted for the remote shell.
 - Not on remote folders: rewording, dropping or squashing a commit in the Git graph (it says **Not available on remote folders**), language servers, renaming, deleting and creating files from the Files panel, and moving new files to the Trash when you discard them.
 
-[^remote]: [src/remote.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote.rs)
-[^files]: [src/sftp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp.rs), [src/sftp_transfer.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_transfer.rs), [src/sftp_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_view.rs)
-[^remote-fs]: [src/remote_fs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_fs.rs), [src/remote_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_view.rs)
 
 ### Worktree per agent
 
@@ -97,7 +94,7 @@ Right-click a worktree workspace for:
 
 Save or close your editor tabs first: none of these closes a worktree with unsaved text. Programs that run in the worktree when you click end with it. If one starts after that, the folder stays and cozzle asks you. When cozzle asks, the question names the running programs, and your answer ends only those.
 
-cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents use the same flow through `cozzle worktree`.[^worktree]
+cozzle never forces anything here: no `--force`, `-D` or `reset --hard`. Agents use the same flow through `cozzle worktree`.
 
 ### Several agents on one task
 
@@ -115,7 +112,6 @@ The form lists the installed agents that can [start with a task](AI-Agents#agent
 
 A repository can hold at most 8 worktrees from these runs at once; close finished ones to start more. Only sh, bash, zsh and fish are supported as the terminal shell for this, because the task reaches the agent through an environment variable (`COZZLE_PROMPT`), not as typed text.
 
-[^worktree]: `src/worktree.rs`, `src/worktree_view.rs`
 
 ## Tab types
 
@@ -157,7 +153,7 @@ When the tab bar gets crowded, tabs share its width evenly and shrink:
 2. Tabs never get narrower than 88 px. When they still do not fit, the tab bar scrolls sideways, and scroll buttons (‹ and ›) appear at both ends; each click moves about one view. You can also scroll with the mouse wheel or the trackpad.
 3. Switching tabs, with a click or a shortcut, scrolls the tab you switch to into view. A new tab is scrolled into view too, even one opened in the background, without changing the tab you are viewing. No tab is hidden or overlapped.
 
-Dragging to reorder and the **+** button work the same in every case.[^app]
+Dragging to reorder and the **+** button work the same in every case.
 
 The tab context menu has:
 
@@ -172,7 +168,7 @@ The tab context menu has:
 
 ## Split view
 
-Split the center into panes to see several tabs of the same workspace at once. Each workspace keeps its own panes, and each pane has its own tab bar.[^split]
+Split the center into panes to see several tabs of the same workspace at once. Each workspace keeps its own panes, and each pane has its own tab bar.
 
 - `⌘D` opens a new terminal in a pane to the right of the active pane, `⇧⌘D` below it (`Ctrl+Shift+D` and `Ctrl+Alt+Shift+D` outside macOS). The new terminal starts in the folder of the active terminal. Splitting the same way again adds an equal pane next to it instead of halving one pane.
 - Right-click a tab → **Split right** or **Split down**.
@@ -198,11 +194,11 @@ Agents use `cozzle tab split <id>` or the `--split` option to show a result next
 | Hide | Drag it narrower than 120 px, click its hide button, or press `⌘B` (left) or `⌥⌘B` (right) |
 | Show | Click the show button in the tab bar, or press the same shortcut. Panel shortcuts such as `⇧⌘E` also show a hidden right panel |
 
-The center always keeps at least 320 px.[^app] Widths and visibility are saved with the session.
+The center always keeps at least 320 px. Widths and visibility are saved with the session.
 
 ## Motion
 
-Menus, the command palette and tooltips slide in briefly, and the sidebars shrink and grow when they hide and show. When you switch tabs, the center content fades in briefly. If the operating system's "reduce motion" setting is on, cozzle draws the end state at once without motion. cozzle reads this setting again each time its window comes to the front.[^motion]
+Menus, the command palette and tooltips slide in briefly, and the sidebars shrink and grow when they hide and show. When you switch tabs, the center content fades in briefly. If the operating system's "reduce motion" setting is on, cozzle draws the end state at once without motion. cozzle reads this setting again each time its window comes to the front.
 
 ## Shortcut hints and the command palette
 
@@ -211,6 +207,12 @@ Menus, the command palette and tooltips slide in briefly, and the sidebars shrin
 
 The full list is in [Keyboard shortcuts](Keyboard-Shortcuts).
 
-[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
-[^split]: [src/split.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/split.rs)
-[^motion]: [src/motion.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/motion.rs)
+## Sources
+
+- [src/remote.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote.rs)
+- [src/sftp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp.rs), [src/sftp_transfer.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_transfer.rs), [src/sftp_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sftp_view.rs)
+- [src/remote_fs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_fs.rs), [src/remote_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote_view.rs)
+- `src/worktree.rs`, `src/worktree_view.rs`
+- [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+- [src/split.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/split.rs)
+- [src/motion.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/motion.rs)

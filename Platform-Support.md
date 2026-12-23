@@ -2,7 +2,7 @@ English | [한국어](지원-플랫폼)
 
 This page is for anyone choosing or running cozzle on Linux or Windows, or setting it up for a team on all three. Linux and Windows are first-class: ✓ means the feature works there, the same way or through that system's own equivalent, and each gap has a one-line reason.
 
-cozzle is built and tested on macOS, Linux (x86_64) and Windows (x86_64) on every push to `main`, on every pull request and once a week.[^ci] It is used daily on macOS.
+cozzle is built and tested on macOS, Linux (x86_64) and Windows (x86_64) on every push to `main`, on every pull request and once a week. It is used daily on macOS.
 
 ## Support by system
 
@@ -10,8 +10,8 @@ cozzle is built and tested on macOS, Linux (x86_64) and Windows (x86_64) on ever
 |---|---|---|---|---|
 | Terminals, agents, Git, files, editor, search, browser tab, agent browser commands | ✓ | ✓ | ✓ | |
 | Managed policy and audit log | ✓ | ✓ | ✓ | Configuration profile, `/etc/cozzle/policy.json` (root-owned), `HKLM\Software\Policies\Buzzle\cozzle` |
-| **Update Now** (signed checksum and version check) | ✓ | ✓ | ✓ | Replaces the app, or both binaries.[^install] A folder cozzle cannot write to opens the download instead, and a `.deb` or `.rpm` install opens the release page |
-| Saved logins | ✓ | ✓ | ✓ | Keychain on macOS; an encrypted vault elsewhere, because those password stores let any program you run read them. See [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows)[^vault] |
+| **Update Now** (signed checksum and version check) | ✓ | ✓ | ✓ | Replaces the app, or both binaries. A folder cozzle cannot write to opens the download instead, and a `.deb` or `.rpm` install opens the release page |
+| Saved logins | ✓ | ✓ | ✓ | Keychain on macOS; an encrypted vault elsewhere, because those password stores let any program you run read them. See [Security and privacy](Security-and-Privacy#saved-logins-on-linux-and-windows) |
 | Prevent sleep while agents work | ✓ | ✓ | ✓ | `caffeinate`, `systemd-inhibit`, `SetThreadExecutionState` |
 | Delete to the Trash | ✓ | ✓ | ✓ | Trash, `gio trash`, Recycle Bin |
 | Video player | ✓ | ✓ | ✓ | The system's web view plays the video, so the formats differ. See [Play a video](File-Editor#play-a-video). The player was not checked by hand on Linux and Windows |
@@ -43,6 +43,8 @@ cozzle is built and tested on macOS, Linux (x86_64) and Windows (x86_64) on ever
 - Linux: glibc 2.39 or later and WebKitGTK 4.1. The app links WebKitGTK and does not start without it; the install script checks for it first. The `.deb` is tested on Ubuntu 24.04 and 26.04 and Debian 13, the `.rpm` on Fedora 44 and 45. See [Getting started](Getting-Started#install-a-deb-or-rpm-linux).
 - Agent integration needs zsh, bash or sh.
 
-[^ci]: [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)
-[^install]: [src/update/install.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update/install.rs)
-[^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)
+## Sources
+
+- [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)
+- [src/update/install.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update/install.rs)
+- [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)

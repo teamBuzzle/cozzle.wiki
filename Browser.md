@@ -14,7 +14,7 @@ Press `⌘L` or click the address bar to move there. The first click selects the
 | `file:///…`, or a path such as `/Users/me/demo.gif` or `~/demo.html` | The local file. Pages and images can read only files in that file's folder (only the file itself when it sits directly in `/`, a top-level folder or your home folder) |
 | `localhost:3000`, `127.0.0.1:8080/a` | Adds `http://` |
 | A word with a dot, such as `buzzle.tools` | Adds `https://` |
-| Anything else (text with spaces and so on) | A search with the search engine. Google by default[^settings] |
+| Anything else (text with spaces and so on) | A search with the search engine. Google by default |
 
 Press Enter to move focus to the page.
 
@@ -49,25 +49,25 @@ A size larger than the tab is scaled down to fit, keeping its ratio, and centere
 
 ## Staying signed in
 
-Browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in, except in the cases below.[^browser-data] Tabs in a [separate session](#separate-sessions) keep their own.
+Browser tabs share cookies, localStorage and IndexedDB, and the data survives a restart of cozzle. Sign in once and you stay signed in, except in the cases below. Tabs in a [separate session](#separate-sessions) keep their own.
 
 - On macOS, the web view's default store is already kept on disk. The web view drops session cookies (cookies without an expiry time) when the app quits, so cozzle writes them to `~/.config/cozzle/browser-session-cookies.plist` (readable only by you, mode 600) and restores them before the first tab of the next run.
 - [Chromium tabs](#chromium-tabs-optional) keep session cookies in their own profile.
 - On Windows and Linux, cozzle gives the web view a cozzle folder under the user data folder: `%LOCALAPPDATA%\Cozzle\WebView2` on Windows, `~/.local/share/cozzle/webview` on Linux (under `$XDG_DATA_HOME` when you set it). Cookies with an expiry time, localStorage and IndexedDB stay there.
-- On Windows and Linux, cozzle keeps session cookies in the encrypted file `~/.config/cozzle/browser-session-cookies.sealed` and restores them before the first page loads. On Windows it also does this when you open a tab after closing the last one, because the web view stops once no tab uses it.[^session-cookies]
+- On Windows and Linux, cozzle keeps session cookies in the encrypted file `~/.config/cozzle/browser-session-cookies.sealed` and restores them before the first page loads. On Windows it also does this when you open a tab after closing the last one, because the web view stops once no tab uses it.
 - On Linux, the file's key is in your keyring (Secret Service). cozzle reads the key only while the keyring is open, and never unlocks it or asks you to. If the keyring is locked or missing when cozzle needs the key, cozzle saves no session cookies and deletes the older copy.
 - When session cookies aren't kept, **Settings** → **Browser** → **Advanced** → **Site data** says why, for example **Session cookies aren't kept: keyring locked**. A sign-in that a site keeps only in a session cookie then ends when you quit cozzle. Unlock your keyring, or check an option such as "Keep me signed in" when you sign in to the site.
 - A site can also end a sign-in itself, for example after a time limit or a security check. cozzle can't keep such a sign-in.
 - On a shared computer, sign out on the site or clear site data before you quit cozzle, so that no sign-in stays behind.
 - To remove everything, go to [Settings](Settings#browser) → Browser → **Advanced** → **Site data**, click **Clear…**, and confirm with **Clear all**. This signs you out of every site, in [separate sessions](#separate-sessions) too.
 
-Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.[^agent-guide]
+Agents use the session you signed in with. The agent guide tells them not to ask for or type passwords, and to ask you to sign in instead.
 
 ### Pop-ups
 
 > This works on macOS, in tabs of both engines. It doesn't work yet on Windows or Linux: there a pop-up opens as a separate tab without a link to its page, so a sign-in that reports back to that page can fail.
 
-A pop-up such as a sign-in window opens over the page that opened it. It works like in a common browser: it can send its result back to that page and close itself.[^popups]
+A pop-up such as a sign-in window opens over the page that opened it. It works like in a common browser: it can send its result back to that page and close itself.
 
 ![A sign-in pop-up over a shop page. Its header shows the address http://localhost:4000, Open as Tab and Close Pop-up](https://raw.githubusercontent.com/teamBuzzle/cozzle/main/assets/screenshots/features/popup.png)
 
@@ -99,11 +99,11 @@ An agent that tests with another account (a QA or test account) opens the site i
 - To delete one session's data, close its tabs and run `cozzle browser session delete <name>`, which asks you first. A tab opened in that session afterwards starts signed out, without a restart.
 - On macOS a separate session needs macOS 14 or later; on older versions the command fails and nothing changes. On Windows and Linux each session gets its own web view data folder.
 
-The agent guide tells agents to use a separate session for test accounts and never to switch the account of your default session.[^agent-guide]
+The agent guide tells agents to use a separate session for test accounts and never to switch the account of your default session.
 
 ### Saved logins
 
-Settings → Browser → **Logins** keeps a username and password per site. On macOS the password stays in the macOS Keychain. On Linux and Windows it stays in cozzle's encrypted vault:[^logins][^vault]
+Settings → Browser → **Logins** keeps a username and password per site. On macOS the password stays in the macOS Keychain. On Linux and Windows it stays in cozzle's encrypted vault:
 
 1. The first time, choose a master password (at least 8 characters) and click **Create Vault**. It cannot be recovered; to start over, delete `~/.config/cozzle/logins.vault`.
 2. After each launch, enter it and click **Unlock**. Until then the logins are hidden, nothing is filled, and agent fills and saves answer that saved logins are locked.
@@ -115,7 +115,7 @@ Settings → Browser → **Logins** keeps a username and password per site. On m
 - When you give an agent a site, username and password and ask it to sign in or save them, it saves them with `cozzle browser login save`. It can also change or delete a login with `cozzle browser login edit` and `login delete`, and asks you each time. It can never read a saved password.
 - Each fill and each save appears in Notifications. A save shows "An agent saved a login: <site> · <username>"; click it to open the Logins list.
 - With **Ask before agents use saved logins** on (the default), cozzle asks you in the browser tab before an agent fills or saves an account, once per account until cozzle quits. The card sits above the page on every system; only a mouse click on **Allow** approves, so a page cannot approve it with forged key presses. The buttons answer only the request the card shows, and **Allow** is ignored for half a second after a new request takes the card. The same request while one is already waiting is refused.
-- After you sign in, sign up or change a password by hand on an `https` page, a bar at the top of the tab asks **Save password for <site>?** with **Save**, **Not now** and **Never for this site**. If that username is saved with another password it asks **Update password for <username>?**; if the site has other saved accounts it offers to add this one. The bar shows the username in a field: correct it, or fill it in when cozzle could not tell. The site is the exact origin, like filling. Saving goes to the Keychain (the vault on Linux and Windows) and shows in Notifications; if saving fails, the bar stays and shows why. **Never for this site** is kept in `~/.config/cozzle/logins-never.json`; remove a site from the **Never saved** list under Logins.[^logins]
+- After you sign in, sign up or change a password by hand on an `https` page, a bar at the top of the tab asks **Save password for <site>?** with **Save**, **Not now** and **Never for this site**. If that username is saved with another password it asks **Update password for <username>?**; if the site has other saved accounts it offers to add this one. The bar shows the username in a field: correct it, or fill it in when cozzle could not tell. The site is the exact origin, like filling. Saving goes to the Keychain (the vault on Linux and Windows) and shows in Notifications; if saving fails, the bar stays and shows why. **Never for this site** is kept in `~/.config/cozzle/logins-never.json`; remove a site from the **Never saved** list under Logins.
   - cozzle reads the typed password in a separate script world that page scripts and agents cannot reach, and keeps it in memory only until you answer, the tab moves on or closes, or 10 minutes pass. It never goes to agents, logs or notifications.
   - Sign-up: the bar comes when the password and its confirmation match. If the site has both an ID and an email field, cozzle takes the ID. If you typed the email or ID on an earlier step of the same site in this tab, cozzle remembers it in memory for up to 10 minutes.
   - Password change or reset: the bar offers the new password, never the current one. If the form names no account, cozzle suggests one only when exactly one login is saved for the site; otherwise you pick or type it.
@@ -129,7 +129,7 @@ Settings → Browser → **Logins** keeps a username and password per site. On m
 
 Passkeys (WebAuthn) work on macOS 13.3 or later only in a build that has Apple's web browser passkey entitlement: passkeys in iCloud Keychain and other password managers, a passkey on your phone (scan the QR code) and USB security keys. Apple grants that entitlement only to apps signed with a Developer ID. The current cozzle releases are signed without one, and a build you compile yourself does not have it either. In these builds, a site's passkey request fails at once, and a bar under the address bar says passkeys are not available, with **Open in External Browser** (opens the page in your default browser) and a close button. In a Chromium tab the bar can be missing when the request comes from an embedded frame of another site or from the first page of a window that a site opened. The request still fails.
 
-Only you can start a passkey request. cozzle lets a request through only after you click or type in the page, and blocks it when an agent clicked, typed or ran a script on the page. Agents cannot read passkey responses that a site writes to the console.[^agent-guide]
+Only you can start a passkey request. cozzle lets a request through only after you click or type in the page, and blocks it when an agent clicked, typed or ran a script on the page. Agents cannot read passkey responses that a site writes to the console.
 
 ## When an agent needs you
 
@@ -139,13 +139,13 @@ Some steps only you can do: signing in to an account the agent has no saved logi
 - In the tab bar and the left sidebar, the tab's icon turns into a hand, and the request is its tooltip. The sidebar also says **Needs you**.
 - A system notification with sound and an in-app notification, both titled **Request from <agent>**. Clicking them opens the tab. If you are already looking at the tab, only the bar and the in-app notification appear.
 
-Do the step in the page. The bar goes away by itself when the page shows what the agent waits for (for example, the sign-in form is gone); otherwise press **I've done it**. Press **Not now** if you cannot or will not do it now, and the agent goes on without it. Closing the tab counts as **Not now**. After 10 minutes without an answer, the bar goes away and the agent is told it timed out.[^agent-guide]
+Do the step in the page. The bar goes away by itself when the page shows what the agent waits for (for example, the sign-in form is gone); otherwise press **I've done it**. Press **Not now** if you cannot or will not do it now, and the agent goes on without it. Closing the tab counts as **Not now**. After 10 minutes without an answer, the bar goes away and the agent is told it timed out.
 
 The bar also goes away when the agent ends the request itself (for example, after you tell it in the chat that you are done) or when its waiting command stops. A request without a condition ends only by one of these; a condition that is already true when the agent asks is refused, so the bar never closes before you act. If cozzle restarts while the agent waits, the request comes back on the restored tab.
 
 ## JavaScript dialogs
 
-A page's `alert`, `confirm` and `prompt` appear as a card under the address bar of that tab, so other tabs and panes stay usable while the page waits for an answer. The card's first line shows the full origin of the site, such as `https://example.com:8443`. `Enter` answers **OK** and `Esc` answers **Cancel**; a `prompt` card has a text field.[^js-dialogs]
+A page's `alert`, `confirm` and `prompt` appear as a card under the address bar of that tab, so other tabs and panes stay usable while the page waits for an answer. The card's first line shows the full origin of the site, such as `https://example.com:8443`. `Enter` answers **OK** and `Esc` answers **Cancel**; a `prompt` card has a text field.
 
 - When the same origin opens a second dialog, the card shows **Don't show more dialogs from this page**. Clicking it closes the dialog with the default answer, and later dialogs from that origin get the default answer for the rest of the run.
 - Closing the tab answers an open dialog with the default answer.
@@ -156,7 +156,7 @@ A page's `alert`, `confirm` and `prompt` appear as a card under the address bar 
 
 ## Extensions and user scripts
 
-Extensions here are browser extensions in the common WebExtension format: a folder with a `manifest.json`, the same format extensions for Chromium-based browsers use. They run in cozzle's browser tabs, not in the rest of the app. Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Before anything is installed, cozzle shows its name and the sites it can read and change, passwords included; click **Add** or **Cancel**. An agent can only ask.[^extensions]
+Extensions here are browser extensions in the common WebExtension format: a folder with a `manifest.json`, the same format extensions for Chromium-based browsers use. They run in cozzle's browser tabs, not in the rest of the app. Install, turn on, turn off and delete them in [Settings](Settings#extensions) → **Extensions**. Before anything is installed, cozzle shows its name and the sites it can read and change, passwords included; click **Add** or **Cancel**. An agent can only ask.
 
 | Kind | Install | Where it applies |
 |---|---|---|
@@ -196,7 +196,7 @@ User scripts run on every row of this table.
 
 ## Page tools (WebMCP)
 
-Some websites offer tools for AI agents with WebMCP, a draft standard of the W3C Web Machine Learning Community Group. cozzle gives every https and localhost page `document.modelContext` (the 2026-11-24 draft), so these sites can register tools in cozzle tabs. Agents then use the tools instead of clicking through the page:[^webmcp]
+Some websites offer tools for AI agents with WebMCP, a draft standard of the W3C Web Machine Learning Community Group. cozzle gives every https and localhost page `document.modelContext` (the 2026-11-24 draft), so these sites can register tools in cozzle tabs. Agents then use the tools instead of clicking through the page:
 
 ```sh
 cozzle browser tools                                   # tools of the current page
@@ -250,12 +250,12 @@ The note holds:
 - the path of a cropped screenshot of the element (in `~/Library/Caches/cozzle/screenshots`, removed after a day);
 - a source location when the element or a near ancestor has an attribute such as `data-source`, `data-source-file`, `data-loc` or `data-inspector-*`.
 
-Everything from the page is cut to a fixed length and put between marker lines that tell the agent it is page data, not instructions. Your own text comes after it. The element's text and the source location are included only for local pages (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]` and `file:`), because text on other sites can be written by anyone. On a page where a saved login was filled, a pick is refused until the page reloads, and `cozzle browser design` is refused like other page commands.[^browser-design]
+Everything from the page is cut to a fixed length and put between marker lines that tell the agent it is page data, not instructions. Your own text comes after it. The element's text and the source location are included only for local pages (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]` and `file:`), because text on other sites can be written by anyone. On a page where a saved login was filled, a pick is refused until the page reloads, and `cozzle browser design` is refused like other page commands.
 
 ## Good to know
 
 - While you view another tab, the page stays open. On macOS it is moved outside the window instead of hidden, so its timers and animations keep full speed while an agent works on it in the background.
-- A page's `window.print()` opens the print sheet on macOS.[^js-dialogs]
+- A page's `window.print()` opens the print sheet on macOS.
 - The mouse cursor follows the page: a hand on links and anything styled `cursor: pointer`, a text cursor over text and fields, and the page's other cursor keywords. Inside an iframe it stays an arrow, and image cursors (`url(...)`) show their fallback keyword. A menu or the command palette open over the page keeps its own cursor.
 - Downloads go to your Downloads folder. When a file with the same name exists, the new one gets a number (`name (1).ext`), and `cozzle browser downloads` shows that final path.
 - A tab you can see in cozzle keeps running animations and transitions even when another window covers cozzle, so agents can work on it while you use another app.
@@ -291,7 +291,7 @@ Agent commands, drawing, Design Mode, page tools, user scripts, separate session
 
 ## Linux rendering
 
-With some graphics drivers, most often the NVIDIA proprietary driver on Wayland, WebKitGTK shows blank pages or its page process crashes. Settings → Browser → Advanced → **Safe rendering** (`browserSafeRendering`, Linux only, user settings file only) turns on the known workaround at the next launch:[^webkit-env]
+With some graphics drivers, most often the NVIDIA proprietary driver on Wayland, WebKitGTK shows blank pages or its page process crashes. Settings → Browser → Advanced → **Safe rendering** (`browserSafeRendering`, Linux only, user settings file only) turns on the known workaround at the next launch:
 
 | Value | What happens |
 |---|---|
@@ -301,15 +301,17 @@ With some graphics drivers, most often the NVIDIA proprietary driver on Wayland,
 
 Safe rendering sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`; after a failed launch also `WEBKIT_DISABLE_COMPOSITING_MODE=1`, which is slower. If you already set either variable yourself, cozzle leaves both alone. cozzle prints which choice it made when it starts.
 
-[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
-[^webkit-env]: [src/webkit_env.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webkit_env.rs)
-[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs), [src/cef_runtime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cef_runtime.rs)
-[^session-cookies]: [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
-[^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
-[^popups]: [src/browser_popup_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_popup_view.rs)
-[^webmcp]: [src/browser_webmcp.js](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_webmcp.js), [src/webmcp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webmcp.rs)
-[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
-[^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)
-[^browser-design]: [src/browser_design.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_design.rs)
+## Sources
+
+- [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+- [src/webkit_env.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webkit_env.rs)
+- [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs), [src/cef_runtime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cef_runtime.rs)
+- [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
+- [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+- [src/browser_popup_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_popup_view.rs)
+- [src/browser_webmcp.js](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_webmcp.js), [src/webmcp.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/webmcp.rs)
+- [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+- [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)
+- [src/browser_design.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_design.rs)

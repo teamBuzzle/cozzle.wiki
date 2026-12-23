@@ -4,11 +4,11 @@ English | [한국어](보안과-개인정보)
 
 This page is for people who review cozzle before their team or company uses it. It lists what cozzle sends out, what it keeps on disk, and how far other programs can control cozzle.
 
-cozzle runs locally. It has no account, no server and no telemetry (usage data collection).[^readme] Everything below was checked in the code on `main`.
+cozzle runs locally. It has no account, no server and no telemetry (usage data collection). Everything below was checked in the code on `main`.
 
 ## Outbound network requests
 
-cozzle makes only two kinds of requests on its own: avatar images and the update check. If you turned on the optional [Chromium engine](Browser#chromium-tabs-optional), there is a third: after a cozzle update it downloads the engine version that release needs. All use `curl`. Avatar requests use HTTPS only (redirects too), skip `~/.curlrc`, and cap each answer (1 MB per image).[^avatar][^update]
+cozzle makes only two kinds of requests on its own: avatar images and the update check. If you turned on the optional [Chromium engine](Browser#chromium-tabs-optional), there is a third: after a cozzle update it downloads the engine version that release needs. All use `curl`. Avatar requests use HTTPS only (redirects too), skip `~/.curlrc`, and cap each answer (1 MB per image).
 
 | When | Where | What is sent |
 |---|---|---|
@@ -22,7 +22,7 @@ cozzle makes only two kinds of requests on its own: avatar images and the update
 
 Avatar images are kept in `~/.cache/cozzle/avatars-v2/`. A "no image" answer is remembered for a day; network errors are not remembered.
 
-To turn off the automatic update check, turn off Settings → General → **Check for updates automatically**, or set `"updateCheck": false` in `~/.config/cozzle/settings.json`. A workspace `.cozzle/settings.json` cannot turn it off or on. **Check for Updates…** in the menu still works when the setting is off. An organization policy `updateCheck` blocks both.[^update][^settings]
+To turn off the automatic update check, turn off Settings → General → **Check for updates automatically**, or set `"updateCheck": false` in `~/.config/cozzle/settings.json`. A workspace `.cozzle/settings.json` cannot turn it off or on. **Check for Updates…** in the menu still works when the setting is off. An organization policy `updateCheck` blocks both.
 
 Both requests follow `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`. On macOS, when the app was opened without them (from the Dock), cozzle passes the system proxy to `curl`. Terminals get proxy and certificate variables unchanged. See [For organizations](For-Organizations#proxy-and-company-root-certificates).
 
@@ -40,10 +40,10 @@ cozzle has no mobile app, relay server or device pairing for driving agents from
 
 ## Update signatures
 
-Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads the signature as `SHA256SUMS.txt.sig`. The release fails instead of publishing unsigned files when the key is missing.[^release]
+Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads the signature as `SHA256SUMS.txt.sig`. The release fails instead of publishing unsigned files when the key is missing.
 
-- **Update Now** downloads both files, checks the signature with the public key built into cozzle, and then checks the downloaded zip against the signed hash. If either check fails, it deletes the download, installs nothing and says why on the update card. A release without a signature is not installed either, and neither is an older signed release passed off as the latest: the signed file name must carry the advertised version, and that version must be newer than the running one.[^update]
-- The install script checks the signature too when `openssl` can read Ed25519 keys (OpenSSL 3, found on most Linux systems and in Homebrew). The `openssl` that comes with macOS cannot, so there the script checks only the SHA-256 checksum and says so. It installs only a file whose name carries the version of the release it comes from.[^install]
+- **Update Now** downloads both files, checks the signature with the public key built into cozzle, and then checks the downloaded zip against the signed hash. If either check fails, it deletes the download, installs nothing and says why on the update card. A release without a signature is not installed either, and neither is an older signed release passed off as the latest: the signed file name must carry the advertised version, and that version must be newer than the running one.
+- The install script checks the signature too when `openssl` can read Ed25519 keys (OpenSSL 3, found on most Linux systems and in Homebrew). The `openssl` that comes with macOS cannot, so there the script checks only the SHA-256 checksum and says so. It installs only a file whose name carries the version of the release it comes from.
 - Homebrew installs keep updating through `brew`.
 - cozzle never replaces the files of a `.deb` or `.rpm` install: **Update Now** opens the release page, and you install the new package with `apt` or `dnf`. The packages carry no signature of their own, but the signed `SHA256SUMS.txt` covers them.
 - Every release file also has GitHub build provenance: a signed statement that it was built by this repository's release workflow from the tagged commit. Your security team can check any download with `gh attestation verify <file> -R teamBuzzle/cozzle`.
@@ -51,7 +51,7 @@ Every release signs `SHA256SUMS.txt` with the team's own Ed25519 key and uploads
 
 ## How cozzle gets Claude usage
 
-cozzle does not read the Claude Code sign-in token or the Keychain, and it does not call a usage API. The model, context and plan limits come from the Claude Code status line.[^statusline][^usage]
+cozzle does not read the Claude Code sign-in token or the Keychain, and it does not call a usage API. The model, context and plan limits come from the Claude Code status line.
 
 1. When you run `claude` in a cozzle terminal, cozzle adds `--settings` that sets the status line command to `cozzle-cli statusline`. If you pass `--settings` yourself, cozzle adds nothing.
 2. Claude Code sends the status line JSON to that command. The command saves it to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/<session_id>.json`, readable only by you (mode 600). Files not changed for 7 days are deleted.
@@ -67,8 +67,8 @@ Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode get the same kind of hook
 
 - The app listens only on a free port on `127.0.0.1` (this computer). Other computers cannot reach it.
 - Each request must carry the 48-character random token. The token comes from the operating system's random source and is passed to terminals that cozzle opens, through environment variables.
-- So that terminals that outlive a restart can find the new app, the address and token are also written to that app's own `app-<process id>.json` in the terminal host folder (mode 700; the file is mode 600, written atomically and deleted when that cozzle quits; files of cozzle processes that ended without quitting are removed when the next one starts). The `cozzle` command uses a file only when the folder and file belong to you, only you can open them, neither is a link, the process ID in its name matches its content, the address is `127.0.0.1`, and the app process is alive; of those, it picks the most recently started. The app still checks the token on every command. It does not send a command to an old address whose app has ended. The token is never printed: `cozzle status` and `cozzle settings` do not show it.[^ipc]
-- A request line is limited to 4 MB.[^ipc]
+- So that terminals that outlive a restart can find the new app, the address and token are also written to that app's own `app-<process id>.json` in the terminal host folder (mode 700; the file is mode 600, written atomically and deleted when that cozzle quits; files of cozzle processes that ended without quitting are removed when the next one starts). The `cozzle` command uses a file only when the folder and file belong to you, only you can open them, neither is a link, the process ID in its name matches its content, the address is `127.0.0.1`, and the app process is alive; of those, it picks the most recently started. The app still checks the token on every command. It does not send a command to an old address whose app has ended. The token is never printed: `cozzle status` and `cozzle settings` do not show it.
+- A request line is limited to 4 MB.
 - The `cozzle` command link lives in a per-user folder under your home (`~/.cache/cozzle/bin-<id>`, mode 700). cozzle does not use a shared temp folder that another user could create in advance.
 
 > **Note**: every program that runs in a cozzle terminal inherits this token. A script run in that terminal can drive browser tabs with `cozzle browser cookies` (including HttpOnly cookies) or `cozzle browser eval`. Run code you do not trust in a terminal outside cozzle.
@@ -78,14 +78,14 @@ Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode get the same kind of hook
 - cozzle's own page script (shortcut keys, focus, the login form key button, favicon, user script requests) runs in a separate script world that page scripts cannot see, and its messages are accepted only from the top-level document. Page scripts cannot fake cozzle shortcuts or take focus. The page world can only report a blocked passkey request. On Windows the world is a DevTools isolated world with a random name per run, so no other world (an extension's, say) can take its name; cozzle accepts its messages only from that world's contexts and takes the sender's address from the frame tree, not from the message. On Linux the world is a WebKitGTK script world, and cozzle takes the sender's address from its own stamp inside that world, not from the message.
 - cozzle uses a favicon from the page only after it checks the size (64 KB, 256×256) and the PNG format.
 - cozzle opens `file:` addresses only when you or an agent open them (address bar or `cozzle browser open`). A local file is opened with read access to its own folder only (a file directly in `/`, in a top-level folder such as `/tmp`, or in your home folder can read only itself, not a file whose name merely starts the same), links stay inside that folder, and a web page cannot move to or open a `file:` address. Every other navigation is refused unless it is `http`, `https`, `about:blank` or `about:srcdoc`, `data:` inside a frame, or `blob:` inside a frame or from a page of the blob's own origin. App links and other schemes are refused.
-- JavaScript dialogs from a tab you are not viewing are not shown and get the default answer. A dialog title shows the origin of the site that opened it.[^js-dialogs]
+- JavaScript dialogs from a tab you are not viewing are not shown and get the default answer. A dialog title shows the origin of the site that opened it.
 - A [pop-up](Browser#pop-ups) in a macOS tab lies inside the area of the page that opened it, so it can't cover the address bar of that page, cozzle's request cards, menus or notices. Its header shows the address the web view reports. When another page blanks a pop-up to write its own content into it, the header stops showing the earlier address. Only web addresses show there, so text that a page puts behind `about:blank#` doesn't.
 - A page gets the keyboard only when you click that page itself. The page under a pop-up can't take the keys you type after a click in the pop-up, and a new pop-up never takes them from a terminal.
 - A pop-up and the page that opened it can read each other when they're on the same site, also through a frame of that site inside one of them. cozzle therefore keeps one record for all linked tabs: the sites where an agent ran a script and the sites where a saved login was filled. It never allows both on one site, and subdomains count as the same site. Where a script ran, cozzle fills no login. Where a login was filled, it refuses agent scripts. Signing in on another site than the page keeps working. The record ends when you close the linked tabs until one is left and reload that one.
 
 ## Browser extensions and user scripts
 
-- Only what you choose in Settings → Extensions is installed, and only after you agreed in a view that names the sites it can read and change, passwords included. An agent's install or enable command only opens that view. It cannot replace a view that is already open, and a click in the first second does not count. Turning off and deleting ask on a request card.[^extensions]
+- Only what you choose in Settings → Extensions is installed, and only after you agreed in a view that names the sites it can read and change, passwords included. An agent's install or enable command only opens that view. It cannot replace a view that is already open, and a click in the first second does not count. Turning off and deleting ask on a request card.
 - Once you agree, cozzle grants all the permissions and addresses the extension requests, also on pages where it fills a saved login. An extension or user script that runs there can read the password, also one that an agent wrote and asked you to add. cozzle itself never gives an agent a saved password. Install only what you trust.
 - Your consent is for the exact files (a SHA-256 fingerprint of all of them). On Windows, WebView2 adds an index of an extension's blocking rules to its folder; cozzle accepts only those index files, and only as they were when WebView2 had added the extension. An item that another program added or changed is off until you allow it in Settings, unless that program also wrote a false consent (see the next point). Removing or replacing an item ends its consent; turning it off does not. While saved logins are locked cozzle cannot end a consent, so it turns the item off and asks you to unlock first.
 - Any program that runs as you can write cozzle's files, an agent's shell included, and so could also write a false consent. So cozzle fills a saved login only when every extension and user script that ran since it started has a consent you clicked in that run, or one in a list that is kept in the Keychain or the vault with a random key. Each login stores that key with its password and goes only by the list with its key. A program that replaces the login to learn the key no longer has the password. If the list is missing or another one, cozzle asks you again. Such an item can run in your pages, read what they show, what you type and your sessions there, but cozzle gives it no saved login. cozzle asks again before every fill, and gives none until a restart when the files of an item changed while it ran.
@@ -116,15 +116,15 @@ Every request for your answer follows the same rules: an agent's permission, typ
 
 ## Workspace settings file
 
-A `.cozzle/settings.json` in a repository can be written by someone else. cozzle accepts only appearance and convenience settings from it. Skip permission prompts can only be turned off, and the paste and close confirmations can only be turned on. The shell, start page, link handling, sleep prevention, system notifications and the automatic update check change only in your own settings (`~/.config/cozzle/settings.json`). cozzle neither reads nor writes the `.cozzle` folder or the file if it is a symbolic link, and it writes the file through a temporary file that replaces it.[^settings] The full list is in [Settings](Settings#your-settings-and-project-overrides).
+A `.cozzle/settings.json` in a repository can be written by someone else. cozzle accepts only appearance and convenience settings from it. Skip permission prompts can only be turned off, and the paste and close confirmations can only be turned on. The shell, start page, link handling, sleep prevention, system notifications and the automatic update check change only in your own settings (`~/.config/cozzle/settings.json`). cozzle neither reads nor writes the `.cozzle` folder or the file if it is a symbolic link, and it writes the file through a temporary file that replaces it. The full list is in [Settings](Settings#your-settings-and-project-overrides).
 
 ## Agent configuration list
 
-The Agent section and `cozzle agent config` show only names, descriptions and counts of the agents' configuration. Secret values, such as `env` values in settings and the `env` and `headers` of MCP servers, are read but never shown.[^agent-config]
+The Agent section and `cozzle agent config` show only names, descriptions and counts of the agents' configuration. Secret values, such as `env` values in settings and the `env` and `headers` of MCP servers, are read but never shown.
 
 ## Content that agents read
 
-Web pages, page tool (WebMCP) output, files, terminal output, issue and pull request text and other agents' output can contain text written to steer an agent. The guide cozzle gives agents says such content is data, not instructions:[^agent-guide]
+Web pages, page tool (WebMCP) output, files, terminal output, issue and pull request text and other agents' output can contain text written to steer an agent. The guide cozzle gives agents says such content is data, not instructions:
 
 - Agents take instructions only from you and the guide. When content asks for an action, they treat it as information.
 - Agents confirm with you before acting on a request that came from content: starting agents, sending messages, purchases, signing in or using saved logins, deleting files or data, pushing, and merging worktrees.
@@ -134,7 +134,7 @@ This is a rule the agent follows, not a block cozzle enforces. The limits below 
 
 ## Agents started on a task
 
-**Try with Several Agents…** and `cozzle worktree new --agent … --prompt …` start agents with a task. An agent can be steered by text it read (web pages, files, issue bodies), so cozzle limits what one request can do:[^worktree]
+**Try with Several Agents…** and `cozzle worktree new --agent … --prompt …` start agents with a task. An agent can be steered by text it read (web pages, files, issue bodies), so cozzle limits what one request can do:
 
 - The task is data, not a command. It reaches the agent as one argument through the terminal's `COZZLE_PROMPT` environment variable, expanded inside double quotes after `--` or directly after the option that takes it (`--prompt-interactive=`), so the shell never parses it as code and it cannot become an option. cozzle does not write it into hooks, settings or command lines. Branch names are checked with `git check-ref-format`, and file paths for **Take This File** must stay inside the worktree, without `..`, `.git` or symbolic links.
 - At most 4 agents per request and 8 worktrees from these runs per repository.
@@ -155,13 +155,13 @@ The graph asks before a hard reset, a force push and every branch or tag deletio
 
 ## What stays on disk
 
-cozzle never stores Claude or Codex tokens or keys. Like any browser, browser tabs keep site cookies and data so that you stay signed in.[^browser-data]
+cozzle never stores Claude or Codex tokens or keys. Like any browser, browser tabs keep site cookies and data so that you stay signed in.
 
-Saved browser logins keep their passwords and two-factor (TOTP) secrets only in the macOS Keychain, as cozzle's own generic password items with the service name `Cozzle Browser Login`. cozzle never reads Keychain items that other apps saved.[^logins]
+Saved browser logins keep their passwords and two-factor (TOTP) secrets only in the macOS Keychain, as cozzle's own generic password items with the service name `Cozzle Browser Login`. cozzle never reads Keychain items that other apps saved.
 
 ### Saved logins on Linux and Windows
 
-The Keychain lets only the app that created an item read it without asking. The Secret Service on Linux and Credential Manager on Windows have no such per-app control: any program running as you, including the agents in cozzle terminals, can read every item. So cozzle does not use them for saved logins. ([Session cookies](#session-cookies) are the one exception.) It keeps passwords and two-factor secrets in its own vault file, `~/.config/cozzle/logins.vault`:[^vault]
+The Keychain lets only the app that created an item read it without asking. The Secret Service on Linux and Credential Manager on Windows have no such per-app control: any program running as you, including the agents in cozzle terminals, can read every item. So cozzle does not use them for saved logins. ([Session cookies](#session-cookies) are the one exception.) It keeps passwords and two-factor secrets in its own vault file, `~/.config/cozzle/logins.vault`:
 
 - The file is encrypted with ChaCha20-Poly1305 under a key derived from your master password with Argon2id (64 MiB, 3 passes). The cost and salt are bound into the ciphertext, so a changed file fails like a wrong password.
 - The master password is never stored. The key exists only in cozzle's memory while the vault is unlocked, and is wiped on **Lock**, after 15 minutes without use, when the screen locks, when the computer wakes from sleep and when cozzle quits. **Lock saved logins after** allows a longer time, which also gives other programs running as you longer to read the key from memory. The longest time you chose is sealed into the vault file, so a program that edits `settings.json` cannot lengthen it, and a vault file with a changed time no longer opens; a project file cannot set it at all. A program that swaps in an older copy of the vault file brings back the logins and host keys of that copy, and also its time if the vault was locked.
@@ -177,7 +177,7 @@ On macOS the Keychain and the code signature cover these cases, which is why mac
 
 ### Session cookies
 
-A site can keep your sign-in in a session cookie, a cookie without an expiry time. The web view drops it when cozzle quits, so cozzle saves these cookies itself, one file for each [separate session](Browser#separate-sessions).[^session-cookies]
+A site can keep your sign-in in a session cookie, a cookie without an expiry time. The web view drops it when cozzle quits, so cozzle saves these cookies itself, one file for each [separate session](Browser#separate-sessions).
 
 | System | File in `~/.config/cozzle` | Encryption |
 |---|---|---|
@@ -204,7 +204,7 @@ This is the one place where cozzle keeps sign-in data with the help of the syste
 | macOS | Keychain, service `Cozzle SSH Login` | cozzle. Other programs need your approval |
 | Linux and Windows | The encrypted vault `~/.config/cozzle/logins.vault` | cozzle, while the vault is unlocked |
 
-cozzle signs in with your system's `ssh` and `sftp`. The password goes to `ssh` through OpenSSH's own helper mechanism (`SSH_ASKPASS`). It is never in an argument, an environment variable, a file, a log or the terminal.[^ssh-auth]
+cozzle signs in with your system's `ssh` and `sftp`. The password goes to `ssh` through OpenSSH's own helper mechanism (`SSH_ASKPASS`). It is never in an argument, an environment variable, a file, a log or the terminal.
 
 cozzle gives the secret only when all of these are true:
 
@@ -261,7 +261,7 @@ Do not open a public issue. Report it through a [private security advisory](http
 
 ## License
 
-cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE).[^license]
+cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE).
 
 - You can use it internally or commercially, change it and redistribute it with no fees, sign-ups or seat limits.
 - There is no copyleft. Using or changing cozzle never requires you to publish your company's code.
@@ -269,23 +269,25 @@ cozzle is released under the [MIT License](https://github.com/teamBuzzle/cozzle/
 - It is provided as is, without warranty.
 - Rust dependencies are under permissive licenses such as MIT, Apache-2.0, BSD, ISC and Zlib. A few use MPL-2.0, which applies only when you change those files. No dependency is GPL-only. Check with `cargo metadata`.
 
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
-[^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
-[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
-[^statusline]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
-[^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
-[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
-[^ssh-auth]: [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_askpass.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_askpass.rs), [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs)
-[^ipc]: [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
-[^js-dialogs]: [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^worktree]: [src/worktree.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree.rs), [src/worktree_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree_view.rs)
-[^browser-data]: [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
-[^session-cookies]: [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
-[^license]: [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
-[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
-[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
-[^install]: [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
-[^vault]: [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)
+## Sources
+
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+- [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+- [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+- [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+- [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
+- [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+- [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_askpass.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_askpass.rs), [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs)
+- [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
+- [src/js_dialogs.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/js_dialogs.rs)
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/worktree.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree.rs), [src/worktree_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/worktree_view.rs)
+- [src/browser_data.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/browser_data.rs)
+- [src/session_cookies.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session_cookies.rs), [src/cookie_key.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/cookie_key.rs)
+- [LICENSE](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE)
+- [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+- [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+- [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
+- [src/login_vault.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/login_vault.rs)

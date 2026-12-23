@@ -4,7 +4,7 @@ English | [한국어](파일-편집기)
 
 Use an editor tab to open, edit and save one file. Code locations that an agent shows you also open in this tab.
 
-cozzle picks the syntax highlighting language from the file extension.[^app] Highlighting covers 35 languages: TypeScript and TSX, JavaScript and JSX, Python, Go, Rust, Java, Kotlin, Swift, C, C++, C#, Ruby, PHP, shell scripts (`.sh`, `.zsh`, `.bashrc` and similar), HTML, CSS (Less uses CSS colors), SCSS, JSON, YAML, TOML, Markdown, SQL, Dockerfile (`Dockerfile`, `Containerfile`, `*.dockerfile`), Lua, Dart, Scala, Elixir, Zig, Vue, Svelte, Makefile, CMake, GraphQL, Protocol Buffers and diff/patch files. Other files open as plain text.
+cozzle picks the syntax highlighting language from the file extension. Highlighting covers 35 languages: TypeScript and TSX, JavaScript and JSX, Python, Go, Rust, Java, Kotlin, Swift, C, C++, C#, Ruby, PHP, shell scripts (`.sh`, `.zsh`, `.bashrc` and similar), HTML, CSS (Less uses CSS colors), SCSS, JSON, YAML, TOML, Markdown, SQL, Dockerfile (`Dockerfile`, `Containerfile`, `*.dockerfile`), Lua, Dart, Scala, Elixir, Zig, Vue, Svelte, Makefile, CMake, GraphQL, Protocol Buffers and diff/patch files. Other files open as plain text.
 
 ## Open a file
 
@@ -19,7 +19,7 @@ cozzle open src/app.rs --line 120 # cursor on line 120
 
 - If the file is already open, cozzle switches to that tab instead of opening a new one.
 - The tab opens in the workspace that contains the file. If no workspace contains it, it opens in the current workspace.
-- Files up to 20 MB open for editing. Files from 20 MB to 50 MB open read-only, with a bar above the text that says so; language servers do not start for them. Bigger files and files that are not UTF-8 text do not open, except [images](#view-an-image) and [videos](#play-a-video). A notification gives the reason.[^readme]
+- Files up to 20 MB open for editing. Files from 20 MB to 50 MB open read-only, with a bar above the text that says so; language servers do not start for them. Bigger files and files that are not UTF-8 text do not open, except [images](#view-an-image) and [videos](#play-a-video). A notification gives the reason.
 - Files over 1 MB open with soft wrap off, so they show at once; turn it on with `⌥Z` (`Alt+Z`) if you need it.
 
 ## View an image
@@ -123,7 +123,7 @@ Turn them on with **Settings → General → Editor → Vim keys**. They are off
 
 ## Language features
 
-With a language server for the file's language, the editor shows completions, a card with the type and documentation when you hover over a name, and error and warning underlines. `⌃Space` opens completions. See [Settings → Language servers](Settings#language-servers) for installing servers.[^lsp]
+With a language server for the file's language, the editor shows completions, a card with the type and documentation when you hover over a name, and error and warning underlines. `⌃Space` opens completions. See [Settings → Language servers](Settings#language-servers) for installing servers.
 
 The editor is for reading, reviewing and quick edits. These commands cover the everyday refactoring and navigation; larger refactors go faster through the agent in a terminal tab. Each command is in the editor's right-click menu and in the command palette (`⇧⌘P`) while an editor tab is in front. Keys outside macOS are in parentheses.
 
@@ -212,7 +212,7 @@ In a Git repository, a thin bar at the left edge of the gutter marks lines that 
 
 ## Commit info for the cursor line
 
-In a Git repository, the line with the cursor shows a dim note after its end: the author, how long ago, and the commit summary, such as `Jane Doe, 3 days ago • fix: keep scroll`.[^blame]
+In a Git repository, the line with the cursor shows a dim note after its end: the author, how long ago, and the commit summary, such as `Jane Doe, 3 days ago • fix: keep scroll`.
 
 - Hover over the note for the short hash, the author, the date in the author's time zone and the full commit message.
 - Lines you added or changed and have not committed show **Not committed yet**. Unsaved edits count: lines below an edit keep their commit.
@@ -253,17 +253,19 @@ Debug Python with debugpy and C, C++, Rust and Swift with lldb-dap, in the **Deb
 - Function keys go to the program in a focused terminal, so press them in the editor or the panel.
 - cozzle finds debugpy (`python3 -m pip install debugpy`) and lldb-dap (the command line tools on macOS, LLVM elsewhere) on your PATH and shows how to install a missing one. To use another build, put its command in `~/.config/cozzle/debug.json`: `{"adapters": {"python": ["/abs/python3", "-I", "-m", "debugpy.adapter"], "lldb": ["/abs/lldb-dap"]}}`. Adapter commands come only from that file, never from the repository.
 - Debugging works in local folders, not in SSH workspaces.
-- Agents can read the session with `cozzle debug status`, `stack` and `vars`. `cozzle debug eval <expression>` asks you first, and what it runs shows in the debug console.[^debug]
+- Agents can read the session with `cozzle debug status`, `stack` and `vars`. `cozzle debug eval <expression>` asks you first, and what it runs shows in the debug console.
 
 ## Good to know
 
 - Editor tabs cannot be duplicated.
-- Save your changes in the tab before you ask an agent to edit the same file. The guide that cozzle gives agents says the same.[^agent-guide]
+- Save your changes in the tab before you ask an agent to edit the same file. The guide that cozzle gives agents says the same.
 - After a restart, editor tabs reopen their files. Tabs whose file was deleted are not restored.
 
-[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
-[^debug]: [src/dap/](https://github.com/teamBuzzle/cozzle/blob/main/src/dap/mod.rs), [src/debug_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/debug_view.rs)
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^lsp]: [src/lsp/mod.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/mod.rs)
-[^blame]: [src/blame.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/blame.rs)
-[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+## Sources
+
+- [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+- [src/dap/](https://github.com/teamBuzzle/cozzle/blob/main/src/dap/mod.rs), [src/debug_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/debug_view.rs)
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [src/lsp/mod.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/mod.rs)
+- [src/blame.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/blame.rs)
+- [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)

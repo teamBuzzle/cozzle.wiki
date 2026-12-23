@@ -4,11 +4,11 @@ English | [한국어](풀-리퀘스트와-이슈-(GitHub,-GitLab,-Gitea,-Forgejo
 
 This page is for people who keep their repositories on GitHub, GitLab, Gitea or Forgejo. It shows how to follow a branch's pull request (merge request on GitLab) in the Changes panel, hand failing checks and review comments to an agent, and start agents from issues.
 
-cozzle uses the command line tool you already installed and signed in to: `gh` for GitHub, `glab` for GitLab, `tea` for Gitea and Forgejo. It has no login of its own and never reads your token.[^github] If the tool is missing or not signed in to that server, the panel says **Install and sign in to gh** (or `glab`, `tea`).
+cozzle uses the command line tool you already installed and signed in to: `gh` for GitHub, `glab` for GitLab, `tea` for Gitea and Forgejo. It has no login of its own and never reads your token. If the tool is missing or not signed in to that server, the panel says **Install and sign in to gh** (or `glab`, `tea`).
 
 ## Which hosts work
 
-cozzle looks at the URL of the branch's remote (or `origin`) and decides the host from its name:[^forge]
+cozzle looks at the URL of the branch's remote (or `origin`) and decides the host from its name:
 
 | Host | Found by | Pull requests, checks, issues | Review comments | Failed job logs | Links in the Git graph |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ For a self-hosted server whose name does not say what it runs, add it to `gitHos
 
 ## Pull request card
 
-Open the Changes panel. Under each repository's toolbar, a card shows the pull request of the current branch, if the branch's remote is on one of the hosts above with a tool:[^view]
+Open the Changes panel. Under each repository's toolbar, a card shows the pull request of the current branch, if the branch's remote is on one of the hosts above with a tool:
 
 - The number (`!12` on GitLab), title and state (**Open**, **Draft**, **Merged**, **Closed**). Click the title to open the pull request in a browser tab.
 - Checks: passed, failed and pending counts.
@@ -97,6 +97,8 @@ cozzle issue queue
 - The pull request diff compares with the base branch as last fetched (`<remote>/<base>`); fetch first if it looks out of date.
 - Review comments show on the lines they point to in the current diff; comments on lines that no longer exist are still sent with **Send Review Comments to Agent**.
 
-[^github]: [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
-[^view]: [src/github_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github_view.rs)
-[^forge]: [src/forge.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/forge.rs), [src/gitlab.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitlab.rs), [src/gitea.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitea.rs)
+## Sources
+
+- [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
+- [src/github_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github_view.rs)
+- [src/forge.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/forge.rs), [src/gitlab.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitlab.rs), [src/gitea.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitea.rs)

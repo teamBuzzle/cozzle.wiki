@@ -4,7 +4,7 @@ English | [한국어](Git-그래프)
 
 Use the Git graph tab to browse a repository's commit history, switch to a branch, tag or commit, and create a branch.
 
-Press `⇧⌘H` to open it. The tab shows the latest 1,000 commits of all branches in the repository of its working folder as a graph (`git log --all --topo-order`).[^graph] It reads the history the first time you view the tab.
+Press `⇧⌘H` to open it. The tab shows the latest 1,000 commits of all branches in the repository of its working folder as a graph (`git log --all --topo-order`). It reads the history the first time you view the tab.
 
 ## Read the graph
 
@@ -32,7 +32,7 @@ Click a commit row to open its details below. Click the same row again to close 
 
 ## Toolbar
 
-When the tab is too narrow for every button, the toolbar scrolls sideways; no button is hidden. The buttons right of the search box act on the repository the tab shows (with nested repositories, the one picked in the repository switcher).[^ops]
+When the tab is too narrow for every button, the toolbar scrolls sideways; no button is hidden. The buttons right of the search box act on the repository the tab shows (with nested repositories, the one picked in the repository switcher).
 
 | Button | Git command that runs | Available when |
 |---|---|---|
@@ -59,7 +59,7 @@ The automatic fetch does not run commands from the repository's own Git config: 
 
 If the repository's own Git config sets how Git connects (a proxy, certificates, cookies, or other `http.*`, `credential.*` or `remote.<name>.proxy` settings), cozzle does not fetch by itself and shows a line that names the setting. **Fetch**, **Pull** and **Push** still use it, and they run without the fetch before them. The same settings in your global or system Git config keep working, and so do settings that only tune speed, such as `http.postBuffer`.
 
-Submodules are not fetched. **Fetch** and **Pull** leave them alone too; to update them, run `git submodule update --init --recursive` in a terminal after the pull.[^ops]
+Submodules are not fetched. **Fetch** and **Pull** leave them alone too; to update them, run `git submodule update --init --recursive` in a terminal after the pull.
 
 Commands run as normal `git`, so your hooks and credential helpers apply. cozzle never shows a password prompt: if Git needs to sign in, the error says to run the command in a terminal tab.
 
@@ -142,7 +142,7 @@ A merge, rebase, cherry-pick or revert in cozzle leaves a new file where its com
 
 ## Conflicts
 
-When a merge, rebase, cherry-pick, revert or **Pop** stops with conflicts, a bar under the toolbar shows the operation, the rebase step (`Step 2/5`), the number of conflicted files, and what cozzle already resolved.[^conflicts] Its buttons are **Continue**, **Skip** (rebase, cherry-pick, revert) and **Abort**, which asks once more because resolutions so far are lost. It also shows conflicts left by Git commands you ran in a terminal. Before **Continue**, **Skip** and **Abort** (also the rebase line's buttons), cozzle runs `git update-index -q --refresh`, so files that a formatter or editor rewrote with the same content no longer make Git refuse with `not uptodate`.
+When a merge, rebase, cherry-pick, revert or **Pop** stops with conflicts, a bar under the toolbar shows the operation, the rebase step (`Step 2/5`), the number of conflicted files, and what cozzle already resolved. Its buttons are **Continue**, **Skip** (rebase, cherry-pick, revert) and **Abort**, which asks once more because resolutions so far are lost. It also shows conflicts left by Git commands you ran in a terminal. Before **Continue**, **Skip** and **Abort** (also the rebase line's buttons), cozzle runs `git update-index -q --refresh`, so files that a formatter or editor rewrote with the same content no longer make Git refuse with `not uptodate`.
 
 Each conflicted file has a row:
 
@@ -189,11 +189,13 @@ cozzle downloads each commit author's avatar once, in the background. If it cann
 | `<id>+<login>@users.noreply.github.com` | GitHub | The GitHub user ID, already in the address |
 | `<login>@users.noreply.github.com` | GitHub | The GitHub login, already in the address |
 
-cozzle never sends the email address itself and never reads your sign-in token; when `gh` is installed and signed in, the GitHub lookup goes through `gh`, so private repositories work too.[^avatar] For a github.com repository, one request reads the latest 100 commits of the default branch; authors not found there are looked up by their latest commit, up to 10 per graph. Downloaded images are kept in `~/.cache/cozzle/avatars-v2` (or `$XDG_CACHE_HOME/cozzle/avatars`) and are checked again after 7 days. A "no image" answer is remembered for a day; when the network or the GitHub request limit fails, cozzle asks again next time. To see a new photo right away, see [FAQ](FAQ#avatar-does-not-update).
+cozzle never sends the email address itself and never reads your sign-in token; when `gh` is installed and signed in, the GitHub lookup goes through `gh`, so private repositories work too. For a github.com repository, one request reads the latest 100 commits of the default branch; authors not found there are looked up by their latest commit, up to 10 per graph. Downloaded images are kept in `~/.cache/cozzle/avatars-v2` (or `$XDG_CACHE_HOME/cozzle/avatars`) and are checked again after 7 days. A "no image" answer is remembered for a day; when the network or the GitHub request limit fails, cozzle asks again next time. To see a new photo right away, see [FAQ](FAQ#avatar-does-not-update).
 
 Agents read the same history with `cozzle git log --limit 20`.
 
-[^graph]: [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
-[^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
-[^ops]: [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)
-[^conflicts]: [src/conflicts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflicts.rs), [src/conflict_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflict_view.rs)
+## Sources
+
+- [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
+- [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+- [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)
+- [src/conflicts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflicts.rs), [src/conflict_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflict_view.rs)

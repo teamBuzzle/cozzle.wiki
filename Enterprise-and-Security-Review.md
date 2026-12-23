@@ -13,11 +13,11 @@ openssl pkeyutl -verify -pubin -inkey update-key.pem -rawin -in SHA256SUMS.txt -
 
 ## What cozzle is
 
-cozzle runs on the user's computer. It has no account, no cloud service of its own and no telemetry (usage data collection).[^readme] The source is public under the MIT license.
+cozzle runs on the user's computer. It has no account, no cloud service of its own and no telemetry (usage data collection). The source is public under the MIT license.
 
 ## Data that leaves the computer
 
-cozzle's own code starts network requests only through `curl` (update check, update download, avatars), through the user's `gh`, `glab` or `tea` command (pull requests and issues), and through `git` and `ssh` (Git remotes and remote folders). It does not call any HTTP library itself.[^update][^avatar][^github][^remote]
+cozzle's own code starts network requests only through `curl` (update check, update download, avatars), through the user's `gh`, `glab` or `tea` command (pull requests and issues), and through `git` and `ssh` (Git remotes and remote folders). It does not call any HTTP library itself.
 
 | Feature | Host | What is sent | Can be turned off |
 |---|---|---|---|
@@ -34,7 +34,7 @@ cozzle's own code starts network requests only through `curl` (update check, upd
 What cozzle never sends:
 
 - Telemetry or usage statistics. A search of `src/` and `Cargo.toml` finds no analytics or telemetry code.
-- Crash reports. A panic or a hang writes a text file in a local folder (macOS `~/Library/Logs/cozzle`, Windows `%LOCALAPPDATA%\Cozzle\Logs`, Linux `$XDG_STATE_HOME/cozzle/logs`). The newest 20 are kept. The user chooses whether to attach one to an issue.[^crash]
+- Crash reports. A panic or a hang writes a text file in a local folder (macOS `~/Library/Logs/cozzle`, Windows `%LOCALAPPDATA%\Cozzle\Logs`, Linux `$XDG_STATE_HOME/cozzle/logs`). The newest 20 are kept. The user chooses whether to attach one to an issue.
 - Claude Code or Codex sign-in tokens. cozzle never reads or stores them.
 
 Every request follows `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`; see [For organizations](For-Organizations#proxy-and-company-root-certificates). The full list with the exact URLs is in [Security and privacy](Security-and-Privacy#outbound-network-requests).
@@ -58,7 +58,7 @@ Details and the limits of each protection: [Security and privacy](Security-and-P
 
 ## Admin controls
 
-IT sets a managed policy that users cannot override: a configuration profile for the domain `tools.buzzle.cozzle` on macOS (deliver it with your MDM), the registry key `HKLM\Software\Policies\Buzzle\cozzle` on Windows, or `/etc/cozzle/policy.json` on Linux (only when owned by root and not writable by others).[^policy]
+IT sets a managed policy that users cannot override: a configuration profile for the domain `tools.buzzle.cozzle` on macOS (deliver it with your MDM), the registry key `HKLM\Software\Policies\Buzzle\cozzle` on Windows, or `/etc/cozzle/policy.json` on Linux (only when owned by root and not writable by others).
 
 | Policy key | What it does |
 |---|---|
@@ -88,7 +88,7 @@ Example and the full reference: [For organizations](For-Organizations). Check on
 | GitHub build provenance | A signed statement that each release file was built by this repository's release workflow | `gh attestation verify` |
 | SLSA Build Level 3 provenance | `cozzle-<tag>.intoto.jsonl` from the SLSA generic generator, a reusable workflow | `slsa-verifier` |
 | SBOM | `cozzle-<tag>.cdx.json`, CycloneDX 1.5, every Rust dependency with version, license and package URL, covered by the signed checksums | Release assets |
-| Dependency policy | cargo-deny on every push and weekly: RustSec advisories, a license allowlist, crates.io only. The terminal engine is not a crate and is compared with its published security advisories in the same check. `osv-scanner.toml` lists the few transitive advisories with no fix upstream, each with a reason | [Reliability and supply chain](Reliability-and-Supply-Chain#dependency-rules)[^deny] |
+| Dependency policy | cargo-deny on every push and weekly: RustSec advisories, a license allowlist, crates.io only. The terminal engine is not a crate and is compared with its published security advisories in the same check. `osv-scanner.toml` lists the few transitive advisories with no fix upstream, each with a reason | [Reliability and supply chain](Reliability-and-Supply-Chain#dependency-rules) |
 | Static analysis | CodeQL for the Rust code | [Reliability and supply chain](Reliability-and-Supply-Chain) |
 | OpenSSF Scorecard | Weekly score of the repository's practices, shown as a badge in the README | [Scorecard](https://scorecard.dev/viewer/?uri=github.com/teamBuzzle/cozzle) |
 | OpenSSF Best Practices | Passing badge for project 17648, and Baseline Level 1 at 100% | [bestpractices.dev](https://www.bestpractices.dev/projects/17648), [Baseline Level 1](https://www.bestpractices.dev/en/projects/17648/baseline-1) |
@@ -98,7 +98,7 @@ Example and the full reference: [For organizations](For-Organizations). Check on
 | Assurance case | Threat model, secure design principles and countermeasures | [docs/ASSURANCE_CASE.md](https://github.com/teamBuzzle/cozzle/blob/main/docs/ASSURANCE_CASE.md), [docs/ARCHITECTURE.md](https://github.com/teamBuzzle/cozzle/blob/main/docs/ARCHITECTURE.md) |
 | Property tests and fuzzing | Random input for the parsers of outside data runs in `cargo test`; fuzz targets in `fuzz/` are run by maintainers before releases that touch the parsers, not by CI | [MAINTAINING.md](https://github.com/teamBuzzle/cozzle/blob/main/docs/MAINTAINING.md) |
 | Protected main branch | Every change goes through a pull request approved by a team member other than its author, after CI passes | [Reliability and supply chain](Reliability-and-Supply-Chain) |
-| Pinned actions | Every third-party GitHub Action is pinned to a commit hash, except the SLSA generator, which its verification requires to be referenced by a version tag[^release] | `.github/workflows/` |
+| Pinned actions | Every third-party GitHub Action is pinned to a commit hash, except the SLSA generator, which its verification requires to be referenced by a version tag | `.github/workflows/` |
 
 No SPDX document is published; the SBOM format is CycloneDX.
 
@@ -141,7 +141,7 @@ Replace `v0.21.0` and the file name with the release and the file you downloaded
 
 ## Vulnerability handling
 
-- Report privately through GitHub private vulnerability reporting. A public issue is not used.[^security-policy]
+- Report privately through GitHub private vulnerability reporting. A public issue is not used.
 - We reply within 7 days to confirm the report and aim to release a fix within 30 days, sooner for an actively exploited issue.
 - After the fixed release is out, we publish a GitHub security advisory and credit the reporter unless asked not to.
 - Only the latest release (and `main`) gets security fixes. The app offers a fix as **Update Now**, and policy `updateCheck` stops that on managed computers, so deploy the new version yourself.
@@ -154,11 +154,11 @@ Roles, decisions, access continuity and the code of conduct: [GOVERNANCE.md](htt
 
 ## License
 
-cozzle is under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE): internal or commercial use, changes and redistribution, with no fees and no copyleft. The condition is to keep the copyright and license notice. Dependencies must fit the license allowlist in `deny.toml` (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, CC0, Unlicense, BSL-1.0, MPL-2.0, CDLA-Permissive-2.0), and the one exception is the embedded JetBrains Mono font under OFL-1.1.[^deny] Every file states its license under the [REUSE](https://reuse.software) rules, checked in CI. The per-dependency list with licenses is the SBOM attached to each release. Open source license compliance and security assurance practices are described in [docs/openchain](https://github.com/teamBuzzle/cozzle/blob/main/docs/openchain/PROGRAM.md).
+cozzle is under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main/LICENSE): internal or commercial use, changes and redistribution, with no fees and no copyleft. The condition is to keep the copyright and license notice. Dependencies must fit the license allowlist in `deny.toml` (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode, CC0, Unlicense, BSL-1.0, MPL-2.0, CDLA-Permissive-2.0), and the one exception is the embedded JetBrains Mono font under OFL-1.1. Every file states its license under the [REUSE](https://reuse.software) rules, checked in CI. The per-dependency list with licenses is the SBOM attached to each release. Open source license compliance and security assurance practices are described in [docs/openchain](https://github.com/teamBuzzle/cozzle/blob/main/docs/openchain/PROGRAM.md).
 
 ## Known limitations
 
-- **macOS is not notarized.** Releases are not signed with an Apple Developer ID. They are signed with the project's own self-signed certificate when the repository has one, otherwise ad hoc.[^release] Gatekeeper blocks the first launch of a downloaded dmg. The install script clears the quarantine flag, and for a dmg the user chooses **Open Anyway** in System Settings → Privacy & Security or runs `xattr -dr com.apple.quarantine /Applications/cozzle.app`. An administrator can do the same with a script or an MDM, or build and sign cozzle with the organization's own certificate from source.
+- **macOS is not notarized.** Releases are not signed with an Apple Developer ID. They are signed with the project's own self-signed certificate when the repository has one, otherwise ad hoc. Gatekeeper blocks the first launch of a downloaded dmg. The install script clears the quarantine flag, and for a dmg the user chooses **Open Anyway** in System Settings → Privacy & Security or runs `xattr -dr com.apple.quarantine /Applications/cozzle.app`. An administrator can do the same with a script or an MDM, or build and sign cozzle with the organization's own certificate from source.
 - **Passkeys** need Apple's passkey entitlement, which only a Developer ID build has, so they are not available in the current releases.
 - **Windows binaries are not code-signed.** SmartScreen may warn on first launch (**More info → Run anyway**). An administrator can allow the file after checking it with the steps [above](#verify-a-download).
 - **No Linux package signing.** The Linux `.tar.gz`, `.deb` and `.rpm` files are covered by the signed checksums, but the packages carry no signature of their own, so check one with the steps [above](#verify-a-download) before you deploy it. The install script checks the signature when `openssl` can read Ed25519 keys.
@@ -167,13 +167,15 @@ cozzle is under the [MIT License](https://github.com/teamBuzzle/cozzle/blob/main
 - **Fuzzing is not part of CI.** Maintainers run the fuzz targets by hand before releases that touch the parsers.
 - **Only the latest release is supported.** There is no long-term support branch.
 
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
-[^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
-[^crash]: [src/crash.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/crash.rs)
-[^policy]: [src/policy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/policy.rs)
-[^github]: [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
-[^remote]: [src/remote.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote.rs)
-[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
-[^security-policy]: [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)
-[^deny]: [deny.toml](https://github.com/teamBuzzle/cozzle/blob/main/deny.toml)
+## Sources
+
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
+- [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+- [src/crash.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/crash.rs)
+- [src/policy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/policy.rs)
+- [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
+- [src/remote.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/remote.rs)
+- [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+- [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md)
+- [deny.toml](https://github.com/teamBuzzle/cozzle/blob/main/deny.toml)

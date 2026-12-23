@@ -12,16 +12,16 @@ gh attestation verify cozzle-v0.20.0-macos-universal.zip -R teamBuzzle/cozzle
 
 ## On every change
 
-Every push to `main` and every pull request runs these checks. A new push to a pull request cancels its older run; every `main` commit has a run of its own that is never cancelled. One check, `ci`, sums up the others and is the one a merge needs. macOS starts after Linux and cargo-deny passed, because hosted macOS runners are scarce. A job that got no hosted runner is started again on its own.[^ci]
+Every push to `main` and every pull request runs these checks. A new push to a pull request cancels its older run; every `main` commit has a run of its own that is never cancelled. One check, `ci`, sums up the others and is the one a merge needs. macOS starts after Linux and cargo-deny passed, because hosted macOS runners are scarce. A job that got no hosted runner is started again on its own.
 
 | Check | What it does |
 |---|---|
 | Build and test | `cargo check` of the shipped programs and every test with `cargo nextest` (release profile, locked dependencies) on macOS, Linux (Ubuntu 24.04) and Windows. On Linux and Windows the tests are built once and run split over parallel jobs; macOS runs the build, Clippy and the tests in one job. Every change runs them, docs included. |
 | Clippy | `cargo clippy --all-targets -- -D warnings` on all three systems: any lint warning fails the run. Two style lints are off on purpose, with the reason, in `Cargo.toml`. |
-| cargo-deny | Checks every dependency against the RustSec advisory database and the license, ban and source rules in `deny.toml` ([below](#dependency-rules)).[^deny] |
+| cargo-deny | Checks every dependency against the RustSec advisory database and the license, ban and source rules in `deny.toml` ([below](#dependency-rules)). |
 | Coverage | Measures which lines and branches the tests run (cargo-llvm-cov on macOS) and publishes the result to [Codecov](https://codecov.io/gh/teamBuzzle/cozzle). It runs on every push to `main`, not on pull requests, and is a report, not a required check. |
 | REUSE | Checks that every file states its copyright and license (`REUSE.toml`, license texts in `LICENSES/`): cozzle is MIT, the vendored `gpui-component` and one vendored agent skill are Apache-2.0. |
-| CodeQL | Static analysis of the Rust code. Findings go to the repository's code scanning alerts.[^codeql] |
+| CodeQL | Static analysis of the Rust code. Findings go to the repository's code scanning alerts. |
 | Property tests | Part of `cargo test`: random input for the parsers that read outside data (Git output, language server responses, remote URLs, snippets, settings) checks that they never panic and that reading and writing back gives the same text. Fuzz targets for the most exposed parsers live in `fuzz/` and run continuously (see [Every week](#every-week)). |
 
 The workflows use a read-only token unless a job needs more, and every third-party action is pinned to a full commit hash.
@@ -30,17 +30,17 @@ main is protected: every change arrives through a pull request that a team membe
 
 ## Every week
 
-- The CI checks run again every Monday, so a new RustSec advisory or a toolchain change shows up even when nothing was pushed.[^ci]
-- [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/teamBuzzle/cozzle) scores the repository's security practices (pinned actions, token permissions, signed releases, dependency updates and more) and publishes the score shown by the README badge.[^scorecard]
+- The CI checks run again every Monday, so a new RustSec advisory or a toolchain change shows up even when nothing was pushed.
+- [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/teamBuzzle/cozzle) scores the repository's security practices (pinned actions, token permissions, signed releases, dependency updates and more) and publishes the score shown by the README badge.
 - The project holds the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/17648) passing badge, a self-assessment against the Linux Foundation's open source security checklist.
-- Dependabot opens grouped update pull requests for Rust crates and GitHub Actions. Each one must pass the 3-system CI before a team member merges it.[^dependabot]
-- Continuous fuzzing: [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) runs the `fuzz/` targets (parsers of terminal output, git remotes, language server positions and snippet files) for a few minutes on every pull request, and for an hour every Sunday on `main`. A crash fails the run.[^cflite]
-- [OpenSSF Security Insights](https://github.com/ossf/security-insights): `.github/security-insights.yml` states the project's administrators, security policy, reporting channel, release attestations and security tools in a machine-readable form.[^insights]
+- Dependabot opens grouped update pull requests for Rust crates and GitHub Actions. Each one must pass the 3-system CI before a team member merges it.
+- Continuous fuzzing: [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) runs the `fuzz/` targets (parsers of terminal output, git remotes, language server positions and snippet files) for a few minutes on every pull request, and for an hour every Sunday on `main`. A crash fails the run.
+- [OpenSSF Security Insights](https://github.com/ossf/security-insights): `.github/security-insights.yml` states the project's administrators, security policy, reporting channel, release attestations and security tools in a machine-readable form.
 - A watch job compares the agent CLIs, the UI and terminal crates and the optional Chromium engine every day with the versions cozzle was tested with, and keeps one issue listing what is newer.
 
 ## Dependency rules
 
-`deny.toml` sets what a dependency may be.[^deny]
+`deny.toml` sets what a dependency may be.
 
 - **Advisories.** A crate with a RustSec vulnerability fails the check. Unmaintained or unsound crates fail when cozzle's tree reaches them, and yanked versions are reported. An advisory can only be ignored in `deny.toml` with a written reason and a review date; there are none today.
 - **OSV and Scorecard.** `osv-scanner.toml` lists the unmaintained or unsound crates that only gpui, the web view or the Linux GTK and D-Bus stack pull in and that have no fixed version yet, each with a reason, so they do not hide a new finding. cargo-deny still fails on any real vulnerability.
@@ -51,7 +51,7 @@ main is protected: every change arrives through a pull request that a team membe
 
 ## Releases
 
-Each release is built by the release workflow from a tagged commit on macOS, Linux and Windows.[^release]
+Each release is built by the release workflow from a tagged commit on macOS, Linux and Windows.
 
 - cargo-deny runs again on the tagged source before publishing; a release with a known vulnerability or a dependency outside `deny.toml` is not published.
 - `SHA256SUMS.txt` is signed with the team's Ed25519 key, and **Update Now** and the install script refuse files that do not match it. See [Update signatures](Security-and-Privacy#update-signatures).
@@ -75,9 +75,9 @@ Each release is built by the release workflow from a tagged commit on macOS, Lin
 
 ### Reproducible builds
 
-A release can be rebuilt from its tagged source to the same bytes. The release workflow builds with [`scripts/build-release.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/build-release.sh), which rewrites the absolute paths that would otherwise end up in the binaries (the checkout, the cargo home and the target directory become `/cozzle`, `/cargo` and `/target`, both for Rust and for the C code that build scripts compile), writes the version of the release tag on the checked-out commit into `Cargo.toml` and `Cargo.lock` ([`scripts/set-version.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/set-version.sh); main keeps an older placeholder version), sets `SOURCE_DATE_EPOCH` to the commit time and, on macOS, links without debug notes so the binary's UUID does not depend on where the libraries were built. It also fixes the seed (`CONST_RANDOM_SEED`) that `const-random` uses for the hash keys ahash draws at compile time on Linux, and on Linux it runs Zig, which builds the Ghostty terminal library there, on one CPU ([`scripts/zig-one-cpu.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/zig-one-cpu.sh)): Zig numbers anonymous constants in the order its threads create them, so with several CPUs the symbol names changed from build to build. The release profile has no debug information, and the archives are packed the same way every time: the Linux `.tar.gz` with sorted entries, owner 0, the commit time and no gzip name or time; the macOS `.zip` files with sorted entries, no extra fields and every file dated at the commit time.[^release]
+A release can be rebuilt from its tagged source to the same bytes. The release workflow builds with [`scripts/build-release.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/build-release.sh), which rewrites the absolute paths that would otherwise end up in the binaries (the checkout, the cargo home and the target directory become `/cozzle`, `/cargo` and `/target`, both for Rust and for the C code that build scripts compile), writes the version of the release tag on the checked-out commit into `Cargo.toml` and `Cargo.lock` ([`scripts/set-version.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/set-version.sh); main keeps an older placeholder version), sets `SOURCE_DATE_EPOCH` to the commit time and, on macOS, links without debug notes so the binary's UUID does not depend on where the libraries were built. It also fixes the seed (`CONST_RANDOM_SEED`) that `const-random` uses for the hash keys ahash draws at compile time on Linux, and on Linux it runs Zig, which builds the Ghostty terminal library there, on one CPU ([`scripts/zig-one-cpu.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/zig-one-cpu.sh)): Zig numbers anonymous constants in the order its threads create them, so with several CPUs the symbol names changed from build to build. The release profile has no debug information, and the archives are packed the same way every time: the Linux `.tar.gz` with sorted entries, owner 0, the commit time and no gzip name or time; the macOS `.zip` files with sorted entries, no extra fields and every file dated at the commit time.
 
-CI checks it: the reproducible job builds `cozzle`, `cozzle-cli` and the container hook twice from a clean target directory and fails if any SHA-256 differs. On macOS the two builds run from copies of the checkout in two different directories with separate cargo homes. On Linux the two builds use the same checkout path and cargo home, which is how the release builds; a local check from another checkout path gave the same bytes too. Two cold release builds take long, so the job runs on every push to `main`, weekly and by hand, not on every pull request.[^ci]
+CI checks it: the reproducible job builds `cozzle`, `cozzle-cli` and the container hook twice from a clean target directory and fails if any SHA-256 differs. On macOS the two builds run from copies of the checkout in two different directories with separate cargo homes. On Linux the two builds use the same checkout path and cargo home, which is how the release builds; a local check from another checkout path gave the same bytes too. Two cold release builds take long, so the job runs on every push to `main`, weekly and by hand, not on every pull request.
 
 To rebuild a Linux release and compare it, use Ubuntu 24.04 with the packages and Zig version from `release.yml`, check out into the release's path (`/home/runner/work/cozzle/cozzle`, cargo home `/home/runner/.cargo`), and the Rust version the release was built with (`readelf -p .comment cozzle` prints it):
 
@@ -111,11 +111,13 @@ The `.dmg` is not reproducible (disk images get a new identifier each time); che
 
 Report privately through GitHub's private vulnerability reporting, as described in [SECURITY.md](https://github.com/teamBuzzle/cozzle/blob/main/SECURITY.md). Only the latest release gets security fixes.
 
-[^ci]: [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)
-[^deny]: [deny.toml](https://github.com/teamBuzzle/cozzle/blob/main/deny.toml)
-[^codeql]: [.github/workflows/codeql.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/codeql.yml)
-[^scorecard]: [.github/workflows/scorecard.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/scorecard.yml)
-[^dependabot]: [.github/dependabot.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/dependabot.yml)
-[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
-[^cflite]: [.github/workflows/cflite_pr.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/cflite_pr.yml), [.github/workflows/cflite_batch.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/cflite_batch.yml)
-[^insights]: [.github/security-insights.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/security-insights.yml)
+## Sources
+
+- [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)
+- [deny.toml](https://github.com/teamBuzzle/cozzle/blob/main/deny.toml)
+- [.github/workflows/codeql.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/codeql.yml)
+- [.github/workflows/scorecard.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/scorecard.yml)
+- [.github/dependabot.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/dependabot.yml)
+- [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+- [.github/workflows/cflite_pr.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/cflite_pr.yml), [.github/workflows/cflite_batch.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/cflite_batch.yml)
+- [.github/security-insights.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/security-insights.yml)

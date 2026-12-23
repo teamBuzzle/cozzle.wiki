@@ -2,7 +2,7 @@ English | [한국어](단축키)
 
 # Keyboard shortcuts
 
-This page lists every cozzle shortcut for each operating system. The keys of every button and action live in one table in the repository (`src/shortcuts.rs`). The Settings panel, the command palette, the shortcut hints on buttons and the macOS menu bar all read that table.[^shortcuts]
+This page lists every cozzle shortcut for each operating system. The keys of every button and action live in one table in the repository (`src/shortcuts.rs`). The Settings panel, the command palette, the shortcut hints on buttons and the macOS menu bar all read that table.
 
 - **Shortcut hints**: hold only `⌘` (`Ctrl` outside macOS) or `⌥` (`Alt`) for **0.3 seconds** to show the shortcuts on buttons and tabs. They go when you release the key or use it: press another key, click, drag, scroll or switch windows. To see them again, release the key and hold it again.
 - **Command palette**: `⇧⌘P`. Find and run any action in the table below by name.
@@ -124,7 +124,7 @@ The shortcuts in the table work even when the page has keyboard focus. Copy, pas
 
 ## macOS menu bar
 
-The menu bar at the top of the screen has the cozzle menus. Each item shows its shortcut from the table above.[^menubar] The menu names follow the cozzle language.
+The menu bar at the top of the screen has the cozzle menus. Each item shows its shortcut from the table above. The menu names follow the cozzle language.
 
 | Menu | Items |
 |---|---|
@@ -138,5 +138,7 @@ The menu bar at the top of the screen has the cozzle menus. Each item shows its 
 
 **About cozzle** opens an info panel with the name, version, repository link and MIT license. Other operating systems do not have an info panel yet.
 
-[^shortcuts]: [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
-[^menubar]: [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)
+## Sources
+
+- [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
+- [src/menubar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/menubar.rs)

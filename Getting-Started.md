@@ -8,15 +8,15 @@ Follow this page to install cozzle, open your first workspace, and start an agen
 
 ### Download from Releases (macOS)
 
-Each release has an app for Apple silicon (`cozzle-v<version>-macos-arm64.zip`), one for Intel (`-macos-x86_64.zip`) and a universal app for both (`-macos-universal.zip` and `-macos-universal.dmg`). `<version>` is the release number, as in `cozzle-v0.29.0-macos-arm64.zip`. cozzle needs macOS 12 or later.[^release]
+Each release has an app for Apple silicon (`cozzle-v<version>-macos-arm64.zip`), one for Intel (`-macos-x86_64.zip`) and a universal app for both (`-macos-universal.zip` and `-macos-universal.dmg`). `<version>` is the release number, as in `cozzle-v0.29.0-macos-arm64.zip`. cozzle needs macOS 12 or later.
 
-The recommended way is the install script. It downloads the zip for your Mac's CPU (the universal one when a release has none), checks it against the release's `SHA256SUMS.txt`, puts `cozzle.app` in `/Applications` (or `~/Applications` when you cannot write there) and clears the download quarantine flag, so macOS opens cozzle without a warning:[^install]
+The recommended way is the install script. It downloads the zip for your Mac's CPU (the universal one when a release has none), checks it against the release's `SHA256SUMS.txt`, puts `cozzle.app` in `/Applications` (or `~/Applications` when you cannot write there) and clears the download quarantine flag, so macOS opens cozzle without a warning:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh
 ```
 
-To put the app somewhere else, set `PREFIX`: the script installs into `$PREFIX/Applications`, for example `PREFIX=$HOME` for `~/Applications`. `DESTDIR` stages the install under another root (see the Linux section below).[^install]
+To put the app somewhere else, set `PREFIX`: the script installs into `$PREFIX/Applications`, for example `PREFIX=$HOME` for `~/Applications`. `DESTDIR` stages the install under another root (see the Linux section below).
 
 Or with Homebrew:
 ```sh
@@ -44,26 +44,26 @@ The release app includes the `cozzle` command (`cozzle-cli`). [Releases and vers
 
 ### Download from Releases (Linux)
 
-Releases have `cozzle-v<version>-linux-x86_64.tar.gz` and `cozzle-v<version>-linux-aarch64.tar.gz`. They are built on Ubuntu 24.04, so they need glibc 2.39 or later, and the browser tab needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian and Ubuntu).[^release]
+Releases have `cozzle-v<version>-linux-x86_64.tar.gz` and `cozzle-v<version>-linux-aarch64.tar.gz`. They are built on Ubuntu 24.04, so they need glibc 2.39 or later, and the browser tab needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian and Ubuntu).
 
-The install script picks the file for your CPU, checks the signature of `SHA256SUMS.txt` (when your `openssl` supports Ed25519, as OpenSSL 3 does) and the file against it, puts `cozzle` and `cozzle-cli` in `~/.local/bin`, and adds a menu entry in `~/.local/share/applications`:[^install]
+The install script picks the file for your CPU, checks the signature of `SHA256SUMS.txt` (when your `openssl` supports Ed25519, as OpenSSL 3 does) and the file against it, puts `cozzle` and `cozzle-cli` in `~/.local/bin`, and adds a menu entry in `~/.local/share/applications`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | sh
 ```
 
-To install somewhere else, set `PREFIX`: the executables go to `$PREFIX/bin` and the menu entry and icon to `$PREFIX/share`. Without `PREFIX`, `XDG_DATA_HOME` still picks the folder for the menu entry. For a staged install, for example when building a package, set `DESTDIR` as well: every file is written under it, while the menu entry still points to `$PREFIX/bin/cozzle`. A staged install on macOS does not write `~/.config/cozzle/install.json`.[^install]
+To install somewhere else, set `PREFIX`: the executables go to `$PREFIX/bin` and the menu entry and icon to `$PREFIX/share`. Without `PREFIX`, `XDG_DATA_HOME` still picks the folder for the menu entry. For a staged install, for example when building a package, set `DESTDIR` as well: every file is written under it, while the menu entry still points to `$PREFIX/bin/cozzle`. A staged install on macOS does not write `~/.config/cozzle/install.json`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | PREFIX=/opt/cozzle sh
 curl -fsSL https://raw.githubusercontent.com/teamBuzzle/cozzle/main/scripts/install.sh | PREFIX=/usr DESTDIR="$PWD/pkg" sh
 ```
 
-To update, run the command again or click **Update Now** on the update card. cozzle downloads the new `.tar.gz`, checks it against `SHA256SUMS.txt` and its signature, renames the new `cozzle` and `cozzle-cli` over the old ones in their folder and restarts. If it cannot write to that folder, the button opens the `.tar.gz` instead.[^update]
+To update, run the command again or click **Update Now** on the update card. cozzle downloads the new `.tar.gz`, checks it against `SHA256SUMS.txt` and its signature, renames the new `cozzle` and `cozzle-cli` over the old ones in their folder and restarts. If it cannot write to that folder, the button opens the `.tar.gz` instead.
 
 ### Install a .deb or .rpm (Linux)
 
-Releases also have a package for each CPU. It puts the same files in `/usr/bin` and the app menu for every user of the computer, and your package manager installs the libraries cozzle needs, WebKitGTK 4.1 included.[^release]
+Releases also have a package for each CPU. It puts the same files in `/usr/bin` and the app menu for every user of the computer, and your package manager installs the libraries cozzle needs, WebKitGTK 4.1 included.
 
 | System | Tested versions | x86_64 | aarch64 |
 |---|---|---|---|
@@ -82,15 +82,15 @@ Older versions, such as Ubuntu 22.04 and Debian 12, have an older glibc than coz
    ```
 3. Start cozzle from the app menu, or run `cozzle`.
 
-To update, download the newer file, install it the same way and restart cozzle. cozzle never replaces files that belong to a package, so **Update Now** opens the release page instead.[^update] To uninstall, run `sudo apt remove cozzle` or `sudo dnf remove cozzle`.
+To update, download the newer file, install it the same way and restart cozzle. cozzle never replaces files that belong to a package, so **Update Now** opens the release page instead. To uninstall, run `sudo apt remove cozzle` or `sudo dnf remove cozzle`.
 
 The packages carry no signature of their own. To check one before you install it, see [Verify a download](Enterprise-and-Security-Review#verify-a-download).
 
 ### Download from Releases (Windows)
 
-Download `cozzle-v<version>-windows-x86_64.zip` (for example `cozzle-v0.29.0-windows-x86_64.zip`) from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest), unzip it anywhere and run `cozzle.exe`. Keep `cozzle-cli.exe` next to it so the `cozzle` command works in cozzle terminals. The binaries are not code-signed, so SmartScreen may warn on first launch: choose **More info → Run anyway**.[^release]
+Download `cozzle-v<version>-windows-x86_64.zip` (for example `cozzle-v0.29.0-windows-x86_64.zip`) from [Releases](https://github.com/teamBuzzle/cozzle/releases/latest), unzip it anywhere and run `cozzle.exe`. Keep `cozzle-cli.exe` next to it so the `cozzle` command works in cozzle terminals. The binaries are not code-signed, so SmartScreen may warn on first launch: choose **More info → Run anyway**.
 
-**Update Now** downloads the new zip, checks it against `SHA256SUMS.txt` and its signature, swaps `cozzle.exe` and `cozzle-cli.exe` in their folder and restarts. Windows cannot overwrite a running program, so cozzle renames the old files aside first and deletes them at a later update.[^update]
+**Update Now** downloads the new zip, checks it against `SHA256SUMS.txt` and its signature, swaps `cozzle.exe` and `cozzle-cli.exe` in their folder and restarts. Windows cannot overwrite a running program, so cozzle renames the old files aside first and deletes them at a later update.
 
 Every push to `main`, every pull request and a weekly run build and test cozzle on macOS, Linux and Windows. cozzle is used daily on macOS, and some features are macOS-only; see [Platform support](Platform-Support).
 
@@ -130,7 +130,7 @@ cd cozzle
 cargo build --release
 ```
 
-The build creates two binaries in `target/release/`:[^readme]
+The build creates two binaries in `target/release/`:
 
 | File | Purpose |
 |---|---|
@@ -187,7 +187,7 @@ Open cozzle from the Applications folder. If you built it yourself, pass folders
 
 ## Session restore
 
-cozzle saves its state to `~/.config/cozzle/session.json` every 10 seconds and when it quits. When you start it again with no folder, it restores:[^session]
+cozzle saves its state to `~/.config/cozzle/session.json` every 10 seconds and when it quits. When you start it again with no folder, it restores:
 
 - Workspaces and whether they are collapsed, plus the last workspace and tab you viewed
 - Tab types, custom names and order
@@ -203,7 +203,7 @@ cozzle skips workspaces whose folder was deleted and editor tabs whose file was 
 
 ## Updating cozzle
 
-When a new version is out, the update card shows **Update Now**. The update does not interrupt your work:[^update]
+When a new version is out, the update card shows **Update Now**. The update does not interrupt your work:
 
 1. Click **Update Now**. cozzle downloads the release for your Mac's architecture (`-macos-arm64.zip` or `-macos-x86_64.zip`, about half the size of the universal zip; releases without them fall back to the universal zip), checks it against `SHA256SUMS.txt` and its signature, and replaces the app in place while you keep working.
 2. The card then shows **Update ready · Restart**. Click **Restart** now, or **Apply on Quit** to get the new version the next time you start cozzle.
@@ -221,8 +221,10 @@ On every update card (up to date, new version, installing, ready, the list of pr
 
 Next: [Workspaces and tabs](Workspaces-and-Tabs)
 
-[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^install]: [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
-[^session]: [src/session.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session.rs)
-[^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
+## Sources
+
+- [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [scripts/install.sh](https://github.com/teamBuzzle/cozzle/blob/main/scripts/install.sh)
+- [src/session.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/session.rs)
+- [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)

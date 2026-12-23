@@ -47,7 +47,7 @@ A `cozzle` command that changes something has to prove which tab it comes from. 
 
 ### Claude limits are missing in the status bar
 
-cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves, and keeps the last reported value.[^usage] No limit batteries show (hold the pointer on **Claude** to see why) when no status line with limits was ever saved in the last 7 days:
+cozzle reads the limits from the Claude Code status line that `cozzle-cli statusline` saves, and keeps the last reported value. No limit batteries show (hold the pointer on **Claude** to see why) when no status line with limits was ever saved in the last 7 days:
 
 - You started Claude Code with `command claude` or with your own `--settings`, so cozzle did not set its status line command.
 - Claude Code has no plan limits to report: an API key or a cloud provider account, `claude -p`, or a version that does not send `rate_limits`.
@@ -64,7 +64,7 @@ rm -r ~/.cache/cozzle/avatars-v2
 
 ### Browser extensions cannot be installed
 
-If Settings → Extensions shows "Extensions aren't available on this OS version", your operating system cannot run extensions. Extensions need macOS 15.4 or later, or Windows; the Linux web view cannot load them. User scripts (`.user.js`) work on every operating system.[^extensions]
+If Settings → Extensions shows "Extensions aren't available on this OS version", your operating system cannot run extensions. Extensions need macOS 15.4 or later, or Windows; the Linux web view cannot load them. User scripts (`.user.js`) work on every operating system.
 
 ### Sign out of all sites in the browser
 
@@ -142,8 +142,10 @@ cozzle has no account, server or telemetry. Every outbound request is listed in 
 
 ### Can I send a pull request?
 
-Yes. Anyone can open a pull request.[^close-prs] For a bigger change, open an [issue](Feedback-and-Issues) first to agree on the approach. A team member reviews every outside pull request, and only team members merge.
+Yes. Anyone can open a pull request. For a bigger change, open an [issue](Feedback-and-Issues) first to agree on the approach. A team member reviews every outside pull request, and only team members merge.
 
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^close-prs]: [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
-[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+## Sources
+
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [CONTRIBUTING.md](https://github.com/teamBuzzle/cozzle/blob/main/CONTRIBUTING.md): the Pull requests section lists the requirements and the review steps.
+- [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)

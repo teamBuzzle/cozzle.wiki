@@ -4,7 +4,7 @@ English | [한국어](설정)
 
 This reference lists every cozzle setting, its default value, and the settings file.
 
-Open Settings with the gear button at the top of the right panel, or press `⌘,` (`Ctrl+Shift+,` outside macOS). The categories are on the left: **General**, **Agent**, **Terminal**, **Browser**, **Language Servers**, **Extensions**, **Shortcuts** and **Permissions**. In a narrow right panel the list shows only icons; point at one to see its name. Changes are saved at once.[^app] Shortcuts, extensions and language server settings apply to all projects.
+Open Settings with the gear button at the top of the right panel, or press `⌘,` (`Ctrl+Shift+,` outside macOS). The categories are on the left: **General**, **Agent**, **Terminal**, **Browser**, **Language Servers**, **Extensions**, **Shortcuts** and **Permissions**. In a narrow right panel the list shows only icons; point at one to see its name. Changes are saved at once. Shortcuts, extensions and language server settings apply to all projects.
 
 - **Search settings** at the top lists matching settings from every category. It matches the name and the `settings.json` key, such as `terminalFontSize`. Press `⌘F` while Settings has focus to jump to it.
 - Settings you rarely change are under **Advanced** at the end of a category. Click it to show them.
@@ -13,7 +13,7 @@ Open Settings with the gear button at the top of the right panel, or press `⌘,
 
 ## Your settings and project overrides
 
-A setting can be saved for all projects or only for the open project. The value in effect is your organization's policy first, then the project's value, then your value for all projects, then the default.[^settings]
+A setting can be saved for all projects or only for the open project. The value in effect is your organization's policy first, then the project's value, then your value for all projects, then the default.
 
 | Who sets it | File | Applies to |
 |---|---|---|
@@ -49,7 +49,7 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 |---|---|---|
 | Language | Use System Setting | The language of the cozzle window and menu bar: Use System Setting, 한국어, English, 日本語, 简体中文, Español, Português (Brasil), Deutsch or Français. Use System Setting picks the first of these in the macOS language order (System Settings > General > Language & Region), or English if none match. The change applies at once, without a restart. In other languages the title also contains "Language" (for example "Sprache / Language"), so you can find the row in any language. All projects only |
 | Usage gauge | Remaining | What the usage batteries in the status bar show: **Remaining** fills by the part left, **Used** fills by the part used. The tooltip says which one is shown. See [AI agents](AI-Agents#usage-and-context-display) |
-| Check for updates automatically | On | Checks GitHub Releases for a new version 10 seconds after launch and every 6 hours (ⓘ). **Check for Updates…** in the menu works even when this is off. See [Security and privacy](Security-and-Privacy#outbound-network-requests)[^update] |
+| Check for updates automatically | On | Checks GitHub Releases for a new version 10 seconds after launch and every 6 hours (ⓘ). **Check for Updates…** in the menu works even when this is off. See [Security and privacy](Security-and-Privacy#outbound-network-requests) |
 | Time of the automatic check | Any time | Pick an hour (00:00 to 23:00) and cozzle checks once a day in that hour, while it is open, instead of at launch and every 6 hours. `updateHour` in the settings file (`0` to `23`). An organization can fix the hour; see [For organizations](For-Organizations) |
 | Show commit info for the cursor line | On | In the **Editor** group. Shows the author, age and summary of the commit for the cursor line after the line in editor tabs. See [File editor](File-Editor#commit-info-for-the-cursor-line) |
 | Show problems at the end of the line | On | In the **Editor** group. Shows the first line of each line's most severe problem after the line. See [File editor](File-Editor#problems) |
@@ -82,7 +82,7 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 
 ## Terminal
 
-**Use Ghostty settings** comes first; see [Terminal](Terminal). Font, appearance and behavior apply to open terminals at once. Shell, shell arguments and scrollback are under **Advanced** and apply to new tabs.[^settings]
+**Use Ghostty settings** comes first; see [Terminal](Terminal). Font, appearance and behavior apply to open terminals at once. Shell, shell arguments and scrollback are under **Advanced** and apply to new tabs.
 
 | Group | Setting | Default | Values |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 
 ### SSH logins
 
-**Terminal → SSH logins** keeps the servers you sign in to. Each row has **Connect** and icons for **SFTP**, **Test**, **Edit** and **Delete**. Point at an icon to see its name. **SFTP** opens the server's [files](Workspaces-and-Tabs#files-on-a-server). A tab opened with a saved login signs in on its own, even if another terminal is already connected to that server. In a remote folder, the panels then use the newest terminal's connection.[^ssh-logins]
+**Terminal → SSH logins** keeps the servers you sign in to. Each row has **Connect** and icons for **SFTP**, **Test**, **Edit** and **Delete**. Point at an icon to see its name. **SFTP** opens the server's [files](Workspaces-and-Tabs#files-on-a-server). A tab opened with a saved login signs in on its own, even if another terminal is already connected to that server. In a remote folder, the panels then use the newest terminal's connection.
 
 1. Click **Add**. To fill the form from a `Host` in `~/.ssh/config`, click **From SSH config**. cozzle only reads that file.
 2. Enter the host and user, and choose how to sign in.
@@ -124,7 +124,7 @@ Agents read and change settings with `cozzle settings`. A change that weakens a 
 
 ### What Test checks
 
-**Test** finds out whether you can open a terminal on the server, copy files, or both. It never keeps you from using **Connect**.[^ssh-kind]
+**Test** finds out whether you can open a terminal on the server, copy files, or both. It never keeps you from using **Connect**.
 
 | The row shows | What you can use |
 |---|---|
@@ -148,7 +148,7 @@ If a terminal you opened with **Connect** ends within 10 seconds and you typed n
 
 ## Language servers
 
-A language server is a program that gives the file editor code completion, go to definition and error marks for one language. The **Language Servers** category lists one server per language under **Servers**.[^lsp]
+A language server is a program that gives the file editor code completion, go to definition and error marks for one language. The **Language Servers** category lists one server per language under **Servers**.
 
 | State | What you see |
 |---|---|
@@ -210,7 +210,7 @@ cozzle has no plug-in system for its own code. You can add these three kinds of 
 
 ## Extensions
 
-Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). A view shows what an item can read and change before it is added; each row shows it too. An item that needs your consent has **Review** in place of the switch. To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them, and the page says **Extensions aren't supported on this OS**. See [Browser](Browser#extension-compatibility) for what runs where.[^extensions]
+Install, turn on, turn off and delete browser extensions (folder, `.zip`, `.crx`) and user scripts (`.user.js`). A view shows what an item can read and change before it is added; each row shows it too. An item that needs your consent has **Review** in place of the switch. To delete one, click **Delete** and confirm with **Confirm Remove**. Extensions run on macOS 15.4 or later and on Windows; the Linux web view cannot load them, and the page says **Extensions aren't supported on this OS**. See [Browser](Browser#extension-compatibility) for what runs where.
 
 ## Settings file
 
@@ -257,10 +257,12 @@ This is an excerpt. The file also holds every terminal setting: `terminalFont`, 
 | `~/.cache/cozzle/avatars-v2/` | Commit author avatar cache |
 | `~/.cache/cozzle/bin-<id>/` | The `cozzle` command link for cozzle terminals |
 
-[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs), [src/settings_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings_view.rs)
-[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
-[^ssh-logins]: [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs), [src/ssh_logins_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins_view.rs)
-[^ssh-kind]: [src/ssh_kind.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_kind.rs)
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^update]: [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
-[^lsp]: [src/lsp/servers.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/servers.rs)
+## Sources
+
+- [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs), [src/settings_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings_view.rs)
+- [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+- [src/ssh_logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins.rs), [src/ssh_logins_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_logins_view.rs)
+- [src/ssh_kind.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_kind.rs)
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [src/update.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/update.rs)
+- [src/lsp/servers.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/lsp/servers.rs)

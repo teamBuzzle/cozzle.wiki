@@ -12,7 +12,7 @@ cozzle settings --scope policy
 
 ## Managed policy
 
-A policy is set by IT. cozzle only reads it and never writes it. The user cannot override it.[^policy]
+A policy is set by IT. cozzle only reads it and never writes it. The user cannot override it.
 
 - Precedence: **policy > project settings > user settings**.
 - In Settings, a row the policy fixes shows the enforced value, cannot be changed and says **Managed by your organization**. The Extensions and Saved logins panels say the same when the policy turns them off.
@@ -136,7 +136,7 @@ The audit log folder must be writable by the user who runs cozzle.
 
 ## Audit log
 
-The audit log records what agents do in cozzle, on this computer only. It is off by default. Turn it on in Settings → Agent → **Audit log** (`"auditLog": true`), or force it with the `auditLog` policy.[^audit]
+The audit log records what agents do in cozzle, on this computer only. It is off by default. Turn it on in Settings → Agent → **Audit log** (`"auditLog": true`), or force it with the `auditLog` policy.
 
 - File: `~/.config/cozzle/audit.jsonl`, or `auditLogPath` (policy first, then user settings). The folder is created with mode 0700 and the file with mode 0600. cozzle does not follow a link at the file's place.
 - Rotation: when the file would pass 10 MB it becomes `audit.jsonl.1`, older files move up to `.5`, and the oldest is deleted.
@@ -191,11 +191,11 @@ One JSON object per line:
 
 ### Terminals
 
-Terminals get the app's environment unchanged, including `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `ALL_PROXY` (and lowercase forms) and `SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`. Login shells also read your shell startup files, so values set there work as in any terminal.[^pty-client]
+Terminals get the app's environment unchanged, including `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `ALL_PROXY` (and lowercase forms) and `SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`. Login shells also read your shell startup files, so values set there work as in any terminal.
 
 ### The app's own requests
 
-cozzle itself sends only the update check, avatar requests and, where a user turned on the optional Chromium engine, its download, all with `curl` (see [Security and privacy](Security-and-Privacy#outbound-network-requests)).[^proxy]
+cozzle itself sends only the update check, avatar requests and, where a user turned on the optional Chromium engine, its download, all with `curl` (see [Security and privacy](Security-and-Privacy#outbound-network-requests)).
 
 - When `HTTPS_PROXY` or `ALL_PROXY` is set, `curl` uses it (and `NO_PROXY`).
 - When the app was opened from the Dock without them, cozzle reads the macOS system proxy (`scutil --proxy`) once per run and passes the HTTPS proxy, or else the SOCKS proxy, with `--proxy`, and the bypass list with `--noproxy`. A proxy auto-configuration (PAC) file is not evaluated; set an explicit HTTPS proxy too.
@@ -205,7 +205,9 @@ cozzle itself sends only the update check, avatar requests and, where a user tur
 
 Browser tabs use the system web view, so they follow the operating system's proxy settings (including PAC) and certificate store, not the environment variables.
 
-[^policy]: [src/policy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/policy.rs), [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
-[^audit]: [src/audit.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/audit.rs)
-[^proxy]: [src/proxy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/proxy.rs)
-[^pty-client]: [src/pty_client.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_client.rs)
+## Sources
+
+- [src/policy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/policy.rs), [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+- [src/audit.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/audit.rs)
+- [src/proxy.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/proxy.rs)
+- [src/pty_client.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_client.rs)

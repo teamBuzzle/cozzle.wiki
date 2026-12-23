@@ -2,7 +2,7 @@ English | [한국어](터미널)
 
 # Terminal
 
-Terminal tabs are drawn by the Ghostty engine.[^readme] The shell starts in the tab's working folder, and when you `cd`, the tab's working folder follows. The status bar shows it on the right.
+Terminal tabs are drawn by the Ghostty engine. The shell starts in the tab's working folder, and when you `cd`, the tab's working folder follows. The status bar shows it on the right.
 
 ## Open and close
 
@@ -18,7 +18,7 @@ To open a terminal on a saved server without typing the password, see [SSH login
 
 ## Tab name
 
-A terminal tab is named after the program running in it, in the tab strip, in the left sidebar and in `cozzle tab list`.[^workspace] For example, starting Claude Code names the tab **Claude Code**. When the program exits and the shell is back, the tab is named **Terminal** again.
+A terminal tab is named after the program running in it, in the tab strip, in the left sidebar and in `cozzle tab list`. For example, starting Claude Code names the tab **Claude Code**. When the program exits and the shell is back, the tab is named **Terminal** again.
 
 The name is chosen in this order:
 
@@ -43,7 +43,7 @@ In zsh and bash, a control character or line break in a file name is written as 
 
 ## Context menu
 
-Right-click in a terminal to open its menu. It opens even while a program that uses the mouse, such as Claude Code or Vim, is running.[^term-link]
+Right-click in a terminal to open its menu. It opens even while a program that uses the mouse, such as Claude Code or Vim, is running.
 
 - If nothing is selected, the right-click first selects the word under the pointer, so **Copy** copies it. A word is a run of characters without spaces, quotes or brackets, so a path like `src/app.rs` is one word.
 - **Shift-right-click** sends the click to a program that uses the mouse, as a plain right-click. When no such program is running, it opens the menu.
@@ -63,7 +63,7 @@ Right-click in a terminal to open its menu. It opens even while a program that u
 
 Right-click a web address to put **Open in cozzle Browser**, **Open in Default Browser** and **Copy Link Address** at the top of the menu.
 
-Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click (`Ctrl`-click on Linux and Windows) opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.[^term-link]
+Click a web address, including a link a program marks with OSC 8, to get those three items as a small menu. `⌘`-click (`Ctrl`-click on Linux and Windows) opens it in the default browser at once. Both work while a program that uses the mouse, such as Claude Code or Vim, is running, and the click on the address does not reach that program.
 
 ### See an image by its path
 
@@ -72,9 +72,9 @@ Claude Code and other programs print only the path of a picture. To see the pict
 1. Rest the pointer on the path. After about a third of a second a small preview appears beside it, with the file's real name and folder. It goes away when the pointer leaves.
 2. `⌘`-click the path (`Ctrl`-click on Linux and Windows) to open the image in its viewer tab ([File editor](File-Editor)). On Linux and Windows, a program that uses the mouse gets `Ctrl`-click itself; click with the `Super` or `Windows` key there.
 
-A plain click and selecting text work as before, also in programs that use the mouse.[^term-image]
+A plain click and selecting text work as before, also in programs that use the mouse.
 
-The path can be absolute, relative to the folder of the program in that terminal, or start with `~/` or `file://`. It can have spaces, quotes or `:12` after it, and can go on in the next line.[^image-path]
+The path can be absolute, relative to the folder of the program in that terminal, or start with `~/` or `file://`. It can have spaces, quotes or `:12` after it, and can go on in the next line.
 
 There is no preview, and no message, when:
 
@@ -95,13 +95,13 @@ On macOS and Linux, cozzle terminals set `BROWSER` to a cozzle helper, so a prog
 
 ## Scrolling
 
-A trackpad scrolls by how far your fingers move, one line per character cell height. A mouse wheel scrolls three lines per notch. A program that uses the mouse gets one wheel step per line, so Claude Code and Vim scroll at the same speed as the shell.[^term-scroll]
+A trackpad scrolls by how far your fingers move, one line per character cell height. A mouse wheel scrolls three lines per notch. A program that uses the mouse gets one wheel step per line, so Claude Code and Vim scroll at the same speed as the shell.
 
 To scroll faster or slower, change **Scroll speed** in Settings › Terminal, or set `terminalScrollMultiplier` in a settings file, for example `"terminalScrollMultiplier": 1.5`. The default is `1`, and the range is `0.1` to `10`. A project's `.cozzle/settings.json` can set it too.
 
 ## Find in the terminal
 
-Press `⌘F` (`Ctrl+Shift+F` outside macOS) to show the find bar at the top right of the terminal. It searches the scrollback too, not only the screen.[^term-find]
+Press `⌘F` (`Ctrl+Shift+F` outside macOS) to show the find bar at the top right of the terminal. It searches the scrollback too, not only the screen.
 
 1. Type the text. Matches are highlighted, with a count such as `3/12`.
 2. Press Enter or `⌘G` for the next match, and `⇧Enter` or `⇧⌘G` for the previous one. If a match is off screen, the terminal scrolls to it.
@@ -112,7 +112,7 @@ When the bar opens, cozzle collects the scrollback one screen at a time. With a 
 
 ## Line editing keys (macOS)
 
-On macOS, cozzle turns common line editing keys into control characters that the shell understands.[^shortcuts]
+On macOS, cozzle turns common line editing keys into control characters that the shell understands.
 
 | Key | Action | Sends |
 |---|---|---|
@@ -148,7 +148,7 @@ If you can't change vim, put `export TERM=xterm-ghostty` in your shell startup f
 | Top or bottom | `Shift+Home`·`Shift+End` | Same |
 | One line up or down | `Shift+↑`·`Shift+↓` | Same |
 
-Input methods: `⌥1`…`⌥0` switch workspaces even while a Korean or other composing input method is on (but not in the middle of composing). When `⌫` removes the last letter being composed, it does not also delete the character before it. On macOS, a terminal you move to with a shortcut takes the keyboard from a web page you clicked before, so your first key goes to the terminal.[^key-route][^terminal-ime]
+Input methods: `⌥1`…`⌥0` switch workspaces even while a Korean or other composing input method is on (but not in the middle of composing). When `⌫` removes the last letter being composed, it does not also delete the character before it. On macOS, a terminal you move to with a shortcut takes the keyboard from a web page you clicked before, so your first key goes to the terminal.
 
 `⌘0` goes to the 10th tab, so it does not reset the text size. A size changed with the keys applies only to that terminal. Set the saved default size in Settings.
 
@@ -158,7 +158,7 @@ Context menu: Copy (when text is selected), Paste, Select all, Clear screen, Cop
 
 ## Terminal settings
 
-Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and behavior apply to open terminals at once. Shell and scrollback apply to new tabs.[^settings]
+Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and behavior apply to open terminals at once. Shell and scrollback apply to new tabs.
 
 | Group | Items |
 |---|---|
@@ -169,7 +169,7 @@ Change these in [Settings](Settings#terminal) → Terminal. Font, appearance and
 
 ## Use your Ghostty settings
 
-If you already set up Ghostty on your Mac, cozzle terminals can use its font and colors. Go to Settings → Terminal → **Use Ghostty settings**. It is on by default when a Ghostty config file exists, and it is an all-projects setting.[^ghostty]
+If you already set up Ghostty on your Mac, cozzle terminals can use its font and colors. Go to Settings → Terminal → **Use Ghostty settings**. It is on by default when a Ghostty config file exists, and it is an all-projects setting.
 
 cozzle reads, in Ghostty's order, `config.ghostty` and `config` in `$XDG_CONFIG_HOME/ghostty/` (default `~/.config/ghostty/`) and then in `~/Library/Application Support/com.mitchellh.ghostty/`, plus files added with `config-file`. cozzle only reads these files. It never runs anything from them and ignores keys it does not use, such as `command` and `keybind`. Files outside your home folder and the Ghostty app are not read.
 
@@ -198,7 +198,7 @@ A program can show a picture in the terminal with the Kitty graphics protocol. I
 
 ## Terminals survive restarts
 
-cozzle runs terminal shells in a terminal host, a small background process (`cozzle-cli pty-host`). When cozzle restarts for an update or after a crash, the shells and the programs in them keep running, and cozzle reattaches each tab to its terminal. The screen comes back from the output the host kept, and full-screen programs redraw.[^host]
+cozzle runs terminal shells in a terminal host, a small background process (`cozzle-cli pty-host`). When cozzle restarts for an update or after a crash, the shells and the programs in them keep running, and cozzle reattaches each tab to its terminal. The screen comes back from the output the host kept, and full-screen programs redraw.
 
 - The host keeps the last 2 MB of each terminal's output in memory only. It never writes terminal output to disk.
 - On macOS the window close button hides cozzle instead of quitting it, as `⌘H` does. Terminals, agents, web pages and unsaved text stay as they are, and notifications still come. Click the Dock icon, switch to cozzle with `⌘-Tab` or click a notification to bring the window back.
@@ -226,16 +226,18 @@ Only cozzle terminals get:
 
 When the shell starts, cozzle types these lines and function definitions and clears the screen with `clear`. Each definition line starts with a space so that it stays out of the shell history.
 
-[^readme]: [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
-[^term-find]: [src/term_find.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs)
-[^shortcuts]: [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
-[^settings]: [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
-[^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
-[^ghostty]: [src/ghostty.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ghostty.rs)
-[^key-route]: [src/key_route.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/key_route.rs)
-[^terminal-ime]: [src/terminal_ime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/terminal_ime.rs)
-[^host]: [src/pty_host.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_host.rs)
-[^term-link]: [src/term_link.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_link.rs)
-[^term-image]: [src/term_image.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_image.rs)
-[^image-path]: [src/image_path.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/image_path.rs)
-[^term-scroll]: [src/term_scroll.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_scroll.rs)
+## Sources
+
+- [README.md](https://github.com/teamBuzzle/cozzle/blob/main/README.md)
+- [src/term_find.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_find.rs)
+- [src/shortcuts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/shortcuts.rs)
+- [src/settings.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/settings.rs)
+- [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
+- [src/ghostty.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ghostty.rs)
+- [src/key_route.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/key_route.rs)
+- [src/terminal_ime.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/terminal_ime.rs)
+- [src/pty_host.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/pty_host.rs)
+- [src/term_link.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_link.rs)
+- [src/term_image.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_image.rs)
+- [src/image_path.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/image_path.rs)
+- [src/term_scroll.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/term_scroll.rs)

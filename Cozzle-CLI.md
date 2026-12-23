@@ -11,9 +11,9 @@ cozzle status     # all workspaces and tabs
 
 ## Why only cozzle terminals
 
-When the app starts, it picks a free port on `127.0.0.1` and a random token (48 hexadecimal characters). It passes both **only to terminals that cozzle opens**, through environment variables (`COZZLE_ADDR`, `COZZLE_TOKEN`). Other users cannot control cozzle.[^ipc]
+When the app starts, it picks a free port on `127.0.0.1` and a random token (48 hexadecimal characters). It passes both **only to terminals that cozzle opens**, through environment variables (`COZZLE_ADDR`, `COZZLE_TOKEN`). Other users cannot control cozzle.
 
-Terminals stay alive when cozzle restarts (after an update or a crash), so their environment still holds the old port and token. cozzle therefore also writes the current address, token, process ID and start time to its own file, `app-<process id>.json`, in the terminal host folder (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 700; the file is mode 600) each time it starts, and deletes that file when it quits. Each running cozzle has its own file, so a second cozzle (a development build, say) that starts and ends does not leave the others unreachable. When the old address does not answer, the token is refused, or the app that opened the terminal has ended, `cozzle` sends the command once more to the most recently started cozzle that is still running. The token is still required. It uses a file only if the folder and file belong to you, only you can open them, neither is a link, the process ID in the name matches the file, the address is on this computer, and the app process is alive. On Windows the folder is `%LOCALAPPDATA%\cozzle\pty`, which only you and administrators can open, and cozzle uses the file only if neither it nor the folder is a link.[^cli]
+Terminals stay alive when cozzle restarts (after an update or a crash), so their environment still holds the old port and token. cozzle therefore also writes the current address, token, process ID and start time to its own file, `app-<process id>.json`, in the terminal host folder (`$XDG_RUNTIME_DIR/cozzle` or `~/Library/Caches/cozzle/pty`, mode 700; the file is mode 600) each time it starts, and deletes that file when it quits. Each running cozzle has its own file, so a second cozzle (a development build, say) that starts and ends does not leave the others unreachable. When the old address does not answer, the token is refused, or the app that opened the terminal has ended, `cozzle` sends the command once more to the most recently started cozzle that is still running. The token is still required. It uses a file only if the folder and file belong to you, only you can open them, neither is a link, the process ID in the name matches the file, the address is on this computer, and the app process is alive. On Windows the folder is `%LOCALAPPDATA%\cozzle\pty`, which only you and administrators can open, and cozzle uses the file only if neither it nor the folder is a link.
 
 Each persistent terminal also gets `COZZLE_TERM`, its number in the terminal host. The app maps that number to the tab that shows the terminal now, so `self` still means the right tab after a restart. Tab IDs printed before a restart change; run `cozzle tab list` again.
 
@@ -46,7 +46,7 @@ cozzle: Works only in a terminal opened in the cozzle app
 - In free text (`tab run`, `tab send`, `tab rename`, `notify`, `search`), `--options` after its first word belong to the text: `cozzle tab run self ls --color auto` runs `ls --color auto`. `--` ends options for any command. `tab send` still takes a trailing `--enter`.
 - `--help`, `-h` or `help` after any command prints the usage of that command and does nothing else. It works outside cozzle too. Before free text only: `cozzle tab run self ls --help` runs `ls --help`.
 - An option the command does not take is refused, and nothing runs.
-- Options that take a value: `--tab --cwd --name --run --timeout --lines --max --limit --search --color --label --line --direction --repo --url --gone --selector --account --text --site --username --agent --prompt --count --until --pane --index --file --severity --session`. Any other `--option` is an on/off switch.[^commands]
+- Options that take a value: `--tab --cwd --name --run --timeout --lines --max --limit --search --color --label --line --direction --repo --url --gone --selector --account --text --site --username --agent --prompt --count --until --pane --index --file --severity --session`. Any other `--option` is an on/off switch.
 - Commands that do not name a workspace use the workspace of the terminal that ran them.
 
 ## Tabs
@@ -125,7 +125,7 @@ Typing into a terminal can run any command as you, so cozzle checks who types wh
 - `reused` is `false` for a new tab.
 - `--new` always creates a new tab.
 - `--split` shows the tab beside the user's view. `--focus` switches to the tab. Only `--focus` moves the user's keyboard; a tab an agent opens or loads otherwise never takes it.
-- Result: `{ id, kind, reused, visible, pane }`, and `listed: true` when `--split` found no room and only added the tab to a tab bar.[^commands]
+- Result: `{ id, kind, reused, visible, pane }`, and `listed: true` when `--split` found no room and only added the tab to a tab bar.
 
 Where `--split`, `tab split`, `browser open --split` and `open` put a tab:
 - The pane of the agent's terminal and the pane the user types in are not changed: their visible tab and the keyboard stay.
@@ -198,7 +198,7 @@ cozzle issue queue                  # starting, running (issue, tab), waiting an
 
 ## Browser
 
-cozzle picks the target tab in this order:[^commands]
+cozzle picks the target tab in this order:
 
 1. The tab given with `--tab <id>` (only that tab; if it is not a browser tab, the command fails)
 2. The browser tab named with `--name <name>` in this workspace (the name you gave it, not the page title)
@@ -262,7 +262,7 @@ cozzle browser extensions disable|remove <id>      # asks you first
 - Typical order: `open` → `snapshot` → `click` or `fill` with a ref → `snapshot` or `text` again to check.
 - After the page changes, get new refs with `snapshot`.
 - Page commands fail on pages without the cozzle runtime, such as `about:` pages.
-- `extensions` lists items: `supported`, and for extensions `id`, `name`, `version`, `enabled`, `needsConsent` and `action`, and for user scripts `file`, `name`, `match`, `enabled` and `needsConsent`. `install` and `enable` never do it themselves: they open the view in Settings → Extensions that shows what the item can read, and answer at once. Only your click on **Add** or **Allow** there counts. While one waits, another is refused.[^extensions]
+- `extensions` lists items: `supported`, and for extensions `id`, `name`, `version`, `enabled`, `needsConsent` and `action`, and for user scripts `file`, `name`, `match`, `enabled` and `needsConsent`. `install` and `enable` never do it themselves: they open the view in Settings → Extensions that shows what the item can read, and answer at once. Only your click on **Add** or **Allow** there counts. While one waits, another is refused.
 
 ### Page tools (WebMCP)
 
@@ -280,7 +280,7 @@ cozzle browser call <tool> [json-object] [--max 65536]   # runs the tool; return
 - The result is the tool's `content` array, or its value as `value`. Results over 64 KB (or `--max <bytes>`, up to 8 MB) show their start with `truncated: true`, the full size in `bytes` and `path`, a JSON file with the whole result in `~/.cache/cozzle/tool-results` (only you can read it; files go after a day or past the newest 50). Results over 8 MB are cut there too, and `note` says so. A thrown error exits with code 1.
 - `call` waits for `--timeout` (15000 ms by default) and then cancels the tool. While the tool waits for the user (`requestUserInteraction`), cozzle notifies the user and waits up to 10 minutes.
 - Every result has `untrusted`: names, descriptions and results come from the website.
-- After cozzle fills a saved login on the page, `tools` and `call` are blocked until the page navigates.[^commands]
+- After cozzle fills a saved login on the page, `tools` and `call` are blocked until the page navigates.
 
 ### Saved logins
 
@@ -298,7 +298,7 @@ cozzle browser login never [--site <origin> [--off]]  # sites where cozzle never
 - `login` and `otp` never return the password or code. They refuse pages where an agent ran `eval`; reload the page and call `login` before any `eval` or `html`.
 - After a fill, only `snapshot` (field values hidden), `text`, `wait`, `ask`, `click`, `hover`, `scroll`, `draw`, `press`, `type`, `select`, `check`, `uncheck`, `drag`, `upload`, `fill` and `perf` run on that page until it navigates away, and they take only refs or `text:` targets, not CSS selectors. Everything else, including `eval`, `html`, `storage`, `console`, `network`, `tools`, `call` and `screenshot`, is refused.
 - `login save` stores a login the user gave the agent. The password comes only from standard input; `--password` and other secrets in arguments are refused, because other programs can see arguments. With `--totp-secret-stdin`, the second line is the two-factor secret. The site is stored as its origin, as in Settings.
-- `login save` only creates new entries. A site and username that already exist are refused; `login edit` and `login delete` change them and ask you each time. No command reads a saved password, and `login edit` cannot change the site. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** on, the save waits for your approval in the browser tab. Approving a save does not approve filling: the first `login` with that account asks again.[^logins]
+- `login save` only creates new entries. A site and username that already exist are refused; `login edit` and `login delete` change them and ask you each time. No command reads a saved password, and `login edit` cannot change the site. Each save appears in Notifications, and clicking it opens Settings → Browser → **Logins**. With **Ask before agents use saved logins** on, the save waits for your approval in the browser tab. Approving a save does not approve filling: the first `login` with that account asks again.
 
 ### SSH logins
 
@@ -335,7 +335,7 @@ cozzle ssh remove <name>
 - On Linux and Windows, while saved logins are locked, `open`, `test`, `ls`, `get` and `put` of a login with a saved secret stop at once with "Saved logins are locked", without a card. Unlock them in Settings → Terminal → **SSH logins**, then run the command again.
 - With `--key`, `--password-stdin` gives the key's passphrase. Secrets in arguments are refused.
 - Changing the host, port, user or method needs the secret again.
-- `cozzle ssh` does not run in containers.[^ssh-auth]
+- `cozzle ssh` does not run in containers.
 
 ### Draw on the page
 
@@ -390,7 +390,7 @@ cozzle agent rules set [--all] < rules.md # replace this workspace's rules (--al
 cozzle agent rules clear [--all] # remove them; asks you
 ```
 
-Columns of `agent config`: `tool` (the agent's ID: claude, codex, gemini, opencode, cursor-agent, amp, aider, copilot, qwen, goose, crush, kiro-cli), `kind` (instructions, settings, skill, command, prompt, agent, output-style, workflow, agent-memory, rule, mcp, plugin), `scope` (project, parent, user, managed for an administrator's policy, plugin), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values.[^agent-config] For the screen side, see [AI agents](AI-Agents#subagents).
+Columns of `agent config`: `tool` (the agent's ID: claude, codex, gemini, opencode, cursor-agent, amp, aider, copilot, qwen, goose, crush, kiro-cli), `kind` (instructions, settings, skill, command, prompt, agent, output-style, workflow, agent-memory, rule, mcp, plugin), `scope` (project, parent, user, managed for an administrator's policy, plugin), `name`, `detail`, `path`. Settings and MCP entries show only names and counts, never secret values. For the screen side, see [AI agents](AI-Agents#subagents).
 
 ## Read settings
 
@@ -402,7 +402,7 @@ cozzle settings [list|get <key>] [--scope user|workspace|policy]
 - `--scope policy` shows only the organization policy. See [For organizations](For-Organizations).
 - `--scope user` shows the user file values. `--scope workspace` shows only the keys that `.cozzle/settings.json` overrides.
 - Keys are the names in `settings.json`, such as `terminalFontSize` and `browser.zoom`.
-- `list` and `get` read the settings files directly instead of asking the app, and find the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).[^cli]
+- `list` and `get` read the settings files directly instead of asking the app, and find the workspace from the terminal's `COZZLE_WORKSPACE` (or the current folder).
 
 ```sh
 cozzle settings get browser.zoom
@@ -551,10 +551,12 @@ cozzle browser draw box e9 --label "Button is cut off"
 cozzle notify "Please check" "The pay button is cut off on mobile"
 ```
 
-[^ipc]: [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
-[^commands]: [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
-[^ssh-auth]: [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_view.rs)
-[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+## Sources
+
+- [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
+- [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+- [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_view.rs)
+- [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)

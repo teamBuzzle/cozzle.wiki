@@ -8,7 +8,7 @@ Instructions for people who download the app are in [Getting started → Downloa
 
 ## When releases come out
 
-[`.github/workflows/release.yml`](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml) runs **once a day, at 9:00 Korea time**.[^release]
+[`.github/workflows/release.yml`](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml) runs **once a day, at 9:00 Korea time**.
 
 - If there is at least one `feat`, `fix`, `perf` or `refactor` commit since the last release, it makes a new release.
 - If there are none (only `docs`, `chore` or `ci`), it does not.
@@ -17,7 +17,7 @@ Instructions for people who download the app are in [Getting started → Downloa
 
 ## Version rules
 
-Versions look like `v0.x.y`, and the first version is `v0.1.0`. [git-cliff](https://git-cliff.org/) picks the next version from the commit types.[^cliff]
+Versions look like `v0.x.y`, and the first version is `v0.1.0`. [git-cliff](https://git-cliff.org/) picks the next version from the commit types.
 
 | Commits since the last release | Part that goes up | Example |
 |---|---|---|
@@ -36,7 +36,7 @@ Breaking changes (`feat!:` and so on) also raise only the middle part, not 1.0.
 
 At the same time it builds Linux (x86_64 and aarch64, on Ubuntu 24.04) and Windows (x86_64, unsigned) and uploads `cozzle-vX.Y.Z-linux-<arch>.tar.gz`, a `.deb` and an `.rpm` with the same files ([`scripts/package-linux.sh`](https://github.com/teamBuzzle/cozzle/blob/main/scripts/package-linux.sh)), and `cozzle-vX.Y.Z-windows-x86_64.zip`. `SHA256SUMS.txt` covers every file, and `SHA256SUMS.txt.sig` is its Ed25519 signature made with the repository secret `COZZLE_UPDATE_SIGNING_KEY`; without that secret the release fails instead of going out unsigned (see [Security and privacy](Security-and-Privacy#update-signatures)). If a Linux or Windows build fails, the release still goes out with the macOS files and the notes say which file is missing.
 
-Separately, the CI workflow builds and runs every test in the release profile on macOS, Linux (Ubuntu 24.04, x86_64) and Windows on every push to `main`, on every pull request to `main` (such as dependency updates) and once a week, so a break on one system shows before the next release. Pull requests run with a read-only token and no repository secrets.[^ci]
+Separately, the CI workflow builds and runs every test in the release profile on macOS, Linux (Ubuntu 24.04, x86_64) and Windows on every push to `main`, on every pull request to `main` (such as dependency updates) and once a week, so a break on one system shows before the next release. Pull requests run with a read-only token and no repository secrets.
 
 ## Commit messages become release notes
 
@@ -70,6 +70,8 @@ The format settings are in [`cliff.toml`](https://github.com/teamBuzzle/cozzle/b
 
 For releases after v0.21.2 the release notes on [GitHub Releases](https://github.com/teamBuzzle/cozzle/releases) are the changelog. `CHANGELOG.md` at the repository root lists releases up to v0.21.2, when the workflow still committed it; the workflow no longer pushes to `main`. To bring it up to date, run `git cliff -o CHANGELOG.md` in a pull request. Do not edit it by hand.
 
-[^release]: [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
-[^cliff]: [cliff.toml](https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml)
-[^ci]: [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)
+## Sources
+
+- [.github/workflows/release.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/release.yml)
+- [cliff.toml](https://github.com/teamBuzzle/cozzle/blob/main/cliff.toml)
+- [.github/workflows/ci.yml](https://github.com/teamBuzzle/cozzle/blob/main/.github/workflows/ci.yml)

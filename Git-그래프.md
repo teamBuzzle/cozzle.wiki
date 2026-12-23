@@ -4,7 +4,7 @@
 
 Git 그래프 탭에서 저장소의 커밋 기록을 보고, 브랜치·태그·커밋으로 옮겨 가고, 새 브랜치를 만들어요.
 
-`⇧⌘H`로 열어요. 탭의 작업 폴더 저장소에서 모든 브랜치의 커밋을 최근 1,000개까지 그래프로 보여 줘요(`git log --all --topo-order`).[^graph] 탭을 처음 볼 때 읽어요.
+`⇧⌘H`로 열어요. 탭의 작업 폴더 저장소에서 모든 브랜치의 커밋을 최근 1,000개까지 그래프로 보여 줘요(`git log --all --topo-order`). 탭을 처음 볼 때 읽어요.
 
 ## 보는 법
 
@@ -32,7 +32,7 @@ Git 그래프 탭에서 저장소의 커밋 기록을 보고, 브랜치·태그�
 
 ## 툴바
 
-탭이 좁아 단추가 다 들어가지 않으면 툴바를 옆으로 스크롤해요. 숨는 단추는 없어요. 검색 칸 오른쪽 단추는 탭이 보여 주는 저장소에 대해 돌아가요(하위 저장소가 여럿이면 저장소 고르기에서 고른 것).[^ops]
+탭이 좁아 단추가 다 들어가지 않으면 툴바를 옆으로 스크롤해요. 숨는 단추는 없어요. 검색 칸 오른쪽 단추는 탭이 보여 주는 저장소에 대해 돌아가요(하위 저장소가 여럿이면 저장소 고르기에서 고른 것).
 
 | 단추 | 도는 git 명령 | 쓸 수 있을 때 |
 |---|---|---|
@@ -59,7 +59,7 @@ Git 그래프 탭에서 저장소의 커밋 기록을 보고, 브랜치·태그�
 
 저장소 자체의 Git 설정이 연결 방법(프록시, 인증서, 쿠키, 그 밖의 `http.*`·`credential.*`·`remote.<이름>.proxy` 설정)을 정하면, cozzle은 저절로 가져오지 않고 어떤 설정 때문인지 한 줄로 보여 줘요. **가져오기**·**당기기**·**올리기**는 그 설정을 그대로 쓰고, 미리 가져오지 않고 바로 돌아가요. 전역·시스템 Git 설정에 적은 같은 설정은 그대로 써요. `http.postBuffer`처럼 속도만 조절하는 설정도 그대로 써요.
 
-하위 모듈은 가져오지 않아요. **가져오기**와 **당기기**도 마찬가지예요. 하위 모듈까지 맞추려면 당긴 뒤 터미널에서 `git submodule update --init --recursive`를 실행하세요.[^ops]
+하위 모듈은 가져오지 않아요. **가져오기**와 **당기기**도 마찬가지예요. 하위 모듈까지 맞추려면 당긴 뒤 터미널에서 `git submodule update --init --recursive`를 실행하세요.
 
 명령은 보통 `git`으로 돌아서 내 훅과 자격 증명 도우미를 그대로 써요. cozzle은 비밀번호 창을 띄우지 않아요. 로그인이 필요하면 터미널 탭에서 실행하라는 안내가 오류에 붙어요.
 
@@ -142,7 +142,7 @@ cozzle에서 병합·리베이스·체리픽·되돌리기를 하면 새 파일�
 
 ## 충돌
 
-병합·리베이스·체리픽·되돌리기·**꺼내기**가 충돌로 멈추면 툴바 아래 띠에 동작, 리베이스 단계(`2/5단계`), 충돌 파일 수, cozzle이 이미 푼 것을 보여 줘요.[^conflicts] 단추는 **계속**, **건너뛰기**(리베이스·체리픽·되돌리기), **중단**이에요. 중단은 지금까지 푼 내용을 잃으므로 한 번 더 물어요. 터미널에서 돌린 Git 명령이 남긴 충돌도 보여요. **계속**·**건너뛰기**·**중단**(리베이스 줄의 단추도) 직전에 `git update-index -q --refresh`를 돌려, 포매터나 편집기가 같은 내용으로 다시 쓴 파일 때문에 Git이 `not uptodate`로 거절하지 않게 해요.
+병합·리베이스·체리픽·되돌리기·**꺼내기**가 충돌로 멈추면 툴바 아래 띠에 동작, 리베이스 단계(`2/5단계`), 충돌 파일 수, cozzle이 이미 푼 것을 보여 줘요. 단추는 **계속**, **건너뛰기**(리베이스·체리픽·되돌리기), **중단**이에요. 중단은 지금까지 푼 내용을 잃으므로 한 번 더 물어요. 터미널에서 돌린 Git 명령이 남긴 충돌도 보여요. **계속**·**건너뛰기**·**중단**(리베이스 줄의 단추도) 직전에 `git update-index -q --refresh`를 돌려, 포매터나 편집기가 같은 내용으로 다시 쓴 파일 때문에 Git이 `not uptodate`로 거절하지 않게 해요.
 
 충돌 파일마다 한 줄이 있어요.
 
@@ -189,11 +189,13 @@ Git이 멈추면 cozzle은 답이 확실할 때만 스스로 풀어요. 양쪽�
 | `<번호>+<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 사용자 번호 |
 | `<로그인>@users.noreply.github.com` | GitHub | 주소에 이미 들어 있는 GitHub 로그인 |
 
-이메일 주소 자체는 보내지 않고 cozzle은 로그인 토큰을 읽지 않아요. `gh`가 설치돼 로그인돼 있으면 GitHub 조회를 `gh`로 해서 비공개 저장소도 돼요.[^avatar] github.com 저장소면 기본 브랜치의 최근 커밋 100개를 한 번에 읽고, 거기 없는 작성자는 그 사람의 최근 커밋으로 그래프마다 10명까지 더 물어요. 받은 이미지는 `~/.cache/cozzle/avatars-v2`(또는 `$XDG_CACHE_HOME/cozzle/avatars`)에 두고 7일이 지나면 다시 확인해요. 이미지가 없다는 답은 하루 동안 기억하고, 네트워크나 GitHub 요청 한도로 실패하면 다음에 다시 물어요. 새 사진을 바로 보려면 [FAQ](자주-묻는-질문·문제-해결#프로필-이미지가-안-바뀐다)를 보세요.
+이메일 주소 자체는 보내지 않고 cozzle은 로그인 토큰을 읽지 않아요. `gh`가 설치돼 로그인돼 있으면 GitHub 조회를 `gh`로 해서 비공개 저장소도 돼요. github.com 저장소면 기본 브랜치의 최근 커밋 100개를 한 번에 읽고, 거기 없는 작성자는 그 사람의 최근 커밋으로 그래프마다 10명까지 더 물어요. 받은 이미지는 `~/.cache/cozzle/avatars-v2`(또는 `$XDG_CACHE_HOME/cozzle/avatars`)에 두고 7일이 지나면 다시 확인해요. 이미지가 없다는 답은 하루 동안 기억하고, 네트워크나 GitHub 요청 한도로 실패하면 다음에 다시 물어요. 새 사진을 바로 보려면 [FAQ](자주-묻는-질문·문제-해결#프로필-이미지가-안-바뀐다)를 보세요.
 
 에이전트는 같은 기록을 `cozzle git log --limit 20`으로 읽어요.
 
-[^graph]: [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
-[^avatar]: [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
-[^ops]: [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)
-[^conflicts]: [src/conflicts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflicts.rs), [src/conflict_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflict_view.rs)
+## 출처
+
+- [src/graph.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph.rs), [src/graph_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/graph_view.rs)
+- [src/avatar.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/avatar.rs)
+- [src/git_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/git_ops.rs)
+- [src/conflicts.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflicts.rs), [src/conflict_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/conflict_view.rs)

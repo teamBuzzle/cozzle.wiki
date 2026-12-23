@@ -11,9 +11,9 @@ cozzle status     # 워크스페이스와 탭 전체
 
 ## cozzle 터미널 안에서만 동작하는 이유
 
-앱이 켜질 때 `127.0.0.1`의 빈 포트와 무작위 토큰(48자리 16진수)을 정하고, 그 둘을 **cozzle이 연 터미널의 환경 변수로만** 넘겨요(`COZZLE_ADDR`, `COZZLE_TOKEN`). 다른 사용자는 cozzle을 조작할 수 없어요.[^ipc]
+앱이 켜질 때 `127.0.0.1`의 빈 포트와 무작위 토큰(48자리 16진수)을 정하고, 그 둘을 **cozzle이 연 터미널의 환경 변수로만** 넘겨요(`COZZLE_ADDR`, `COZZLE_TOKEN`). 다른 사용자는 cozzle을 조작할 수 없어요.
 
-터미널은 cozzle을 다시 켜도(업데이트·충돌) 살아 있어서, 그 환경에는 옛 포트와 토큰이 남아요. 그래서 cozzle은 켤 때마다 지금 주소·토큰·프로세스 번호·켠 시각을 터미널 호스트 폴더(`$XDG_RUNTIME_DIR/cozzle` 또는 `~/Library/Caches/cozzle/pty`, 권한 700)에 자기 파일 `app-<프로세스 번호>.json`(권한 600)으로 적고, 끝낼 때 그 파일을 지워요. 켜진 cozzle마다 파일이 따로 있어서, 다른 cozzle(개발 빌드 등)을 켰다 끝내도 나머지 cozzle에 닿지 못하게 되지 않아요. 옛 주소가 답하지 않거나, 토큰이 거절되거나, 터미널을 연 앱이 끝났으면 `cozzle`은 아직 켜져 있는 cozzle 중 가장 나중에 켠 것에 명령을 한 번 더 보내요. 토큰은 그대로 있어야 해요. 폴더와 파일이 본인 것이고 본인만 열 수 있으며 링크가 아니고, 이름의 프로세스 번호가 파일 내용과 같고, 주소가 이 컴퓨터 안이고, 앱 프로세스가 살아 있을 때만 그 파일을 써요. Windows에서는 나와 관리자만 열 수 있는 `%LOCALAPPDATA%\cozzle\pty` 폴더에 두고, 폴더와 파일이 링크가 아닐 때만 써요.[^cli]
+터미널은 cozzle을 다시 켜도(업데이트·충돌) 살아 있어서, 그 환경에는 옛 포트와 토큰이 남아요. 그래서 cozzle은 켤 때마다 지금 주소·토큰·프로세스 번호·켠 시각을 터미널 호스트 폴더(`$XDG_RUNTIME_DIR/cozzle` 또는 `~/Library/Caches/cozzle/pty`, 권한 700)에 자기 파일 `app-<프로세스 번호>.json`(권한 600)으로 적고, 끝낼 때 그 파일을 지워요. 켜진 cozzle마다 파일이 따로 있어서, 다른 cozzle(개발 빌드 등)을 켰다 끝내도 나머지 cozzle에 닿지 못하게 되지 않아요. 옛 주소가 답하지 않거나, 토큰이 거절되거나, 터미널을 연 앱이 끝났으면 `cozzle`은 아직 켜져 있는 cozzle 중 가장 나중에 켠 것에 명령을 한 번 더 보내요. 토큰은 그대로 있어야 해요. 폴더와 파일이 본인 것이고 본인만 열 수 있으며 링크가 아니고, 이름의 프로세스 번호가 파일 내용과 같고, 주소가 이 컴퓨터 안이고, 앱 프로세스가 살아 있을 때만 그 파일을 써요. Windows에서는 나와 관리자만 열 수 있는 `%LOCALAPPDATA%\cozzle\pty` 폴더에 두고, 폴더와 파일이 링크가 아닐 때만 써요.
 
 이어지는 터미널에는 터미널 호스트 안의 번호인 `COZZLE_TERM`도 들어가요. 앱은 이 번호로 지금 그 터미널을 보이는 탭을 찾으므로, 다시 켠 뒤에도 `self`는 맞는 탭을 가리켜요. 다시 켜기 전에 받은 탭 번호는 바뀌니 `cozzle tab list`로 다시 확인하세요.
 
@@ -44,7 +44,7 @@ cozzle: cozzle 앱에서 연 터미널 안에서만 쓸 수 있어요
 - 자유 글(`tab run`, `tab send`, `tab rename`, `notify`, `search`)에서는 첫 낱말 뒤의 `--옵션`도 글에 들어가요: `cozzle tab run self ls --color auto`는 `ls --color auto`를 실행해요. 어느 명령이든 `--` 뒤는 옵션으로 읽지 않아요. `tab send` 끝의 `--enter`는 그대로 옵션이에요.
 - 명령 뒤에 `--help`, `-h`, `help`를 붙이면 그 명령의 사용법만 보여 주고 아무것도 실행하지 않아요. cozzle 밖에서도 돼요. 자유 글 앞에서만 통해요: `cozzle tab run self ls --help`는 `ls --help`를 실행해요.
 - 명령이 받지 않는 옵션은 거절하고 아무것도 실행하지 않아요.
-- 값을 받는 옵션: `--tab --cwd --name --run --timeout --lines --max --limit --search --color --label --line --direction --repo --url --gone --selector --account --text --site --username --agent --prompt --count --until --pane --index --file --severity --session`. 그 밖의 `--무엇`은 켜고 끄는 옵션이에요.[^commands]
+- 값을 받는 옵션: `--tab --cwd --name --run --timeout --lines --max --limit --search --color --label --line --direction --repo --url --gone --selector --account --text --site --username --agent --prompt --count --until --pane --index --file --severity --session`. 그 밖의 `--무엇`은 켜고 끄는 옵션이에요.
 - 워크스페이스를 정하지 않는 명령은 명령을 부른 터미널의 워크스페이스를 써요.
 
 ## 탭
@@ -123,7 +123,7 @@ cozzle이 이 탭을 스스로 닫지는 않아요. 다시 켠 뒤에도 이어�
 - 새 탭이면 `reused`는 `false`예요.
 - `--new`는 언제나 새로 만들어요.
 - `--split`은 그 탭을 사용자 화면 옆 칸에 보여요. `--focus`는 그 탭으로 옮겨 가요. 사용자의 키보드 입력 자리는 `--focus`일 때만 옮겨 가고, 에이전트가 열거나 불러온 탭이 가져가지 않아요.
-- 결과: `{ id, kind, reused, visible, pane }`. `--split`이 자리를 못 찾아 탭 줄에만 넣었으면 `listed: true`가 붙어요.[^commands]
+- 결과: `{ id, kind, reused, visible, pane }`. `--split`이 자리를 못 찾아 탭 줄에만 넣었으면 `listed: true`가 붙어요.
 
 `--split`, `tab split`, `browser open --split`, `open`이 탭을 두는 자리:
 - 에이전트 터미널이 있는 칸과 사용자가 입력하는 칸은 바꾸지 않아요. 보이는 탭도 키 입력 자리도 그대로예요.
@@ -196,7 +196,7 @@ cozzle issue queue                  # 시작하는 중, 실행 중(issue, tab), 
 
 ## 브라우저
 
-대상 탭은 이 순서로 골라요.[^commands]
+대상 탭은 이 순서로 골라요.
 
 1. `--tab <id>`를 주면 그 탭만(브라우저 탭이 아니면 오류)
 2. `--name <이름>`을 주면 이 워크스페이스에서 그 이름의 브라우저 탭(페이지 제목이 아니라 붙인 이름)
@@ -260,7 +260,7 @@ cozzle browser extensions disable|remove <id>      # 먼저 사용자에게 물�
 - 작업 순서: `open` → `snapshot` → ref로 `click`·`fill` → 다시 `snapshot`이나 `text`로 확인.
 - ref는 페이지가 바뀌면 다시 `snapshot`으로 받아요.
 - `about:` 페이지처럼 cozzle 런타임이 없는 페이지에서는 페이지 명령이 실패해요.
-- `extensions`는 목록을 봐요(`supported`, 확장의 `id`·`name`·`version`·`enabled`·`needsConsent`·`action`, 사용자 스크립트의 `file`·`name`·`match`·`enabled`·`needsConsent`). `install`과 `enable`은 직접 설치하거나 켜지 않아요. 무엇을 읽을 수 있는지 보여 주는 화면을 설정 → 확장에 띄우고 바로 답해요. 거기서 내가 **추가**나 **허용**을 눌러야 적용돼요. 하나가 기다리는 동안 다른 요청은 거절해요.[^extensions]
+- `extensions`는 목록을 봐요(`supported`, 확장의 `id`·`name`·`version`·`enabled`·`needsConsent`·`action`, 사용자 스크립트의 `file`·`name`·`match`·`enabled`·`needsConsent`). `install`과 `enable`은 직접 설치하거나 켜지 않아요. 무엇을 읽을 수 있는지 보여 주는 화면을 설정 → 확장에 띄우고 바로 답해요. 거기서 내가 **추가**나 **허용**을 눌러야 적용돼요. 하나가 기다리는 동안 다른 요청은 거절해요.
 
 ### 페이지 도구 (WebMCP)
 
@@ -278,7 +278,7 @@ cozzle browser call <도구> [JSON 객체] [--max 65536]      # 도구를 돌리
 - 결과는 도구의 `content` 배열이고, 없으면 값을 `value`로 줘요. 64 KB(또는 `--max <바이트>`, 8 MB까지)를 넘으면 앞부분과 `truncated: true`, 전체 크기 `bytes`, 결과 전체를 담은 JSON 파일 `path`(`~/.cache/cozzle/tool-results`, 나만 읽을 수 있고 하루가 지나거나 최근 50개 밖이면 지워짐)를 줘요. 8 MB를 넘는 결과는 파일에서도 잘리고 `note`가 알려 줘요. 도구가 오류를 던지면 종료 코드 1이에요.
 - `call`은 `--timeout`(기본 15000ms)까지 기다린 뒤 도구를 취소해요. 도구가 사용자 입력(`requestUserInteraction`)을 기다리면 사용자에게 알림을 보내고 10분까지 기다려요.
 - 결과에는 늘 `untrusted`가 붙어요. 이름·설명·결과는 웹사이트가 준 값이에요.
-- 그 페이지에 저장한 로그인을 채웠으면 다른 페이지로 옮길 때까지 `tools`·`call`이 막혀요.[^commands]
+- 그 페이지에 저장한 로그인을 채웠으면 다른 페이지로 옮길 때까지 `tools`·`call`이 막혀요.
 
 ### 저장한 로그인
 
@@ -296,7 +296,7 @@ cozzle browser login never [--site <origin> [--off]]  # 로그인 저장을 묻�
 - `login`·`otp`는 비밀번호와 코드를 돌려주지 않아요. 에이전트가 `eval`을 돌린 페이지에는 채우지 않으니, 다시 연 뒤 `eval`·`html`보다 먼저 `login`을 불러요.
 - 채운 뒤에는 그 페이지를 떠날 때까지 `snapshot`(칸 값은 숨김)·`text`·`wait`·`ask`·`click`·`hover`·`scroll`·`draw`·`press`·`type`·`select`·`check`·`uncheck`·`drag`·`upload`·`fill`·`perf`만 돌고, 대상은 CSS 선택자가 아니라 ref나 `text:`만 받아요. `eval`·`html`·`storage`·`console`·`network`·`tools`·`call`·`screenshot`을 비롯한 나머지는 막아요.
 - `login save`는 사용자가 에이전트에게 준 로그인을 저장해요. 비밀번호는 표준 입력으로만 받고, `--password`처럼 인자로 준 비밀값은 거절해요(다른 프로그램이 인자를 볼 수 있어요). `--totp-secret-stdin`이면 둘째 줄이 2단계 인증 비밀값이에요. 사이트는 설정 화면처럼 origin으로 저장해요.
-- `login save`는 새 항목만 만들어요. 같은 사이트·아이디가 있으면 거절해요. 있는 로그인은 `login edit`와 `login delete`로 바꾸고, 매번 내게 물어요. 저장한 비밀번호를 읽는 명령은 없고, `login edit`로 사이트를 바꿀 수 없어요. 저장할 때마다 알림에 남고, 누르면 설정 → 브라우저 → **로그인 정보**가 열려요. **에이전트가 로그인 정보를 쓸 때 묻기**가 켜져 있으면 브라우저 탭에서 허락을 받은 뒤 저장해요. 저장 허락은 채우기 허락이 아니어서, 그 계정으로 처음 `login`할 때 다시 물어요.[^logins]
+- `login save`는 새 항목만 만들어요. 같은 사이트·아이디가 있으면 거절해요. 있는 로그인은 `login edit`와 `login delete`로 바꾸고, 매번 내게 물어요. 저장한 비밀번호를 읽는 명령은 없고, `login edit`로 사이트를 바꿀 수 없어요. 저장할 때마다 알림에 남고, 누르면 설정 → 브라우저 → **로그인 정보**가 열려요. **에이전트가 로그인 정보를 쓸 때 묻기**가 켜져 있으면 브라우저 탭에서 허락을 받은 뒤 저장해요. 저장 허락은 채우기 허락이 아니어서, 그 계정으로 처음 `login`할 때 다시 물어요.
 
 ### SSH 로그인
 
@@ -333,7 +333,7 @@ cozzle ssh remove <이름>
 - Linux와 Windows에서 로그인 정보가 잠겨 있으면, 비밀값을 저장한 로그인의 `open`, `test`, `ls`, `get`, `put`은 카드 없이 바로 "로그인 정보가 잠겨 있어요"로 멈춰요. 설정 → 터미널 → **SSH 로그인**에서 잠금을 풀고 명령을 다시 실행해요.
 - `--key`와 함께 쓰면 `--password-stdin`은 키의 암호 문구예요. 인자로 준 비밀값은 거절해요.
 - 호스트, 포트, 사용자, 로그인 방법을 바꾸면 비밀값을 다시 줘야 해요.
-- 컨테이너에서는 `cozzle ssh`를 쓸 수 없어요.[^ssh-auth]
+- 컨테이너에서는 `cozzle ssh`를 쓸 수 없어요.
 
 ### 페이지 위에 그리기
 
@@ -388,7 +388,7 @@ cozzle agent rules set [--all] < rules.md # 이 워크스페이스 규칙(--all:
 cozzle agent rules clear [--all] # 규칙을 지워요. 먼저 물어요
 ```
 
-`agent config`의 열: `tool`(에이전트 ID: claude·codex·gemini·opencode·cursor-agent·amp·aider·copilot·qwen·goose·crush·kiro-cli), `kind`(instructions·settings·skill·command·prompt·agent·output-style·workflow·agent-memory·rule·mcp·plugin), `scope`(project·parent·user·managed(관리자 정책)·plugin), `name`, `detail`, `path`. 설정·MCP는 이름과 개수만 나오고 비밀값은 나오지 않아요.[^agent-config] 화면에서는 [AI 에이전트](AI-에이전트#서브에이전트)를 보세요.
+`agent config`의 열: `tool`(에이전트 ID: claude·codex·gemini·opencode·cursor-agent·amp·aider·copilot·qwen·goose·crush·kiro-cli), `kind`(instructions·settings·skill·command·prompt·agent·output-style·workflow·agent-memory·rule·mcp·plugin), `scope`(project·parent·user·managed(관리자 정책)·plugin), `name`, `detail`, `path`. 설정·MCP는 이름과 개수만 나오고 비밀값은 나오지 않아요. 화면에서는 [AI 에이전트](AI-에이전트#서브에이전트)를 보세요.
 
 ## 설정 읽기
 
@@ -400,7 +400,7 @@ cozzle settings [list|get <키>] [--scope user|workspace|policy]
 - `--scope policy`는 조직 정책만 보여요. [조직에서 쓰기](조직에서-쓰기)를 보세요.
 - `--scope user`는 사용자 파일 값, `--scope workspace`는 `.cozzle/settings.json`이 덮어쓰는 키만 보여요.
 - 키는 `settings.json`의 이름 그대로예요(`terminalFontSize`, `browser.zoom` 등).
-- `list`와 `get`은 앱에 묻지 않고 설정 파일을 직접 읽으며, 워크스페이스는 터미널의 `COZZLE_WORKSPACE`(없으면 지금 폴더)로 정해요.[^cli]
+- `list`와 `get`은 앱에 묻지 않고 설정 파일을 직접 읽으며, 워크스페이스는 터미널의 `COZZLE_WORKSPACE`(없으면 지금 폴더)로 정해요.
 
 ```sh
 cozzle settings get browser.zoom
@@ -549,10 +549,12 @@ cozzle browser draw box e9 --label "버튼이 잘림"
 cozzle notify "확인 부탁" "모바일 화면에서 결제 버튼이 잘립니다"
 ```
 
-[^ipc]: [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
-[^commands]: [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
-[^extensions]: [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^logins]: [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
-[^ssh-auth]: [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_view.rs)
-[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+## 출처
+
+- [src/ipc.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ipc.rs)
+- [src/commands.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/commands.rs)
+- [src/extensions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/extensions.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/logins.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/logins.rs)
+- [src/ssh_auth.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_auth.rs), [src/ssh_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ssh_view.rs)
+- [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)

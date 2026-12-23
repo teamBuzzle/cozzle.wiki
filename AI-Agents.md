@@ -20,7 +20,7 @@ codex
 
 ## What cozzle adds
 
-cozzle terminals (when the shell is zsh, bash or sh) define `claude` and `codex` shell functions. Only when they start an interactive session, they put the arguments below in front, and keep your own arguments after them.[^cli]
+cozzle terminals (when the shell is zsh, bash or sh) define `claude` and `codex` shell functions. Only when they start an interactive session, they put the arguments below in front, and keep your own arguments after them.
 
 | Tool | Added arguments | When |
 |---|---|---|
@@ -35,7 +35,7 @@ The short note (three sentences) says that the `cozzle` command controls the app
 
 The full guide is a skill. cozzle writes a Claude Code plugin for each cozzle version to `${XDG_DATA_HOME:-~/.local/share}/cozzle/claude-plugin/<version>/` (folders mode 700, files mode 600): the `cozzle` skill (`skills/cozzle/SKILL.md`), whose short description is all a session loads until it needs the body, and the agent status hooks (`hooks/hooks.json`). Your `~/.claude` settings are not changed. Inside the skill, read-only commands (`cozzle guide`, `status`, `tab list`, `tab read`, `browser snapshot`, `text`, `info`, `tabs`, `screenshot`, `console`, `network`, `git status`, `git log`, `agents`, `agent config`, `settings`), `cozzle notify` and `cozzle browser press` (keys and shortcuts such as `Enter` or `Meta+A`) run without a permission prompt; `press Enter` can submit the focused form. Commands that run commands or scripts, pick page elements or sign in still follow your permission settings. For Codex, **Settings → Agent → Codex skill → Install** puts the same skill in `~/.codex/skills/cozzle` (or under `CODEX_HOME`). It changes only a folder that cozzle created, which it marks with a `.cozzle-managed` file.
 
-The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md) in the repository. Print it in a terminal with `cozzle guide`. Its main rules:[^agent-guide]
+The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md) in the repository. Print it in a terminal with `cozzle guide`. Its main rules:
 
 - `browser snapshot` ends with what to try next: the page's WebMCP tools (`pageTools`) and a saved login for the site (`savedLogin`).
 
@@ -50,7 +50,7 @@ The cozzle guide is the same as [`src/agent_guide.md`](https://github.com/teamBu
 
 ## Subagents
 
-Subagents that Claude Code starts with its Agent (Task) tool, sub-agents that Codex starts with `spawn_agent`, and the subagents of Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode appear in the left sidebar, below the terminal tab that started them. Agent team teammates that run in tmux panes appear in the same list.[^subagents]
+Subagents that Claude Code starts with its Agent (Task) tool, sub-agents that Codex starts with `spawn_agent`, and the subagents of Gemini CLI, Qwen Code, GitHub Copilot CLI and OpenCode appear in the left sidebar, below the terminal tab that started them. Agent team teammates that run in tmux panes appear in the same list.
 
 - Each row shows the name (the Agent tool's `description`, the teammate name, or for Codex the agent's nickname, else the first line of its task) after a mark for its state (below); the state has no word on the row, so the name keeps the room. The tooltip shows the type (the Agent tool's agent type or the Codex role), what the state means, how long it took and how long ago it ended.
 - A subagent that another subagent started sits right below its parent, indented one step per level (up to 3). When the parent row is hidden because it finished, the child moves left. The list shows working and waiting subagents, the others for 5 minutes after their last activity, and those with an open log tab.
@@ -130,7 +130,7 @@ Agents read the same list with `cozzle agents`.
 
 ## View the agent configuration
 
-The [Agent section](Side-Panels#agent) of the right panel shows, for each agent found on your computer or in the project, the instructions, rules, skills, commands, subagents, MCP servers, hooks and settings that load in the workspace, one section each. Agents read the full list with `cozzle agent config` and open this section for you with `cozzle panel agent`.[^agent-config]
+The [Agent section](Side-Panels#agent) of the right panel shows, for each agent found on your computer or in the project, the instructions, rules, skills, commands, subagents, MCP servers, hooks and settings that load in the workspace, one section each. Agents read the full list with `cozzle agent config` and open this section for you with `cozzle panel agent`.
 
 ## Give every agent your rules
 
@@ -188,11 +188,11 @@ If you quit with **Keep Running in Background** (see [Terminal](Terminal#termina
 
 ## Get notified when work is done
 
-When an agent runs `cozzle notify "title" "body"`, the notification goes to the cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step, and to write the title and body in the language you use with them (or the cozzle UI language from `cozzle settings get language`). English notifications that Claude Code and Codex send themselves are shown in the cozzle UI language when cozzle knows the text. To turn it off, see [Notifications](Side-Panels#notifications).[^notify]
+When an agent runs `cozzle notify "title" "body"`, the notification goes to the cozzle list and also appears as an operating system notification. The agent guide tells agents to use it only for finished work and requests for confirmation, not for every progress step, and to write the title and body in the language you use with them (or the cozzle UI language from `cozzle settings get language`). English notifications that Claude Code and Codex send themselves are shown in the cozzle UI language when cozzle knows the text. To turn it off, see [Notifications](Side-Panels#notifications).
 
 ## Answer permissions and questions from cozzle
 
-When Claude Code asks for a permission, a question (`AskUserQuestion`) or a plan approval, cozzle gets it at once from a `PermissionRequest` hook, about 6 seconds before Claude Code's own notification, and shows a card at the bottom right while you are not looking at that terminal. Its header says which workspace and tab asked. A permission shows everything the tool receives, such as the whole command, or the file and its change. When it is taller than the card, **Allow** works only after you scroll to its end; a question shows its options once, as rows with their descriptions; more requests wait behind it, oldest first, and are also listed in **Needs You** at the top of [Notifications](Side-Panels#notifications). The operating system notification has a **Deny** button only, and shows the tool with its command, file or host, never file contents or other arguments; click it to open cozzle and answer there.[^cli]
+When Claude Code asks for a permission, a question (`AskUserQuestion`) or a plan approval, cozzle gets it at once from a `PermissionRequest` hook, about 6 seconds before Claude Code's own notification, and shows a card at the bottom right while you are not looking at that terminal. Its header says which workspace and tab asked. A permission shows everything the tool receives, such as the whole command, or the file and its change. When it is taller than the card, **Allow** works only after you scroll to its end; a question shows its options once, as rows with their descriptions; more requests wait behind it, oldest first, and are also listed in **Needs You** at the top of [Notifications](Side-Panels#notifications). The operating system notification has a **Deny** button only, and shows the tool with its command, file or host, never file contents or other arguments; click it to open cozzle and answer there.
 
 - **Allow**, **Allow for Session** (when Claude Code offers a rule), **Deny**, or an option row. In a multiple-choice question the rows toggle a check and **Submit** sends the checked ones. After clicking the card, `1`–`9` pick (or toggle) an option, `↑` `↓` move, `Space` toggles and `Enter` picks or submits. cozzle answers by typing in that terminal, one key every 0.15 seconds: `1`, `2`, `Esc`, or the option numbers. Claude Code ignores a hook's answer while its own prompt is shown. Questions with several parts, options without a number (10 or more) and a request behind an older prompt in the same terminal list the options in the card and offer only **Go to Terminal**.
 - **Go to Terminal** shows the tab that asked, switching workspace if needed. **×** (or `Esc` after clicking the card) hides the card without answering; Claude Code keeps waiting in its terminal and the request stays in **Needs You**.
@@ -206,7 +206,7 @@ When Claude Code asks for a permission, a question (`AskUserQuestion`) or a plan
 
 ## See agent status in the sidebar
 
-Each sidebar tab row where Claude Code or Codex runs shows the Git branch of that terminal's working folder, such as `main`. A worktree shows its own branch. A detached HEAD shows the first 7 characters of the commit. Point at it to see the full text in a tooltip.[^agent-state]
+Each sidebar tab row where Claude Code or Codex runs shows the Git branch of that terminal's working folder, such as `main`. A worktree shows its own branch. A detached HEAD shows the first 7 characters of the commit. Point at it to see the full text in a tooltip.
 
 The tab icon itself also changes to show what the agent is doing; point at it for the meaning:
 
@@ -218,7 +218,7 @@ The tab icon itself also changes to show what the agent is doing; point at it fo
 
 An idle tab raises no alert. A notification or **Done** comes only from something that happened in that tab's own Claude Code: a permission or question, a turn that ends after you sent a prompt since cozzle started, or a failure. These never raise one: Claude Code's reminder after a minute at the prompt ("waiting for your input"), a dialog such as a picker (it is not a request), a turn that ends in a session you resumed or that a background agent woke before you sent a prompt (the hook records your last prompt), and output the terminal redraws while the agent is quiet. A **Done** mark needs a **Working** state that a hook or the terminal state reported, not output alone.
 
-Claude Code 2.1.295 and later report their state with a terminal sequence (OSC 7501) to terminals that answer its query. The cozzle terminal host answers it, so this state comes first when it is there. Otherwise cozzle uses hooks: the cozzle plugin (or, when the plugin cannot be written, the same `--settings` that sets the [status line](#usage-and-context-display)) adds a `cozzle-cli agent-hook` hook for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart`, `SessionEnd`, `SubagentStop` and `PermissionRequest`. Claude Code runs these together with your own hooks. Except for answers to permission requests from a background subagent, the hook prints nothing and always succeeds, so it never changes what Claude Code does. The hook state comes before `<config folder>/sessions/<pid>.json`, which stays busy while teammates are alive, with two exceptions: a turn stopped with `Esc` sends no hook, so a session file that turns idle ends it (cozzle also checks whether the last turn in the session log is an interruption), and a session file that turns busy after a question means you answered in the terminal. `shell` in the session file (only background commands left) counts as idle. A `SessionStart` after a compaction keeps the current state. The status is checked every 2 seconds.[^cli]
+Claude Code 2.1.295 and later report their state with a terminal sequence (OSC 7501) to terminals that answer its query. The cozzle terminal host answers it, so this state comes first when it is there. Otherwise cozzle uses hooks: the cozzle plugin (or, when the plugin cannot be written, the same `--settings` that sets the [status line](#usage-and-context-display)) adds a `cozzle-cli agent-hook` hook for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart`, `SessionEnd`, `SubagentStop` and `PermissionRequest`. Claude Code runs these together with your own hooks. Except for answers to permission requests from a background subagent, the hook prints nothing and always succeeds, so it never changes what Claude Code does. The hook state comes before `<config folder>/sessions/<pid>.json`, which stays busy while teammates are alive, with two exceptions: a turn stopped with `Esc` sends no hook, so a session file that turns idle ends it (cozzle also checks whether the last turn in the session log is an interruption), and a session file that turns busy after a question means you answered in the terminal. `shell` in the session file (only background commands left) counts as idle. A `SessionStart` after a compaction keeps the current state. The status is checked every 2 seconds.
 
 Codex 0.163.0 and later, Goose 1.56 and later, Qwen Code 0.27.0 and later (in its default terminal UI) and OpenCode 2.x send the same sequence without asking. The terminal host passes it on only while one of them is the terminal's foreground program, and it comes before their hooks and the output estimate. Older versions stay on their other signals.
 
@@ -226,7 +226,7 @@ When neither is there, for example a Claude Code started before cozzle 0.5.0 or 
 
 ## Usage and context display
 
-The status bar shows this only while an agent runs in a cozzle terminal. It refreshes every 15 seconds.[^usage]
+The status bar shows this only while an agent runs in a cozzle terminal. It refreshes every 15 seconds.
 
 ```
 ● Claude  Opus 5.5 medium ⚡   5h 77% [■■■■□]   Weekly 93% [■■■■■]   Context 50% [■■■□□]
@@ -243,7 +243,7 @@ Claude shows every limit the status line has: 5-hour, weekly, a weekly limit per
 | Claude limits | The newest Claude Code status line that has `rate_limits`, from any session, however old (status files are kept 7 days). A limit whose reset time has passed is dropped |
 | Codex limits | The `rate_limits` values (`primary`, `secondary`) in the Codex session log, with their reset times. A new session keeps the last values until its first report |
 
-For Claude Code, cozzle starts `claude` with `--settings` that sets its status line command to `cozzle-cli statusline`. That command saves the status line JSON of each session to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`, then runs your own status line command, if you set one, and shows its output. cozzle reads no sign-in token and sends no request for usage.[^cli]
+For Claude Code, cozzle starts `claude` with `--settings` that sets its status line command to `cozzle-cli statusline`. That command saves the status line JSON of each session to `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`, then runs your own status line command, if you set one, and shows its output. cozzle reads no sign-in token and sends no request for usage.
 
 Gemini CLI, Qwen Code and OpenCode show their model and context left from their [cozzle hooks](#agent-support-levels) after each finished reply, next to the Claude and Codex entries, without plan limits.
 
@@ -261,7 +261,7 @@ When the same tool runs in several terminals, the tab you are viewing comes firs
 
 ## Agent support levels
 
-What cozzle can show for an agent depends on what the agent documents. cozzle uses an agent's hooks or plugins only through files of its own that it hands over at launch, with a documented flag or environment variable; it never edits your configuration or the repository's.[^agent-cli]
+What cozzle can show for an agent depends on what the agent documents. cozzle uses an agent's hooks or plugins only through files of its own that it hands over at launch, with a documented flag or environment variable; it never edits your configuration or the repository's.
 
 | Agent | Working / Needs Input / Done | Model and context in the status bar | Permission requests | Subagents in the sidebar | Restored after restart |
 |---|---|---|---|---|---|
@@ -309,7 +309,7 @@ How cozzle hands over its hooks, and why the others stay on the estimate:
 
 ## Other terminal agents
 
-cozzle also recognizes these agents when you run them in a cozzle terminal. You install and sign in to them yourself.[^agent-cli]
+cozzle also recognizes these agents when you run them in a cozzle terminal. You install and sign in to them yourself.
 
 Every agent below gets:
 
@@ -352,11 +352,13 @@ Start the dev server in a new terminal tab. If it fails, read the log and fix it
 Open the place you just changed in an editor tab.
 ```
 
-[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
-[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
-[^subagents]: [src/subagents.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs), [src/subagent_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagent_view.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
-[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
-[^agent-cli]: [src/agent_cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_cli.rs), [src/agent_skill.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_skill.rs)
-[^agent-state]: [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs), [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+## Sources
+
+- [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+- [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+- [src/subagents.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs), [src/subagent_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagent_view.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
+- [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+- [src/agent_cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_cli.rs), [src/agent_skill.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_skill.rs)
+- [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs), [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)

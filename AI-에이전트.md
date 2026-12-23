@@ -20,7 +20,7 @@ codex
 
 ## 자동으로 붙는 것
 
-cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수가 정의돼요. 대화 세션을 열 때만 아래 인자를 앞에 붙이고, 사용자가 적은 인자는 그대로 뒤에 둬요.[^cli]
+cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수가 정의돼요. 대화 세션을 열 때만 아래 인자를 앞에 붙이고, 사용자가 적은 인자는 그대로 뒤에 둬요.
 
 | 도구 | 붙는 인자 | 조건 |
 |---|---|---|
@@ -35,7 +35,7 @@ cozzle 터미널(셸이 zsh·bash·sh일 때)에는 `claude`·`codex` 셸 함수
 
 긴 안내는 스킬이에요. cozzle은 버전마다 Claude Code 플러그인을 `${XDG_DATA_HOME:-~/.local/share}/cozzle/claude-plugin/<버전>/`에 써요(폴더 권한 700, 파일 600). 안에는 `cozzle` 스킬(`skills/cozzle/SKILL.md`, 세션은 본문이 필요할 때까지 짧은 설명만 읽어요)과 에이전트 상태 훅(`hooks/hooks.json`)이 있어요. 사용자 `~/.claude` 설정은 고치지 않아요. 스킬 안에서는 읽기 명령(`cozzle guide`, `status`, `tab list`, `tab read`, `browser snapshot`, `text`, `info`, `tabs`, `screenshot`, `console`, `network`, `git status`, `git log`, `agents`, `agent config`, `settings`), `cozzle notify`, `cozzle browser press`(`Enter`, `Meta+A` 같은 키와 단축키)만 권한을 묻지 않아요. `press Enter`는 포커스된 양식을 제출할 수 있어요. 명령·스크립트를 돌리거나 페이지 요소를 고르거나 로그인하는 명령은 사용자 권한 설정대로 물어요. Codex는 **설정 → 에이전트 → Codex 스킬 → 설치**를 누르면 같은 스킬을 `~/.codex/skills/cozzle`(`CODEX_HOME`이 있으면 그 아래)에 넣어요. cozzle이 만들어 `.cozzle-managed` 파일로 표시한 폴더만 고쳐요.
 
-cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)와 같고, 터미널에서 `cozzle guide`로 볼 수 있어요. 주요 내용:[^agent-guide]
+cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)와 같고, 터미널에서 `cozzle guide`로 볼 수 있어요. 주요 내용:
 
 - `browser snapshot` 끝에 다음에 쓸 길이 붙어요: 그 페이지의 WebMCP 도구(`pageTools`)와 이 사이트에 저장한 로그인(`savedLogin`).
 
@@ -50,7 +50,7 @@ cozzle 안내는 레포의 [`src/agent_guide.md`](https://github.com/teamBuzzle/
 
 ## 서브에이전트
 
-Claude Code가 Agent(Task) 도구로 띄운 서브에이전트, Codex가 `spawn_agent`로 띄운 하위 에이전트, Gemini CLI·Qwen Code·GitHub Copilot CLI·OpenCode의 서브에이전트는 왼쪽 사이드바에서 그 터미널 탭 아래에 목록으로 보여요. 에이전트 팀에서 tmux 창으로 도는 팀원도 같은 목록에 나와요.[^subagents]
+Claude Code가 Agent(Task) 도구로 띄운 서브에이전트, Codex가 `spawn_agent`로 띄운 하위 에이전트, Gemini CLI·Qwen Code·GitHub Copilot CLI·OpenCode의 서브에이전트는 왼쪽 사이드바에서 그 터미널 탭 아래에 목록으로 보여요. 에이전트 팀에서 tmux 창으로 도는 팀원도 같은 목록에 나와요.
 
 - 줄마다 이름(Agent 도구의 `description`, 팀원 이름, Codex는 에이전트 별명이나 없으면 맡긴 일의 첫 줄)이 상태 표시(아래 표) 뒤에 나와요. 상태를 글로 따로 적지 않아 이름이 넓게 보여요. 줄에 올리면 종류(Agent 도구의 에이전트 종류나 Codex 역할), 상태의 뜻, 걸린 시간과 끝난 지 얼마나 됐는지가 보여요.
 - 서브에이전트가 띄운 서브에이전트는 부모 바로 아래에 단계마다 한 칸씩(3단계까지) 들여 나와요. 부모가 끝나 목록에서 빠지면 자식은 그만큼 왼쪽으로 와요. 목록에는 작업 중이거나 답을 기다리는 것, 나머지는 마지막 활동 뒤 5분 동안, 그리고 기록 탭이 열린 것이 남아요.
@@ -130,7 +130,7 @@ Codex는 Codex 프로세스가 열어 둔 파일로 탭의 세션 기록을 찾�
 
 ## 에이전트 구성 보기
 
-오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)에서 컴퓨터나 프로젝트에서 찾은 에이전트마다 이 워크스페이스에서 읽는 지침, 규칙, 스킬, 명령, 서브에이전트, MCP 서버, 훅·설정을 항목별로 봐요. 에이전트는 `cozzle agent config`로 전체 목록을 읽고, `cozzle panel agent`로 사용자에게 이 구역을 열어요.[^agent-config]
+오른쪽 패널 [에이전트 구역](오른쪽-패널#에이전트)에서 컴퓨터나 프로젝트에서 찾은 에이전트마다 이 워크스페이스에서 읽는 지침, 규칙, 스킬, 명령, 서브에이전트, MCP 서버, 훅·설정을 항목별로 봐요. 에이전트는 `cozzle agent config`로 전체 목록을 읽고, `cozzle panel agent`로 사용자에게 이 구역을 열어요.
 
 ## 모든 에이전트에 규칙 주기
 
@@ -188,11 +188,11 @@ cozzle 터미널에서 Claude Code나 Codex가 일하는 동안 화면이 꺼지
 
 ## 작업이 끝나면 알림 받기
 
-에이전트가 `cozzle notify "제목" "내용"`을 부르면 cozzle 알림 목록에 남고 운영체제 알림으로도 떠요. 에이전트 안내에는 진행 상황마다 보내지 말고 완료와 확인 요청에만 쓰며, 제목·내용은 사용자가 쓰는 언어(모르면 `cozzle settings get language`의 cozzle 화면 언어)로 쓰라고 적혀 있어요. Claude Code와 Codex가 직접 보내는 영어 알림은 cozzle이 아는 글이면 화면 언어로 바꿔 보여요. 끄는 법은 [알림](오른쪽-패널#알림)에 있어요.[^notify]
+에이전트가 `cozzle notify "제목" "내용"`을 부르면 cozzle 알림 목록에 남고 운영체제 알림으로도 떠요. 에이전트 안내에는 진행 상황마다 보내지 말고 완료와 확인 요청에만 쓰며, 제목·내용은 사용자가 쓰는 언어(모르면 `cozzle settings get language`의 cozzle 화면 언어)로 쓰라고 적혀 있어요. Claude Code와 Codex가 직접 보내는 영어 알림은 cozzle이 아는 글이면 화면 언어로 바꿔 보여요. 끄는 법은 [알림](오른쪽-패널#알림)에 있어요.
 
 ## 권한과 질문에 앱에서 답하기
 
-Claude Code가 권한·질문(`AskUserQuestion`)·계획 승인을 물으면 cozzle은 `PermissionRequest` 훅으로 바로(Claude Code 자신의 알림보다 6초쯤 먼저) 받아, 그 터미널을 보고 있지 않을 때 오른쪽 아래에 카드로 보여요. 머리에 물은 워크스페이스와 탭이 나와요. 권한이면 도구가 받는 내용을 모두 보여요. 명령 전체나, 파일과 바뀌는 내용이 나와요. 카드보다 길면 끝까지 내려 봐야 **허용**을 누를 수 있어요. 질문이면 선택지를 설명과 함께 줄로 한 번만 보여요. 요청이 여럿이면 오래된 것부터 하나씩 보이고, [알림](오른쪽-패널#알림) 맨 위 **확인할 것**에도 나와요. 운영체제 알림에는 도구와 명령·파일·호스트만 나오고, 파일 내용이나 다른 인자는 나오지 않아요. 단추는 **거부**만 있어요. 알림을 누르면 cozzle이 열리고 거기서 답해요.[^cli]
+Claude Code가 권한·질문(`AskUserQuestion`)·계획 승인을 물으면 cozzle은 `PermissionRequest` 훅으로 바로(Claude Code 자신의 알림보다 6초쯤 먼저) 받아, 그 터미널을 보고 있지 않을 때 오른쪽 아래에 카드로 보여요. 머리에 물은 워크스페이스와 탭이 나와요. 권한이면 도구가 받는 내용을 모두 보여요. 명령 전체나, 파일과 바뀌는 내용이 나와요. 카드보다 길면 끝까지 내려 봐야 **허용**을 누를 수 있어요. 질문이면 선택지를 설명과 함께 줄로 한 번만 보여요. 요청이 여럿이면 오래된 것부터 하나씩 보이고, [알림](오른쪽-패널#알림) 맨 위 **확인할 것**에도 나와요. 운영체제 알림에는 도구와 명령·파일·호스트만 나오고, 파일 내용이나 다른 인자는 나오지 않아요. 단추는 **거부**만 있어요. 알림을 누르면 cozzle이 열리고 거기서 답해요.
 
 - **허용**, **세션 동안 허용**(Claude Code가 규칙을 제안할 때), **거부**, 선택지 줄. 여러 개 고르는 질문은 줄을 누르면 체크가 켜지고 꺼지며 **제출**이 체크한 것을 보내요. 카드를 누른 뒤 `1`–`9`는 선택지를 고르거나(여러 개면 켜고 끄기), `↑` `↓`는 옮기고, `Space`는 켜고 끄며, `Enter`는 고르거나 제출해요. cozzle은 그 터미널에 키를 0.15초 간격으로 하나씩 쳐서 답해요(`1`, `2`, `Esc`, 선택지 번호). Claude Code는 자기 프롬프트가 떠 있는 동안 훅의 답을 무시하기 때문이에요. 여러 문항, 번호 없는 선택지(10개 이상), 같은 터미널에 더 오래된 프롬프트가 떠 있는 요청은 카드에 선택지를 적고 **터미널로 이동**만 둬요.
 - **터미널로 이동**은 물은 탭을 보여 줘요(필요하면 워크스페이스도 바꿔요). **×**(카드를 누른 뒤 `Esc`도 같음)는 답하지 않고 카드만 숨겨요. Claude Code는 터미널에서 계속 기다리고 요청은 **확인할 것**에 남아요.
@@ -206,7 +206,7 @@ Claude Code가 권한·질문(`AskUserQuestion`)·계획 승인을 물으면 coz
 
 ## 사이드바에서 에이전트 상태 보기
 
-Claude Code나 Codex가 도는 사이드바 탭 줄에는 그 터미널 작업 폴더의 Git 브랜치(예: `main`)가 보여요. 워크트리는 자기 브랜치를 보여 줘요. 브랜치 없이 커밋에 있으면(detached HEAD) 커밋 앞 7자를 보여요. 마우스를 올리면 전체 내용이 도움말로 떠요.[^agent-state]
+Claude Code나 Codex가 도는 사이드바 탭 줄에는 그 터미널 작업 폴더의 Git 브랜치(예: `main`)가 보여요. 워크트리는 자기 브랜치를 보여 줘요. 브랜치 없이 커밋에 있으면(detached HEAD) 커밋 앞 7자를 보여요. 마우스를 올리면 전체 내용이 도움말로 떠요.
 
 탭 아이콘이 바뀌어 에이전트가 무엇을 하는지도 보여요. 마우스를 올리면 뜻이 나와요.
 
@@ -218,7 +218,7 @@ Claude Code나 Codex가 도는 사이드바 탭 줄에는 그 터미널 작업 �
 
 쉬는 탭은 알림을 만들지 않아요. 알림과 **마침**은 그 탭 자신의 Claude Code에서 일어난 일에서만 와요. 권한·질문, cozzle을 켠 뒤 프롬프트를 보낸 차례의 끝, 실패예요. 프롬프트 자리에서 1분 쉬면 Claude Code가 보내는 알림("입력을 기다린다"), 선택창 같은 대화상자(요청이 아니에요), 이어 연 세션이나 백그라운드 에이전트가 깨운 세션에서 프롬프트를 보내기 전에 끝난 차례(훅이 마지막 프롬프트 시각을 적어 둬요), 에이전트가 쉬는 동안 터미널이 다시 그린 출력은 알림이 되지 않아요. **마침** 표시는 훅이나 터미널 상태가 알린 **작업 중**이 있어야 하고 출력만으로는 생기지 않아요.
 
-Claude Code 2.1.295부터는 물음에 답하는 터미널에 상태를 터미널 시퀀스(OSC 7501)로 알려요. cozzle 터미널 호스트가 이 물음에 답하므로, 이 상태가 있으면 가장 앞서요. 없으면 훅을 써요. cozzle 플러그인에(플러그인을 못 쓰면 [상태 줄](#사용량컨텍스트-표시)을 정하는 같은 `--settings`에) `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart`, `SessionEnd`, `SubagentStop`, `PermissionRequest` 이벤트의 `cozzle-cli agent-hook` 훅을 붙여요. 사용자 훅도 그대로 함께 돌아가요. 백그라운드 서브 에이전트의 권한 요청에 답할 때를 빼면 이 훅은 아무것도 찍지 않고 늘 성공으로 끝나 Claude Code 동작을 바꾸지 않아요. 훅 상태가 `<설정 폴더>/sessions/<pid>.json`보다 앞서요(팀원이 살아 있으면 세션 파일은 차례가 끝나도 busy). 다만 `Esc`로 멈춘 차례는 훅이 없어 세션 파일이 쉬는 것으로 바뀌면 끝으로 보고(세션 기록의 마지막 차례가 중단인지도 봐요), 질문 뒤에 세션 파일이 busy가 되면 터미널에서 답한 것으로 봐요. 세션 파일의 `shell`(백그라운드 명령만 남음)은 쉬는 것이에요. 대화 압축 뒤의 `SessionStart`는 상태를 바꾸지 않아요. 상태는 2초마다 확인해요.[^cli]
+Claude Code 2.1.295부터는 물음에 답하는 터미널에 상태를 터미널 시퀀스(OSC 7501)로 알려요. cozzle 터미널 호스트가 이 물음에 답하므로, 이 상태가 있으면 가장 앞서요. 없으면 훅을 써요. cozzle 플러그인에(플러그인을 못 쓰면 [상태 줄](#사용량컨텍스트-표시)을 정하는 같은 `--settings`에) `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`, `SessionStart`, `SessionEnd`, `SubagentStop`, `PermissionRequest` 이벤트의 `cozzle-cli agent-hook` 훅을 붙여요. 사용자 훅도 그대로 함께 돌아가요. 백그라운드 서브 에이전트의 권한 요청에 답할 때를 빼면 이 훅은 아무것도 찍지 않고 늘 성공으로 끝나 Claude Code 동작을 바꾸지 않아요. 훅 상태가 `<설정 폴더>/sessions/<pid>.json`보다 앞서요(팀원이 살아 있으면 세션 파일은 차례가 끝나도 busy). 다만 `Esc`로 멈춘 차례는 훅이 없어 세션 파일이 쉬는 것으로 바뀌면 끝으로 보고(세션 기록의 마지막 차례가 중단인지도 봐요), 질문 뒤에 세션 파일이 busy가 되면 터미널에서 답한 것으로 봐요. 세션 파일의 `shell`(백그라운드 명령만 남음)은 쉬는 것이에요. 대화 압축 뒤의 `SessionStart`는 상태를 바꾸지 않아요. 상태는 2초마다 확인해요.
 
 Codex 0.163.0부터, Goose 1.56부터, Qwen Code 0.27.0부터(기본 터미널 화면), OpenCode 2.x는 묻지 않고 같은 시퀀스를 보내요. 터미널 호스트는 그중 하나가 터미널 앞에서 돌 때만 이를 넘기고, 이 상태가 그 에이전트의 훅과 출력 어림보다 앞서요. 그보다 옛 판은 다른 신호를 그대로 써요.
 
@@ -226,7 +226,7 @@ Codex 0.163.0부터, Goose 1.56부터, Qwen Code 0.27.0부터(기본 터미널 �
 
 ## 사용량·컨텍스트 표시
 
-에이전트가 cozzle 터미널에서 돌 때만 하단 상태 줄에 나와요. 15초마다 새로 읽어요.[^usage]
+에이전트가 cozzle 터미널에서 돌 때만 하단 상태 줄에 나와요. 15초마다 새로 읽어요.
 
 ```
 ● Claude  Opus 5.5 medium ⚡   5시간 77% [■■■■□]   주간 93% [■■■■■]   컨텍스트 50% [■■■□□]
@@ -243,7 +243,7 @@ Claude는 상태 줄에 있는 한도를 모두 보여요: 5시간, 주간, 모�
 | Claude 남은 한도 | `rate_limits`가 담긴 Claude Code 상태 줄 중 가장 새것(세션 무관, 오래돼도 씀. 상태 파일은 7일 동안 남음). 초기화 시각이 지난 한도는 빼요 |
 | Codex 한도 | Codex 세션 기록의 `rate_limits` 값(`primary`, `secondary`)과 초기화 시각. 새 세션은 첫 값이 올 때까지 마지막 값을 써요 |
 
-cozzle 터미널에서 `claude`를 실행하면, cozzle이 상태 줄 명령을 `cozzle-cli statusline`으로 정하는 `--settings`를 붙여요. 이 명령은 세션마다 상태 줄 JSON을 `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`에 저장한 뒤, 사용자가 정해 둔 상태 줄 명령이 있으면 그것을 돌려 출력을 보여 줘요. 로그인 토큰은 읽지 않고, 사용량을 묻는 요청도 보내지 않아요.[^cli]
+cozzle 터미널에서 `claude`를 실행하면, cozzle이 상태 줄 명령을 `cozzle-cli statusline`으로 정하는 `--settings`를 붙여요. 이 명령은 세션마다 상태 줄 JSON을 `${XDG_STATE_HOME:-~/.local/state}/cozzle/agents/`에 저장한 뒤, 사용자가 정해 둔 상태 줄 명령이 있으면 그것을 돌려 출력을 보여 줘요. 로그인 토큰은 읽지 않고, 사용량을 묻는 요청도 보내지 않아요.
 
 Gemini CLI, Qwen Code, OpenCode는 [cozzle 훅](#에이전트별-지원-수준)이 답을 마칠 때마다 알려 주는 모델과 남은 컨텍스트를 Claude·Codex 옆에 보여요. 요금제 한도는 없어요.
 
@@ -261,7 +261,7 @@ Gemini CLI, Qwen Code, OpenCode는 [cozzle 훅](#에이전트별-지원-수준)�
 
 ## 에이전트별 지원 수준
 
-에이전트마다 cozzle이 보여 줄 수 있는 것은 그 에이전트가 문서로 열어 둔 것에 달려 있어요. cozzle은 에이전트의 훅이나 플러그인을 cozzle이 만든 파일로만, 문서에 있는 실행 옵션이나 환경 변수로 넘겨서 써요. 사용자 설정이나 저장소 설정은 고치지 않아요.[^agent-cli]
+에이전트마다 cozzle이 보여 줄 수 있는 것은 그 에이전트가 문서로 열어 둔 것에 달려 있어요. cozzle은 에이전트의 훅이나 플러그인을 cozzle이 만든 파일로만, 문서에 있는 실행 옵션이나 환경 변수로 넘겨서 써요. 사용자 설정이나 저장소 설정은 고치지 않아요.
 
 | 에이전트 | 작업 중 / 입력 대기 / 완료 | 상태 줄의 모델·컨텍스트 | 권한 요청 | 사이드바 서브에이전트 | 다시 켤 때 이어 열기 |
 |---|---|---|---|---|---|
@@ -309,7 +309,7 @@ cozzle이 훅을 넘기는 방법과, 나머지가 어림으로 남는 까닭:
 
 ## 다른 터미널 에이전트
 
-cozzle 터미널에서 아래 에이전트를 돌려도 cozzle이 알아봐요. 설치와 로그인은 직접 해요.[^agent-cli]
+cozzle 터미널에서 아래 에이전트를 돌려도 cozzle이 알아봐요. 설치와 로그인은 직접 해요.
 
 아래 에이전트는 모두 이렇게 돼요.
 
@@ -352,11 +352,13 @@ dev 서버를 새 터미널 탭에서 띄우고, 오류가 나면 로그를 읽�
 방금 고친 곳을 편집 탭으로 열어서 보여 줘.
 ```
 
-[^cli]: [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
-[^agent-guide]: [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
-[^subagents]: [src/subagents.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs), [src/subagent_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagent_view.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
-[^usage]: [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
-[^agent-cli]: [src/agent_cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_cli.rs), [src/agent_skill.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_skill.rs)
-[^agent-state]: [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs), [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+## 출처
+
+- [src/bin/cozzle-cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/bin/cozzle-cli.rs)
+- [src/agent_guide.md](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_guide.md)
+- [src/subagents.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagents.rs), [src/subagent_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/subagent_view.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
+- [src/usage.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/usage.rs)
+- [src/agent_cli.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_cli.rs), [src/agent_skill.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_skill.rs)
+- [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs), [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)

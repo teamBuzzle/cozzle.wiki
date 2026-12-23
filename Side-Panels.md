@@ -2,7 +2,7 @@ English | [한국어](오른쪽-패널)
 
 # Right panel
 
-The right panel works on the current workspace. Choose a section with the icons at the top. Hover over an icon to see its name in a tooltip.[^app] Press `⌥⌘B` to hide or show the panel.
+The right panel works on the current workspace. Choose a section with the icons at the top. Hover over an icon to see its name in a tooltip. Press `⌥⌘B` to hide or show the panel.
 
 The bar at the top has three parts:
 
@@ -24,7 +24,7 @@ The bar at the top has three parts:
 ## Files
 
 - Click a folder to expand or collapse it. Click a file to open it in an [editor tab](File-Editor).
-- Hidden files (names that start with a dot) and files and folders that Git ignores (`.gitignore` and similar) are dimmed. Items inside an ignored folder are dimmed too.[^workspace]
+- Hidden files (names that start with a dot) and files and folders that Git ignores (`.gitignore` and similar) are dimmed. Items inside an ignored folder are dimmed too.
 - Changed files have a colored name and a status letter at the right edge, as is conventional in code editors. Hover over a letter to see what it means.
 - A folder that contains changes shows the letter of its most important change (C, then M or D, then U or A) in that color. Hover over the letter to see "Contains changes".
 
@@ -42,7 +42,7 @@ The bar at the top has three parts:
 - The tree shows at most 2,000 rows at a time, so expanding a large `node_modules` does not freeze the screen.
 ### Context menu
 
-Right-click a file or folder to change it without a terminal.[^app] On a file, **New File…**, **New Folder…**, **Open Terminal Here** and **Paste** work in the folder that holds the file.
+Right-click a file or folder to change it without a terminal. On a file, **New File…**, **New Folder…**, **Open Terminal Here** and **Paste** work in the folder that holds the file.
 
 | Item | What it does |
 |---|---|
@@ -58,7 +58,7 @@ Right-click a file or folder to change it without a terminal.[^app] On a file, *
 | **Rename…** | Turns the name into a field. Press `Enter` to rename, `Escape` to cancel. |
 | **Delete** | Asks first, then moves the item to the Trash. On Linux it uses `gio trash`, and on Windows the Recycle Bin. |
 
-- When a name is taken, a pasted or duplicated item gets ` copy`, ` copy 2` and so on before the extension, for example `main copy.rs`.[^file-ops]
+- When a name is taken, a pasted or duplicated item gets ` copy`, ` copy 2` and so on before the extension, for example `main copy.rs`.
 - A name cannot be empty, `.` or `..`, and cannot contain `/` or `\`.
 - cozzle changes only items inside the workspace folder. It also refuses folders that are links to somewhere outside.
 - After a rename or move, editor tabs of those files follow the new path. After a delete, their editor tabs close. A tab with unsaved changes stays open, and saving it creates the file again.
@@ -66,7 +66,7 @@ Right-click a file or folder to change it without a terminal.[^app] On a file, *
 
 ### AI Editing
 
-Below the tree, **AI Editing** lists the files that Claude Code or Codex in this workspace's terminal tabs edited in the last 5 seconds.[^ai-edits]
+Below the tree, **AI Editing** lists the files that Claude Code or Codex in this workspace's terminal tabs edited in the last 5 seconds.
 
 - The newest edit is at the top. A row leaves 5 seconds after the file's last edit. Another edit to the same file moves it back to the top and restarts the 5 seconds.
 - Each row shows the file name, its folder in the workspace, and the agent (**Claude** or **Codex**) in the agent's color.
@@ -82,7 +82,7 @@ cozzle reads what the agent reports, so your own edits usually do not appear:
 
 ### Checkpoints
 
-At the start of each agent turn, cozzle takes a checkpoint of the workspace files, apart from your Git history.[^checkpoints] **Checkpoints** below the tree lists the turns of the tab you are on, newest first.
+At the start of each agent turn, cozzle takes a checkpoint of the workspace files, apart from your Git history. **Checkpoints** below the tree lists the turns of the tab you are on, newest first.
 
 - Each row shows the first line of the prompt (or **Agent turn** when cozzle does not know it), how long ago, and how many files changed since.
 - **Changes Since** lists those files: `A` created, `D` deleted, `M` changed. Click one to open it.
@@ -100,7 +100,7 @@ At the start of each agent turn, cozzle takes a checkpoint of the workspace file
 
 ## Changes
 
-The Changes panel shows one block per Git repository in the workspace. Blocks with changes come first. With several repositories, click a block header to fold or unfold it.[^scm]
+The Changes panel shows one block per Git repository in the workspace. Blocks with changes come first. With several repositories, click a block header to fold or unfold it.
 
 To commit:
 
@@ -139,7 +139,7 @@ The list refreshes every few seconds and right after each action. Errors appear 
 
 ## Search
 
-Press `⇧⌘F` and type. cozzle searches the workspace 0.3 seconds after you stop typing, or right away when you press Enter.[^search] A new search stops the one still running, and the screen does not wait for it.
+Press `⇧⌘F` and type. cozzle searches the workspace 0.3 seconds after you stop typing, or right away when you press Enter. A new search stops the one still running, and the screen does not wait for it.
 
 The buttons in the search box change how the text matches:
 
@@ -180,7 +180,7 @@ Agents search with `cozzle search <query>`. It runs `git grep`, ignores case and
 
 ## Problems
 
-Problems lists what the language servers and linters report for the files open in editor tabs of this workspace, grouped by file, files with errors first.[^problems]
+Problems lists what the language servers and linters report for the files open in editor tabs of this workspace, grouped by file, files with errors first.
 
 - Each row shows the severity icon, the message, and the source with the line and column.
 - Click a row to go to that place.
@@ -198,7 +198,7 @@ The Agent section is laid out like [Settings](Settings): a list of sections on t
 
 ### Which agents get a tab
 
-cozzle looks for the agents in its [support table](AI-Agents#agent-support-levels) and shows a tab for each one it finds.[^agent-files] One of these is enough:
+cozzle looks for the agents in its [support table](AI-Agents#agent-support-levels) and shows a tab for each one it finds. One of these is enough:
 
 | Evidence | Examples |
 |---|---|
@@ -217,7 +217,7 @@ Running agents come first, then the one used last. When the panel is narrow, the
 
 ### Configuration
 
-The configuration sections show what the picked agent loads in the workspace.[^agent-config]
+The configuration sections show what the picked agent loads in the workspace.
 
 | Section | What it lists |
 |---|---|
@@ -242,7 +242,7 @@ Agents read the full list, including settings summaries and plugins, with `cozzl
 
 ### Sessions
 
-**Sessions** lists up to 50 recent sessions of the picked agent that ran in the open workspace folders, newest first.[^sessions] Each row shows the tool's icon, the title and a ▷ mark, and below them the time, workspace, branch and message count.
+**Sessions** lists up to 50 recent sessions of the picked agent that ran in the open workspace folders, newest first. Each row shows the tool's icon, the title and a ▷ mark, and below them the time, workspace, branch and message count.
 
 To continue an earlier session, click its row (or move to it with Tab and press Enter). cozzle opens a terminal tab in the session's folder and runs the agent's own resume command, such as `claude --resume <id>`, `codex resume <id>` or `gemini --resume <id>`. Right-click a row for **Resume this session**, **Copy title** and **Copy session ID**.
 
@@ -259,7 +259,7 @@ cozzle reads:
 
 ## Notifications
 
-cozzle collects notifications in the app and also shows them as operating system notifications.[^notify]
+cozzle collects notifications in the app and also shows them as operating system notifications.
 
 cozzle creates a notification when:
 - Claude Code finishes a turn. The body is the first line of its last reply, with "N background tasks still running" when background shells or monitors are left. A turn that ends to wait for subagents or workflows it started is not finished, and a teammate (agent team member) finishing its turn is not announced,
@@ -272,7 +272,7 @@ cozzle creates a notification when:
 Agent and terminal notifications end their title with the name of the tab they came from, as the tab strip shows it, with the workspace in parentheses when more than one workspace is open. Clicking one goes to that tab.
 
 Notification language:
-- Claude Code and Codex send their notifications in English only. cozzle shows the ones it knows, such as "Claude needs your permission to use Bash" or Codex's "Approval requested: …", in the cozzle UI language, with the tool name or command kept as sent. Text it does not know stays as sent.[^agent-state]
+- Claude Code and Codex send their notifications in English only. cozzle shows the ones it knows, such as "Claude needs your permission to use Bash" or Codex's "Approval requested: …", in the cozzle UI language, with the tool name or command kept as sent. Text it does not know stays as sent.
 - Claude Code sends "Claude is waiting for your input" when a finished turn has been idle for a minute. cozzle shows it as a finished notice ("Claude has finished"), not as a request for input, and skips it when that tab already had a notification in the last 90 seconds.
 - Agents are told to write `cozzle notify` titles and bodies in the language you use with them, or in the cozzle UI language.
 
@@ -310,16 +310,18 @@ Unread notifications have an accent bar at the left and a bold title. Read ones 
 
 **Needs You** at the top of the list gathers, from all workspaces, the requests cozzle can answer (oldest first), the agents that wait for an answer in the terminal, and the turns that finished while you were away. Click one to go to its tab. cozzle keeps the latest 100. Click **Clear all** or press `⌥⌘K` to empty the list. Right-click a notification for **Copy text** and **Clear This Notification**.
 
-[^app]: [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
-[^workspace]: [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
-[^ai-edits]: [src/ai_edits.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ai_edits.rs)
-[^checkpoints]: [src/checkpoints.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/checkpoints.rs)
-[^agent-config]: [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^sessions]: [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs), [src/agent_files.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_files.rs)
-[^agent-files]: [src/agent_files.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_files.rs), `tabs` in [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
-[^notify]: [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
-[^agent-state]: [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [locales/en.json](https://github.com/teamBuzzle/cozzle/blob/main/locales/en.json)
-[^file-ops]: [src/file_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/file_ops.rs)
-[^scm]: [src/scm_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm_view.rs), [src/scm.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm.rs)
-[^search]: [src/search.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/search.rs)
-[^problems]: [src/problems_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/problems_view.rs)
+## Sources
+
+- [src/app.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/app.rs)
+- [src/workspace.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/workspace.rs)
+- [src/ai_edits.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/ai_edits.rs)
+- [src/checkpoints.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/checkpoints.rs)
+- [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/sessions.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/sessions.rs), [src/agent_files.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_files.rs)
+- [src/agent_files.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_files.rs), `tabs` in [src/agent_config.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_config.rs)
+- [src/notify.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/notify.rs)
+- [src/agent_state.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/agent_state.rs), [locales/en.json](https://github.com/teamBuzzle/cozzle/blob/main/locales/en.json)
+- [src/file_ops.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/file_ops.rs)
+- [src/scm_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm_view.rs), [src/scm.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/scm.rs)
+- [src/search.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/search.rs)
+- [src/problems_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/problems_view.rs)

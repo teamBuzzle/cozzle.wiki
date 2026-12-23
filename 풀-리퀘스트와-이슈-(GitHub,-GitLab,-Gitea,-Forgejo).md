@@ -4,11 +4,11 @@
 
 저장소를 GitHub, GitLab, Gitea, Forgejo에 두고 쓰는 분을 위한 페이지예요. 변경 사항 패널에서 브랜치의 풀 리퀘스트(GitLab에서는 머지 리퀘스트)를 보고, 실패한 검사와 리뷰 댓글을 에이전트에 넘기고, 이슈에서 에이전트를 시작하는 법을 설명해요.
 
-cozzle은 이미 설치하고 로그인해 둔 명령줄 도구를 써요. GitHub는 `gh`, GitLab은 `glab`, Gitea와 Forgejo는 `tea`예요. 따로 로그인하지 않고 토큰도 읽지 않아요.[^github] 도구가 없거나 그 서버에 로그인돼 있지 않으면 패널에 **gh 설치 후 로그인해 주세요**(또는 `glab`, `tea`)가 보여요.
+cozzle은 이미 설치하고 로그인해 둔 명령줄 도구를 써요. GitHub는 `gh`, GitLab은 `glab`, Gitea와 Forgejo는 `tea`예요. 따로 로그인하지 않고 토큰도 읽지 않아요. 도구가 없거나 그 서버에 로그인돼 있지 않으면 패널에 **gh 설치 후 로그인해 주세요**(또는 `glab`, `tea`)가 보여요.
 
 ## 되는 호스트
 
-cozzle은 브랜치 원격(없으면 `origin`)의 주소를 보고 이름으로 호스트를 정해요.[^forge]
+cozzle은 브랜치 원격(없으면 `origin`)의 주소를 보고 이름으로 호스트를 정해요.
 
 | 호스트 | 알아보는 법 | 풀 리퀘스트·검사·이슈 | 리뷰 댓글 | 실패한 작업 로그 | Git 그래프 링크 |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ cozzle은 브랜치 원격(없으면 `origin`)의 주소를 보고 이름으로 
 
 ## 풀 리퀘스트 카드
 
-변경 사항 패널을 열어요. 브랜치의 원격이 위 표에서 도구가 있는 호스트면 저장소 도구 줄 아래 카드에 지금 브랜치의 풀 리퀘스트가 보여요.[^view]
+변경 사항 패널을 열어요. 브랜치의 원격이 위 표에서 도구가 있는 호스트면 저장소 도구 줄 아래 카드에 지금 브랜치의 풀 리퀘스트가 보여요.
 
 - 번호(GitLab은 `!12`), 제목, 상태(**열림**, **초안**, **병합됨**, **닫힘**). 제목을 누르면 브라우저 탭에서 풀 리퀘스트를 열어요.
 - 검사: 통과·실패·진행 중 개수.
@@ -97,6 +97,8 @@ cozzle issue queue
 - 풀 리퀘스트 비교는 마지막으로 가져온 기준 브랜치(`<원격>/<기준>`)와 견줘요. 오래돼 보이면 먼저 가져오기를 하세요.
 - 리뷰 댓글은 지금 비교에서 가리키는 줄에 보여요. 사라진 줄의 댓글도 **리뷰 댓글을 에이전트에**로는 보내요.
 
-[^github]: [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
-[^view]: [src/github_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github_view.rs)
-[^forge]: [src/forge.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/forge.rs), [src/gitlab.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitlab.rs), [src/gitea.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitea.rs)
+## 출처
+
+- [src/github.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github.rs)
+- [src/github_view.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/github_view.rs)
+- [src/forge.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/forge.rs), [src/gitlab.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitlab.rs), [src/gitea.rs](https://github.com/teamBuzzle/cozzle/blob/main/src/gitea.rs)
